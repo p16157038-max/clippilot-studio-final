@@ -212,6 +212,35 @@ def test_chat_no_hit_does_not_call_provider_or_invent_sources(project, monkeypat
     assert result["citations"] == [] and result["engine"] == "source-check"
 
 
+def test_english_chat_uses_explicit_language_without_changing_subtitles(project, monkeypatch):
+    before = deepcopy(project)
+    monkeypatch.setattr(ai, 'provider_configured', lambda: True)
+    captured = []
+    async def fake_complete(messages):
+        captured.extend(messages)
+        return {'reply': 'Use soft side light for this product.', 'citations': ['F01']}, {}
+    monkeypatch.setattr(ai, 'complete', fake_complete)
+    result = asyncio.run(ai.chat(project, '青檸氣泡飲', 'S01', ui_language='en'))
+    assert result['reply'].startswith('Use soft side light')
+    assert any('director in English' in row['content'] for row in captured)
+    assert any('authored Chinese and Vietnamese' in row['content'] for row in captured)
+    assert project == before
+
+
+def test_english_no_hit_and_invalid_interface_locale(project, monkeypatch):
+    monkeypatch.setattr(ai, 'provider_configured', lambda: True)
+    async def never_call(_messages):
+        raise AssertionError('No relevant source must not call the provider')
+    monkeypatch.setattr(ai, 'complete', never_call)
+    result = asyncio.run(ai.chat(project, 'astronomy quantum telescope', ui_language='en'))
+    assert result['reply'].startswith('No relevant approved')
+    assert result['usage']['calls'] == 0
+    with pytest.raises(ProjectError, match='Unsupported interface language'):
+        asyncio.run(ai.chat(project, 'hello', ui_language='malicious instruction'))
+    response = TestClient(app).post('/api/chat', json={'project': project, 'message': 'hello', 'uiLanguage': 'unsupported'})
+    assert response.status_code == 422
+
+
 def test_chat_uses_bounded_multiturn_history(project, monkeypatch):
     monkeypatch.setenv("CLIPPILOT_API_KEY", "fake-test-key")
     received = []

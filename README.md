@@ -16,6 +16,8 @@ ClipPilot 將品牌資料、三種敘事方向、可編輯分鏡與影片輸出�
 
 ## 快速體驗
 
+頁面右上方可選擇 **繁體中文 / English**。介面語言會保留於此瀏覽器，涵蓋工作區、拍攝指引、Wiki、版本、交付與對話提示。切換介面不會改寫商品事實、圖片、分鏡或字幕；影片的繁中／越文字幕選項另於創作簡報設定。品牌內容依原作者語言保留。
+
 1. 使用內建的虛構飲品專案，或在「品牌 Wiki」提供自己的商品事實與原始圖片。
 2. 在企劃中設定目標、語氣、影片比例和字幕語言，產生並選擇一個敘事方向。
 3. 編輯各幕文字、圖片、來源與秒數；播放檢查節奏，必要時保存版本。
@@ -68,6 +70,7 @@ node tools/test-core.mjs
 node tools/test-camera.mjs
 node tools/test-campaign.mjs
 node tools/test-versions.mjs
+node tools/test-i18n.mjs
 python -m pytest tests/test_backend.py
 npm run build
 ```

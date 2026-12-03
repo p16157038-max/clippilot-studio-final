@@ -172,7 +172,9 @@ Keep Vietnamese faithful to Chinese. Do not add an unverified price or promotion
     }
 
 
-async def chat(project: dict[str, Any], message: str, scene_id: str | None = None, history: list[dict[str, str]] | None = None) -> dict[str, Any]:
+async def chat(project: dict[str, Any], message: str, scene_id: str | None = None, history: list[dict[str, str]] | None = None, ui_language: str = 'zh-TW') -> dict[str, Any]:
+    if ui_language not in ('zh-TW', 'en'):
+        raise ProjectError('Unsupported interface language')
     project = validate_project(project)
     if not isinstance(message, str) or not message.strip() or len(message) > 3000:
         raise ProjectError("message must contain 1 to 3000 characters")
@@ -187,8 +189,10 @@ async def chat(project: dict[str, Any], message: str, scene_id: str | None = Non
     query = message + (" " + selected["title"] + " " + selected["lineZh"] if selected else "")
     sources, data = context(project, query)
     if not sources:
-        return {"reply": "目前已確認的 Wiki 與商品事實中找不到與這個問題相關的依據。請補充並確認來源，或選擇要修改的分鏡；我不會以無關資料推測答案。", "citations": [], "scene": None, "engine": "source-check", "usage": {"calls": 0}, "noRelevantSource": True}
-    task = "Reply as a concise useful director in Traditional Chinese. Return {\"reply\":\"...\",\"citations\":[\"source id\"]}."
+        reply = "No relevant approved Wiki entry or product fact was found. Add and approve a source, or select a scene to revise. I will not guess from unrelated information." if ui_language == 'en' else "目前已確認的 Wiki 與商品事實中找不到與這個問題相關的依據。請補充並確認來源，或選擇要修改的分鏡；我不會以無關資料推測答案。"
+        return {"reply": reply, "citations": [], "scene": None, "engine": "source-check", "usage": {"calls": 0}, "noRelevantSource": True}
+    language = 'English' if ui_language == 'en' else 'Traditional Chinese'
+    task = "Reply as a concise useful director in " + language + ". Preserve the selected scene's authored Chinese and Vietnamese subtitle languages. Return {\"reply\":\"...\",\"citations\":[\"source id\"]}."
     if selected:
         task += " A scene is selected. If the user asks to revise, return an optional scene object with exactly the selected scene's schema. Preserve its id and assetId. Do not modify other scenes. Preserve duration unless explicitly asked. Provide a suggestion only; user will approve it."
     output, usage = await complete([

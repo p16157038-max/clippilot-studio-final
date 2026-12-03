@@ -8,7 +8,7 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,6 +40,7 @@ class ChatRequest(ProjectRequest):
     message: str = Field(min_length=1, max_length=3000)
     sceneId: str | None = Field(default=None, max_length=100)
     history: list[dict[str, str]] = Field(default_factory=list, max_length=8)
+    uiLanguage: Literal['zh-TW', 'en'] = 'zh-TW'
 
 
 @app.middleware("http")
@@ -88,7 +89,7 @@ async def direct(body: ProjectRequest):
 
 @app.post("/api/chat")
 async def chat(body: ChatRequest):
-    return await ai.chat(body.project, body.message, body.sceneId, body.history)
+    return await ai.chat(body.project, body.message, body.sceneId, body.history, body.uiLanguage)
 
 
 def _run_job(job_id: str, project: dict[str, Any]) -> None:

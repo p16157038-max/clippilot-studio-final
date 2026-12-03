@@ -1,0 +1,12 @@
+{
+  "suite": "Backend compatibility and interface-language handling",
+  "verified_date": "2026-12-03",
+  "command": "python -m pytest tests/test_backend.py -q",
+  "passed": 31,
+  "skipped": 0,
+  "new_checks": [
+    "Explicit English assistant instruction preserves authored Chinese and Vietnamese subtitle fields",
+    "English no-source answer uses zero provider calls; unsupported language values are rejected"
+  ],
+  "provider_method": "Controlled fake provider; no claim of a real model call"
+}

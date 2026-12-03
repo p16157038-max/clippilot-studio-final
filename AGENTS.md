@@ -2,7 +2,7 @@
 
 ## Product invariant
 
-ClipPilot is a source-grounded product-video editor. Preserve Traditional Chinese UI, editable Vietnamese subtitles, original source images, stable scene IDs and user control over revisions.
+ClipPilot is a source-grounded product-video editor. Preserve Traditional Chinese and English interfaces, editable Chinese/Vietnamese subtitles, original source images, stable scene IDs and user control over revisions. Interface language is a browser preference and must never rewrite authored project content or alter an export snapshot.
 
 ## Source and AI
 

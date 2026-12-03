@@ -1,4 +1,5 @@
 import type { LibraryProject, Project, SavedVersion } from '../types';
+import { localizeKnownMessage, type UiLocale } from './locale';
 
 const DB = 'clippilot-studio-v2';
 function openDb(): Promise<IDBDatabase> { return new Promise((resolve, reject) => { const request = indexedDB.open(DB, 1); request.onupgradeneeded = () => request.result.createObjectStore('workspace'); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); }); }
@@ -21,7 +22,7 @@ export const loadProjects = async () => await get<LibraryProject[]>('projects') 
 export const loadVersions = async () => await get<SavedVersion[]>('versions') || [];
 export const saveVersions = (versions: SavedVersion[]) => put('versions', versions);
 
-export function parseProject(value: unknown): Project {
+function parseProjectCore(value: unknown): Project {
   if (!value || typeof value !== 'object') throw new Error('檔案沒有可辨識的專案內容。');
   const p = value as Project;
   if (p.schemaVersion !== 2 || !p.id || !Array.isArray(p.scenes) || !Array.isArray(p.assets) || !Array.isArray(p.facts) || !Array.isArray(p.wiki) || !p.brief || !p.style) throw new Error('請選擇 ClipPilot Studio 第 2 版的專案 JSON。');
@@ -36,4 +37,9 @@ export function parseProject(value: unknown): Project {
   for (const scene of p.scenes) if (!scene || ![scene.id, scene.assetId].every(s => text(s, 100)) || !text(scene.title, 200) || !text(scene.lineZh, 300) || !text(scene.lineVi, 500) || !Number.isFinite(scene.duration) || scene.duration < 1 || scene.duration > 20 || !Array.isArray(scene.sourceIds) || !scene.sourceIds.every(id => text(id, 100))) throw new Error('分鏡資料格式不正確。');
   if (p.shoot && (!Array.isArray(p.shoot.completedSceneIds) || !p.shoot.completedSceneIds.every(id => text(id, 100)) || typeof p.shoot.notes !== 'object' || p.shoot.notes === null || !Object.entries(p.shoot.notes).every(([id, note]) => text(id, 100) && text(note, 2000)))) throw new Error('拍攝清單格式不正確。');
   return { schemaVersion: 2, id: p.id, title: p.title, brand: p.brand, product: p.product, price: p.price, brief: { audience: p.brief.audience, goal: p.brief.goal, tone: p.brief.tone, language: p.brief.language, duration: p.brief.duration, aspect: p.brief.aspect }, facts: p.facts.map(f => ({ id: f.id, label: f.label, value: f.value, source: f.source, approved: f.approved })), wiki: p.wiki.map(w => ({ id: w.id, title: w.title, content: w.content, source: w.source, approved: w.approved })), assets: p.assets.map(a => ({ id: a.id, name: a.name, src: a.src, origin: a.origin })), scenes: p.scenes.map(s => ({ id: s.id, assetId: s.assetId, title: s.title, lineZh: s.lineZh, lineVi: s.lineVi, duration: s.duration, sourceIds: [...s.sourceIds] })), activeStrategyId: typeof p.activeStrategyId === 'string' ? p.activeStrategyId : 'imported', style: { theme: p.style.theme, characterInVideo: p.style.characterInVideo }, ...(p.shoot ? { shoot: { completedSceneIds: [...p.shoot.completedSceneIds], notes: { ...p.shoot.notes } } } : {}) };
+}
+
+export function parseProject(value: unknown, locale: UiLocale = 'zh-TW'): Project {
+  try { return parseProjectCore(value); }
+  catch (error) { throw new Error(localizeKnownMessage(error instanceof Error ? error.message : '檔案沒有可辨識的專案內容。', locale)); }
 }

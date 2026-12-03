@@ -1,11 +1,12 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { Project, Scene } from '../types';
+import { localizeKnownMessage, type UiLocale } from './locale';
 
 export const FPS = 24;
 export const DIMENSIONS = { '9:16': [720, 1280], '1:1': [720, 720], '16:9': [1280, 720] } as const;
 const jsonBlob = (value: unknown) => new Blob([JSON.stringify(value, null, 2)], { type: 'application/json;charset=utf-8' });
 
-export function validateProject(project: Project): { errors: string[]; warnings: string[] } {
+function validateProjectCore(project: Project): { errors: string[]; warnings: string[] } {
   const errors: string[] = [], warnings: string[] = [];
   if (!project || project.schemaVersion !== 2) return { errors: ['專案格式不支援，請匯入 ClipPilot v2 專案。'], warnings };
   if (!project.title?.trim() || !project.brand?.trim() || !project.product?.trim()) errors.push('請填寫專案名稱、品牌與商品。');
@@ -54,6 +55,11 @@ export function validateProject(project: Project): { errors: string[]; warnings:
   if (!factText.includes(String(project.price))) warnings.push('建議在已確認事實中明確登錄售價。');
   warnings.push('規則檢查無法代替人工查核；輸出前仍須確認品牌、價格、圖片權利與文案。');
   return { errors: [...new Set(errors)], warnings: [...new Set(warnings)] };
+}
+
+export function validateProject(project: Project, locale: UiLocale = 'zh-TW'): { errors: string[]; warnings: string[] } {
+  const result = validateProjectCore(project);
+  return { errors: result.errors.map(text => localizeKnownMessage(text, locale)), warnings: result.warnings.map(text => localizeKnownMessage(text, locale)) };
 }
 
 function timeline(project: Project) {
@@ -136,7 +142,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene
   }
 }
 
-export async function exportVideo(project: Project, onProgress?: (percent: number, label?: string) => void, signal?: AbortSignal): Promise<{ mp4: Blob; srt: Blob; json: Blob; manifest: Blob; filename: string }> {
+async function exportVideoCore(project: Project, onProgress?: (percent: number, label?: string) => void, signal?: AbortSignal): Promise<{ mp4: Blob; srt: Blob; json: Blob; manifest: Blob; filename: string }> {
   const snapshot = structuredClone(project);
   const result = validateProject(snapshot);
   if (result.errors.length) throw new Error(result.errors.join('\n'));
@@ -202,4 +208,13 @@ async function serverExport(project: Project, onProgress?: (percent: number, lab
   const [mp4, srt, json, manifest] = await Promise.all(['film.mp4', 'subtitles.srt', 'project.json', 'manifest.json'].map(get));
   onProgress?.(100, '完成');
   return { mp4, srt, json, manifest, filename: `ClipPilot-${project.id}` };
+}
+
+export async function exportVideo(project: Project, onProgress?: (percent: number, label?: string) => void, signal?: AbortSignal, locale: UiLocale = 'zh-TW') {
+  try { return await exportVideoCore(project, (percent, label) => onProgress?.(percent, label ? localizeKnownMessage(label, locale) : undefined), signal); }
+  catch (error) {
+    if (error instanceof DOMException) throw new DOMException(localizeKnownMessage(error.message, locale), error.name);
+    if (error instanceof Error) throw new Error(localizeKnownMessage(error.message, locale));
+    throw error;
+  }
 }

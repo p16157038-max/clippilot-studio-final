@@ -21,6 +21,7 @@ jobs:
       - run: node tools/test-camera.mjs
       - run: node tools/test-campaign.mjs
       - run: node tools/test-versions.mjs
+      - run: node tools/test-i18n.mjs
       - run: npm run build
       - uses: actions/setup-python@v5
         with:

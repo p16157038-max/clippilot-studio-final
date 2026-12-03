@@ -1,0 +1,84 @@
+{
+  "suite": "Interface localization and authored-content preservation",
+  "method": "Pure helper assertions and React server-render smoke checks; browser behavior verified separately",
+  "cases": [
+    {
+      "name": "English preference is restored without entering project data",
+      "passed": true
+    },
+    {
+      "name": "Traditional Chinese preference is restored",
+      "passed": true
+    },
+    {
+      "name": "Unknown preferences fall back to the existing Traditional Chinese interface",
+      "passed": true
+    },
+    {
+      "name": "Blocked browser storage does not prevent the interface from loading",
+      "passed": true
+    },
+    {
+      "name": "en home renders without changing authored project content",
+      "passed": true
+    },
+    {
+      "name": "en shoot renders without changing authored project content",
+      "passed": true
+    },
+    {
+      "name": "en campaign renders without changing authored project content",
+      "passed": true
+    },
+    {
+      "name": "zh-TW home renders without changing authored project content",
+      "passed": true
+    },
+    {
+      "name": "zh-TW shoot renders without changing authored project content",
+      "passed": true
+    },
+    {
+      "name": "zh-TW campaign renders without changing authored project content",
+      "passed": true
+    },
+    {
+      "name": "English app shell renders the selected language and editor navigation",
+      "passed": true
+    },
+    {
+      "name": "Traditional Chinese remains available with the original interface",
+      "passed": true
+    },
+    {
+      "name": "English shooting advice covers every guide field without translating project text",
+      "passed": true
+    },
+    {
+      "name": "Built-in strategy presentation can change language without changing scenes",
+      "passed": true
+    },
+    {
+      "name": "Unknown authored messages are preserved without fabricated translation",
+      "passed": true
+    },
+    {
+      "name": "Localized validation guidance keeps the original Traditional Chinese message available",
+      "passed": true
+    },
+    {
+      "name": "Changing campaign interface language preserves every exported project snapshot",
+      "passed": true
+    },
+    {
+      "name": "English fact labels retain valid source grounding in all three directions",
+      "passed": true
+    },
+    {
+      "name": "English validation rejects incorrect prices with the same constraints",
+      "passed": true
+    }
+  ],
+  "passed": 19,
+  "total": 19
+}

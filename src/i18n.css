@@ -1,0 +1,21 @@
+/* The language control belongs to the existing ink, plum and champagne studio. */
+.language-switcher{position:relative;display:block;width:139px;flex:0 0 auto;color:#d8c6b2}
+.language-switcher select{appearance:none;-webkit-appearance:none;width:100%;min-height:37px;padding:7px 27px 7px 34px;border:1px solid #6d5478;border-radius:7px;background:#302437;color:#f0e4d7;font:inherit;font-size:13px;line-height:1.4;cursor:pointer;transition:border-color .18s,background .18s}
+.language-switcher select:hover{background:#42314c;border-color:#b393ba}
+.language-switcher select:focus-visible{outline:2px solid #e4c99c;outline-offset:3px}
+.language-switcher select option{background:#261d2e;color:#f0e4d7}
+.language-icon,.language-chevron{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none}
+.language-icon{left:11px}.language-chevron{right:9px;color:#c4a9cf}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+html[lang="en"] .home-hero-copy h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(3.1rem,5.2vw,5.15rem);line-height:1.08;letter-spacing:-.025em;font-weight:500}
+html[lang="en"] .home-hero-copy h1 em{display:inline;line-height:inherit}
+html[lang="en"] .home-proof-row{flex-wrap:wrap;row-gap:11px}
+html[lang="en"] .heading-actions .btn{white-space:normal;line-height:1.45}
+html[lang="en"] .director-nameplate p{max-width:190px}
+html[lang="en"] .workflow-stop strong{line-height:1.4}
+html[lang="en"] .workflow-stop>div>span{line-height:1.5}
+html[lang="en"] .home-template h3{line-height:1.3}
+html[lang="en"] .source-chips>button{white-space:normal;text-align:left}
+@media(max-width:1350px){.topbar{gap:22px}.main-nav{gap:15px}.top-actions{gap:9px}.account-mark{display:none}}
+@media(max-width:1080px){.topbar{height:auto;min-height:78px;flex-wrap:wrap;row-gap:11px;padding-top:15px;padding-bottom:0}.main-nav{order:3;flex-basis:100%;width:100%;height:46px;overflow-x:auto;justify-content:flex-start;gap:24px;scrollbar-width:thin}.main-nav>button{flex:0 0 auto;white-space:nowrap}.top-actions{margin-left:auto}.language-switcher{width:136px}}
+@media(max-width:760px){.topbar{padding:14px 17px 0;column-gap:10px}.top-actions{gap:6px}.language-switcher{width:128px}.language-switcher select{font-size:12px;min-height:36px;padding-left:30px;padding-right:22px}.language-icon{left:9px;width:14px}.language-chevron{right:7px;width:11px}.top-actions .settings-button{width:30px;height:34px}.brand-lockup{gap:8px}.main-nav{gap:21px}.main-nav>button{font-size:13px;min-height:44px}.main-nav>button>svg{width:15px}.wordmark{font-size:24px}html[lang="en"] .home-hero-copy h1{font-size:clamp(2.65rem,9.6vw,3.55rem);line-height:1.12}html[lang="en"] .home-hero-actions{align-items:stretch}html[lang="en"] .home-hero-actions .btn{white-space:normal;line-height:1.4;text-align:center}html[lang="en"] .home-section-heading h2{line-height:1.3}html[lang="en"] .heading-actions{grid-template-columns:1fr 1fr 1.2fr}html[lang="en"] .heading-actions .btn{font-size:12px;padding:8px 6px}}

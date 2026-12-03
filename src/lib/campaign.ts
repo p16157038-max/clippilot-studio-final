@@ -1,4 +1,5 @@
 import type { Project, Scene } from '../types';
+import { type UiLocale } from './locale';
 import { FPS, validateProject } from './video';
 
 export type CampaignId = 'portrait' | 'square' | 'landscape';
@@ -70,7 +71,7 @@ function captionFrom(scenes: Scene[], language: 'zh' | 'vi'): string {
 }
 
 /** Re-edit only approved user-edited scenes. This operation never calls a model or rewrites claims. */
-export function makeCampaignPlans(parent: Project, settings: Partial<Record<CampaignId, CampaignSettings>> = {}): CampaignPlan[] {
+export function makeCampaignPlans(parent: Project, settings: Partial<Record<CampaignId, CampaignSettings>> = {}, locale: UiLocale = 'zh-TW'): CampaignPlan[] {
   if (!parent.scenes?.length) return [];
   const definitions: { id: CampaignId; name: string; channel: string; purpose: string; rationale: string; aspect: Project['brief']['aspect']; scenes: Scene[]; duration: number }[] = [
     { id: 'portrait', name: '直式完整故事', channel: 'Reels ／ Shorts', purpose: '讓第一次看到的人理解商品', rationale: '保留目前的敘事順序與內容，改為直式畫面；重新檢查裁切與字幕，而非只把影片拉伸。', aspect: '9:16', scenes: parent.scenes, duration: actualDuration(parent) },
@@ -85,19 +86,19 @@ export function makeCampaignPlans(parent: Project, settings: Partial<Record<Camp
     project.brief.aspect = definition.aspect;
     project.scenes = retimeScenes(definition.scenes, config.duration ?? definition.duration);
     project.brief.duration = actualDuration(project);
-    return { ...definition, project, captionZh: config.captionZh ?? captionFrom(project.scenes, 'zh'), captionVi: config.captionVi ?? captionFrom(project.scenes, 'vi'), sourceSceneIds: project.scenes.map(scene => scene.id) };
+    return { ...definition, ...(locale === 'en' ? campaignEnglish[definition.id] : {}), project, captionZh: config.captionZh ?? captionFrom(project.scenes, 'zh'), captionVi: config.captionVi ?? captionFrom(project.scenes, 'vi'), sourceSceneIds: project.scenes.map(scene => scene.id) };
   });
 }
 
-export function validateCampaign(plan: CampaignPlan): { errors: string[]; warnings: string[] } {
-  const result = validateProject(plan.project);
+export function validateCampaign(plan: CampaignPlan, locale: UiLocale = 'zh-TW'): { errors: string[]; warnings: string[] } {
+  const result = validateProject(plan.project, locale);
   const sourceIds = [...new Set(plan.project.scenes.flatMap(scene => scene.sourceIds))];
   const captionProject = structuredClone(plan.project);
   captionProject.scenes = [{ ...captionProject.scenes[0], id: 'caption-review', title: '貼文文案', lineZh: plan.captionZh, lineVi: plan.captionVi, duration: 20, sourceIds }];
   captionProject.brief.duration = 20;
-  const captionResult = validateProject(captionProject);
+  const captionResult = validateProject(captionProject, locale);
   return {
-    errors: [...new Set([...result.errors, ...captionResult.errors.map(error => `貼文文案：${error.replace(/^分鏡 1 /, '')}`)])],
+    errors: [...new Set([...result.errors, ...captionResult.errors.map(error => `${locale === 'en' ? 'Post caption: ' : '貼文文案：'}${error.replace(locale === 'en' ? /^Scene 1 / : /^分鏡 1 /, '')}`)])],
     warnings: [...new Set(result.warnings)],
   };
 }
@@ -110,3 +111,9 @@ export async function sha256(bytes: Uint8Array | Blob): Promise<string> {
   const data = bytes instanceof Blob ? await bytes.arrayBuffer() : Uint8Array.from(bytes).buffer;
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].map(value => value.toString(16).padStart(2, '0')).join('');
 }
+
+const campaignEnglish: Record<CampaignId, Pick<CampaignPlan, 'name' | 'channel' | 'purpose' | 'rationale'>> = {
+  portrait: { name: 'Portrait full story', channel: 'Reels / Shorts', purpose: 'Introduce the product to new viewers', rationale: 'Keep the current narrative and copy, composed for portrait. Review crops and subtitles rather than stretching the film.' },
+  square: { name: 'Square product highlights', channel: 'Social feed / Product post', purpose: 'Show the product, price and brand at a glance', rationale: 'Select the edited product, price and brand scenes and lead with purchase information. Preserve the original copy and sources; shorten the scene selection and timing.' },
+  landscape: { name: 'Landscape brand story', channel: 'Website / In-store screen / Presentation', purpose: 'Tell the complete story in a wider setting', rationale: 'Recompose the existing story and original photos for landscape. Redraw subtitles and brand text at the export dimensions.' },
+};
