@@ -2,9 +2,13 @@
 
 NCKU · P16157038 · Thạc sĩ năm nhất ngành Hệ thống · 陳世豐
 
+Bản chạy công khai: [ClipPilot Studio](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site)
+
+Mã nguồn và hướng dẫn chạy: [GitHub · clippilot-studio-final](https://github.com/p16157038-max/clippilot-studio-final)
+
 ## Tóm tắt
 
-Dự án xử lý ba khoảng trống của cửa hàng nhỏ khi làm video: chưa biết cần chụp gì, khó biến thông tin thành câu chuyện và phải tiếp tục làm nhiều định dạng sau khi có bản gốc. ClipPilot Studio kết nối kiến thức thương hiệu, chiến lược kể chuyện, hướng dẫn chụp tại hiện trường, biên tập từng cảnh và bộ nội dung trên cùng một Project. Đạo diễn nguyên bản PIP 小拍 cung cấp nhận diện cùng điểm hướng dẫn/hội thoại thống nhất. Người dùng lập thương hiệu riêng, chọn hướng kể, bổ sung ảnh theo cảnh, sửa phụ đề Trung phồn thể/Việt và nhịp phim, rồi tạo một video hoặc bộ dọc, vuông, ngang. Wiki lưu sự thật đã xác nhận; phiên bản và hash liên kết bản gốc với bản chuyển thể và tệp xuất. Hiện có 27 kiểm thử frontend, 29 backend và 16 quy tắc bộ nội dung đạt, cùng bằng chứng giải mã toàn bộ một video dựng nguyên sinh. Chất lượng mô hình thật, bộ video hoàn chỉnh từ trình duyệt và hiệu quả với người dùng cần bằng chứng riêng. Đóng góp nằm ở quy trình khả thi và giao tệp có thể truy vết.
+Dự án xử lý ba khoảng trống của cửa hàng nhỏ khi làm video: chưa biết cần chụp gì, khó biến thông tin thành câu chuyện và phải tiếp tục làm nhiều định dạng sau khi có bản gốc. ClipPilot Studio kết nối kiến thức thương hiệu, chiến lược kể chuyện, hướng dẫn chụp tại hiện trường, biên tập từng cảnh và bộ nội dung trên cùng một Project. Đạo diễn nguyên bản PIP 小拍 cung cấp nhận diện cùng điểm hướng dẫn/hội thoại thống nhất. Người dùng lập thương hiệu riêng, chọn hướng kể, bổ sung ảnh theo cảnh, sửa phụ đề Trung phồn thể/Việt và nhịp phim, rồi tạo một video hoặc bộ dọc, vuông, ngang. Wiki lưu sự thật đã xác nhận; phiên bản và hash liên kết bản gốc với bản chuyển thể và tệp xuất. Đã hoàn thành 83 kiểm tra miền dữ liệu và tích hợp; một video cùng bộ ba định dạng được tải bằng nút thật trong ứng dụng. Bốn video trình duyệt đều giải mã đầy đủ, các tệp và quan hệ với bản gốc khớp mã kiểm tra. Chất lượng mô hình thật, hoạt động của camera vật lý và hiệu quả với người dùng vẫn cần được kiểm chứng riêng. Đóng góp nằm ở quy trình khả thi và giao tệp có thể truy vết.
 
 ## 1. Bối cảnh và lý do thiết kế lại
 
@@ -36,7 +40,7 @@ Ba chiến lược khác nhau về thứ tự và công việc hình ảnh: gi�
 
 ShotCoach đọc phân cảnh đang làm thay vì đưa một bài hướng dẫn nhiếp ảnh rời rạc. Theo mục đích cảnh, tiêu đề và tỷ lệ, hệ thống chọn hướng dẫn bố cục, ánh sáng, ổn định và vùng an toàn. Cảnh thông tin giá, chi tiết, sinh hoạt và kết thương hiệu có cách chụp khác nhau. Đây là quy tắc sáng tạo có thể giải thích, chưa phân tích thành phần trong ảnh hoặc chấm điểm bằng mô hình thị giác.
 
-Người dùng lưu ghi chú từng cảnh và tự xác nhận đã chụp xong. Bộ đếm dựa vào xác nhận đó; ảnh tham khảo không tự biến thành bằng chứng đã thực chụp. Ảnh tải lên giữ dữ liệu gốc. Máy ảnh chỉ xin quyền sau nút mở rõ ràng; nó lấy ảnh đầy đủ vào cảnh được chọn, không ghi âm hay quay video. Đóng màn hình cần dừng luồng; quyền thiết bị và camera thật được kiểm thử riêng.
+Người dùng lưu ghi chú từng cảnh và tự xác nhận đã chụp xong. Bộ đếm dựa vào xác nhận đó; ảnh tham khảo không tự biến thành bằng chứng đã thực chụp. Ảnh tải lên giữ dữ liệu gốc. Máy ảnh chỉ xin quyền sau nút mở rõ ràng; nó lấy ảnh đầy đủ vào cảnh được chọn, không ghi âm hay quay video. Đóng màn hình cần dừng luồng; quyền thiết bị và camera thật vẫn cần được kiểm thử riêng.
 
 Cẩm nang ngoại tuyến nhúng ảnh tham khảo, phụ đề, hướng dẫn, thời lượng, nguồn và ghi chú vào một tệp HTML để xem hoặc in tại hiện trường. Vì vậy storyboard trở thành tài liệu hành động để bổ sung ảnh thật. Sau khi chụp, quay lại studio chỉnh tiếp với danh tính dữ liệu giữ nguyên.
 
@@ -56,22 +60,41 @@ Bộ nội dung không kéo giãn video đã hoàn thành. Bản dọc và ngang
 
 Mỗi bản có video, phụ đề, Project và manifest; bộ chung thêm bản gốc, quan hệ chuyển thể và bài đăng. ZIP lưu parent snapshot hash, output hash và hash tệp để đối chiếu gốc/đầu ra. Các bản được dựng lần lượt để kiểm soát bộ nhớ; khi hủy/lỗi giữ các bản đã xong. Hệ thống chỉ giao tệp, không tự đăng mạng xã hội; quy cách đăng thực tế cần kiểm tra riêng.
 
-## 7. Kiểm chứng và áp dụng kiến thức
+## 7. Kiểm chứng thực tế và kiến thức được áp dụng
 
-Có ba nhóm bằng chứng hiện tại. 27 kiểm thử frontend đạt, gồm nguồn, giá, khuyến mại, ảnh, ID, timeline, ba hướng minh họa có thể xuất, sản phẩm riêng không sót mô tả đồ uống và so sánh đủ trường. 29 kiểm thử backend đạt, gồm không có kết quả truy xuất, lịch sử hữu hạn, giới hạn sinh, bảo vệ trường, ảnh an toàn, chữ và thiếu khóa. Điều phối mô hình dùng đối tượng thay thế có kiểm soát, không chứng minh chất lượng nhà cung cấp thật.
+Nghiệm thu gồm quy tắc, thao tác và tệp thành phẩm. Tổng cộng 83 kiểm tra miền dữ liệu và tích hợp đạt. Phần mô hình sử dụng nhà cung cấp thay thế có kiểm soát, tách biệt với suy luận API thật. Kiểm tra camera xác minh giải phóng tài nguyên khi đóng, quyền đến muộn và mở lại; không bật camera vật lý.
 
-16 kiểm thử bộ nội dung đạt: ba quy cách, chọn cảnh vuông, chia lại đúng 24fps, không đổi gốc, giữ byte ảnh/Wiki, chặn sai giá/khuyến mại và quan hệ hash ZIP. Test ZIP dùng fixture bytes được ghi rõ, không mã hóa video thật. Cần nghiệm thu riêng việc dựng cả bộ qua trình duyệt. Ngoài ra có một ca dựng nguyên sinh thật 20 giây, 720×1280, 24fps, 480 khung, giải mã toàn bộ FFmpeg exit code 0 và lưu hash nguồn/tệp. Xem [trạng thái nghiệm thu](acceptance.md) cùng hồ sơ gốc.
+| Phạm vi | Kết quả | Nội dung thực tế |
+| --- | --- | --- |
+| Nguồn và thời gian ở giao diện | 27/27 | Giá, trích dẫn, phụ đề, ba hướng, sản phẩm riêng và so sánh |
+| Backend và dựng nguyên sinh | 29/29 | Giả lập mô hình có giới hạn, lịch sử, nguồn, ảnh và FFmpeg thật |
+| Bộ nội dung và đóng gói | 18/18 | Ba cách biên tập, giữ bản gốc, nguồn và mã quan hệ cha–con |
+| Vòng đời camera | 4/4 | Luồng thay thế; giải phóng thiết bị khi đóng hoặc quyền đến muộn |
+| Tách phiên bản theo dự án | 5/5 | Danh sách riêng, tối đa 12 bản mỗi dự án, giữ lịch sử dự án khác |
 
-| Bài học | Chức năng cụ thể | Vấn đề được giải quyết |
+Website công khai được kiểm tra thêm mười thao tác: ghi chú và trạng thái vẫn còn sau lưu rồi tải lại; so sánh, phục hồi đầy đủ; chặn giá sai và nguồn bị rút duyệt; tạo sản phẩm khác không mượn ảnh mẫu; đề xuất đạo diễn chỉ sửa một cảnh. JSON tải trước/sau cho thấy chỉ scene-1 đổi, mảng ảnh gốc giữ nguyên. Trang đầu, editor, hướng dẫn chụp và bộ giao ở 390px không tràn ngang toàn trang. Đây là nghiệm thu các tình huống xác định, chưa bao quát mọi thiết bị.
+
+Nghiệm thu thành phẩm sử dụng nút thật để tải một bộ đơn và ZIP ba phiên bản, sau đó đối chiếu MP4, SRT, JSON, manifest và bản gốc. Bốn video trình duyệt dưới đây đều được giải mã toàn bộ; thêm một video nguyên sinh 20 giây cùng độ phân giải được giải mã để kiểm tra đường dự phòng.
+
+| Video thực tế | Kích thước | Giây | Khung hình giải mã |
+| --- | --- | --- | --- |
+| Bản dọc đơn | 720×1280 | 20 | 480 |
+| Bộ dọc kể đầy đủ | 720×1280 | 20 | 480 |
+| Bộ vuông tập trung sản phẩm | 720×720 | 10 | 240 |
+| Bộ ngang thương hiệu | 1280×720 | 20 | 480 |
+
+Cả bốn là H.264, 24fps; giải mã đầy đủ trả exit code 0. Mã từng tệp, snapshot con và quan hệ parent snapshot đều khớp. Bản vuông giữ các cảnh sản phẩm, giá và thương hiệu đã sửa, đưa thông tin chọn mua lên trước; không đơn thuần kéo giãn video dọc. Kết quả gốc ở `docs/evidence/`; `campaign-browser-check.json` ghi việc kiểm tra ZIP thật, tách với kiểm thử hợp đồng dùng fixture bytes.
+
+| Kiến thức | Chức năng cụ thể | Vấn đề được xử lý |
 | --- | --- | --- |
 | HW6 | Prompt đạo diễn, lịch sử giới hạn, dự án và gợi ý từng cảnh | Hiểu nhiệm vụ và sửa đổi mới nhất |
 | HW7 | Wiki đã duyệt và tìm từ vựng, chưa phải vector | Có căn cứ để kiểm tra nội dung |
 | HW8 | Ba bản, đánh giá chung, sửa khi cần | Không giao thẳng bản nháp chưa kiểm tra |
-| HW9 | AGENTS.md, hợp đồng dữ liệu/xuất; tính có thể mang ra hiện trường của phiếu cảnh | Giữ nhất quán khi mở rộng, storyboard thành việc làm |
+| HW9 | AGENTS.md và hợp đồng dữ liệu/xuất | Giữ nhất quán khi mở rộng |
 | HW10 | Wiki trung tâm và luồng/nhánh lỗi | Nối nguồn, quyết định và sản phẩm |
-| HW12 | Ba trạng thái nhân vật với đặc trưng/màu/prompt cố định | Giữ nhận diện qua nhiều mục đích |
+| HW12 | Ba trạng thái nhân vật với đặc trưng, màu và prompt cố định | Giữ nhận diện qua nhiều mục đích |
 
-Cần chứng cứ thao tác riêng cho cẩm nang, camera, thư viện và nhiều bản xuất; có mã không đồng nghĩa mọi thứ đã đạt. Nghiên cứu năm người dùng mục tiêu chưa thực hiện, nên không có số phần trăm tiết kiệm thời gian, hài lòng, chuyển đổi hoặc bán hàng. Tự động hóa, thao tác người phát triển và hiệu quả người thật là ba tầng bằng chứng khác nhau.
+Kết quả chứng minh đầu vào xác định hoàn thành quy trình kỹ thuật, chưa chứng minh hiệu quả thương mại. Nghiên cứu năm người dùng mục tiêu chưa thực hiện; không điền số liệu giả về thời gian, hài lòng, chuyển đổi hay bán hàng. Nghiên cứu người thật cần dùng cùng nhiệm vụ để so thời gian, lỗi và gánh nặng sửa.
 
 ## 8. Đóng góp và giới hạn
 
@@ -83,7 +106,7 @@ Giới hạn gồm tìm từ vựng chưa bao quát đồng nghĩa, quy tắc ch
 
 ClipPilot Studio phát triển từ nguyên mẫu phân cảnh chủ yếu minh họa thành studio bao phủ tiền kỳ, ảnh tại hiện trường và giao tệp. Kiến thức nguồn giữ ranh giới sự thật; ba hướng kể giúp lựa chọn; ShotCoach và cẩm nang nối hiện trường; editor, phiên bản cùng hash bản gốc quản lý một hoặc nhiều kết quả. PIP 小拍 và không gian điện ảnh cung cấp nhận diện và điểm thao tác thống nhất cho các năng lực đó.
 
-Nhiệm vụ trọng tâm là giúp người thiếu đội chuyên trách hiểu vì sao chụp mỗi cảnh, cần ảnh nào, sửa thế nào và cuối cùng giao tệp gì. Các test và ca dựng đại diện tạo một phần căn cứ kỹ thuật; giá trị đầy đủ phải được xét từ khả năng người thật hoàn thành luồng. Ưu tiên tiếp theo là nghiệm thu video đầu-cuối và thiết bị thật, sau đó so cùng nhiệm vụ về thời gian, lỗi và gánh nặng chỉnh sửa, để chất lượng hình ảnh và giá trị sử dụng cùng được đánh giá.
+Nhiệm vụ trọng tâm là giúp người thiếu đội chuyên trách hiểu vì sao chụp mỗi cảnh, cần ảnh nào, sửa thế nào và cuối cùng giao tệp gì. Các kiểm tra, thao tác xác định và thành phẩm cùng phiên bản đã tạo căn cứ kỹ thuật có thể lặp lại: dữ liệu sản phẩm đi tới bộ video phát được, sửa được và truy vết được. Bước tiếp theo là kết nối mô hình thật để đánh giá nội dung, kiểm chứng thiết bị chụp và nghiên cứu người dùng mục tiêu, qua đó xác định quy trình tích hợp có thực sự giảm gánh nặng sản xuất hay không.
 
 ## AI, nguồn và phạm vi đánh giá
 

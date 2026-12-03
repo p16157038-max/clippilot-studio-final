@@ -6,6 +6,14 @@ ClipPilot 將品牌資料、三種敘事方向、可編輯分鏡與影片輸出�
 
 **期末專案 · 成功大學 P16157038 系統碩一 陳世豐**
 
+## 成果入口
+
+- [公開工作室：直接體驗](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/) — 不需登入；可編輯、保存與輸出影片。
+- [GitHub 原始碼](https://github.com/p16157038-max/clippilot-studio-final) · [自動檢查](https://github.com/p16157038-max/clippilot-studio-final/actions)
+- [繁體中文成果報告](docs/report-zh.md) · [越文對照](docs/report-vi.md) · [驗收證據](docs/acceptance.md)
+
+![ClipPilot Studio 實際首頁：原創導演 PIP 與商品創作入口](docs/evidence/01-studio-home.jpg)
+
 ## 快速體驗
 
 1. 使用內建的虛構飲品專案，或在「品牌 Wiki」提供自己的商品事實與原始圖片。
@@ -59,6 +67,7 @@ python backend/run.py
 node tools/test-core.mjs
 node tools/test-camera.mjs
 node tools/test-campaign.mjs
+node tools/test-versions.mjs
 python -m pytest tests/test_backend.py
 npm run build
 ```

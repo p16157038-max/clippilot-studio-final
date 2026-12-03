@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "url": "https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/",
+  "method": "Actual browser UI interactions and downloads",
+  "cases": [
+    {
+      "name": "Public website loads without account gate",
+      "passed": true
+    },
+    {
+      "name": "Shoot notes and completion persist after reload once saved",
+      "passed": true
+    },
+    {
+      "name": "Named version comparison and full restore",
+      "passed": true
+    },
+    {
+      "name": "Wrong price blocks video export",
+      "passed": true
+    },
+    {
+      "name": "Revoked source blocks video export",
+      "passed": true
+    },
+    {
+      "name": "Custom product project creates without borrowed sample images",
+      "passed": true
+    },
+    {
+      "name": "Unknown Wiki query yields no fabricated source result",
+      "passed": true
+    },
+    {
+      "name": "Selected-scene proposal changes exactly scene-1",
+      "passed": true
+    },
+    {
+      "name": "Scene rewrite preserves original assets",
+      "passed": true
+    },
+    {
+      "name": "Four views at390px have no whole-page horizontal overflow",
+      "passed": true
+    }
+  ],
+  "responsive": [
+    {
+      "view": "工作室",
+      "bodyFont": "16px",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "view": "分鏡剪輯",
+      "bodyFont": "16px",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "view": "拍攝教練",
+      "bodyFont": "16px",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "view": "內容套組",
+      "bodyFont": "16px",
+      "scrollWidth": 375,
+      "width": 390
+    }
+  ],
+  "limits": [
+    "Physical camera was not activated",
+    "Live model provider was not called; current public mode is explicitly demonstration",
+    "Human usability study not performed"
+  ]
+}

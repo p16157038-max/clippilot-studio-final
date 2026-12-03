@@ -2,6 +2,10 @@
 
 本專案使用獨立儲存庫，保留完整程式與原始素材。根目錄 README 說明用途、執行方式和限制；`AGENTS.md` 指定後續開發規則；`docs/` 保存需求、課程整合、架構、正式報告與驗證證據。
 
+- 原始碼：[p16157038-max/clippilot-studio-final](https://github.com/p16157038-max/clippilot-studio-final)
+- 公開體驗：[ClipPilot Studio](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/)
+- 遠端檢查：[GitHub Actions](https://github.com/p16157038-max/clippilot-studio-final/actions)
+
 ## 審查順序
 
 1. 閱讀 README 的功能、模型狀態與執行方式。
@@ -22,4 +26,4 @@
 
 ## 發布資訊
 
-實際 repository URL、commit 與網站 URL 於發布後記錄在 `docs/evidence/delivery.json`。本文件不預先宣稱外部 repository 已建立。
+儲存庫與公開網站位址如上；實際程式版本以 GitHub 的 commit 紀錄為準，遠端檢查結果以對應 commit 的 Actions 執行紀錄為準。已發布頁面提供示範模式；實際模型服務仍須在本機設定供應商金鑰。

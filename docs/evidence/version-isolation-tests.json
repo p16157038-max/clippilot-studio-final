@@ -1,0 +1,11 @@
+{
+  "passed": 5,
+  "total": 5,
+  "cases": [
+    "project-scoped list",
+    "new project starts empty",
+    "save preserves other projects",
+    "source history remains unchanged",
+    "twelve versions per project retain other histories"
+  ]
+}
