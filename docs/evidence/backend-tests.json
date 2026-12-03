@@ -1,0 +1,116 @@
+{
+  "recordedAtUtc": "2026-12-03T05:30:19.142602+00:00",
+  "clientDate": "2026-12-03",
+  "clientTimezone": "Asia/Taipei",
+  "command": "python -m pytest tests/test_backend.py -q",
+  "exitCode": 0,
+  "passed": 29,
+  "failed": 0,
+  "skipped": 0,
+  "method": "Automated domain, source retrieval, AI orchestration and native FFmpeg integration tests",
+  "realProviderCalled": false,
+  "limits": [
+    "Live-provider orchestration uses a controlled fake provider, not a paid network call",
+    "Real native MP4 encoding and FFmpeg decoding are tested",
+    "No human usability study or subjective style score is claimed",
+    "The local API is single-user loopback service"
+  ],
+  "covered": [
+    "Immutable snapshot validation",
+    "Unknown and unapproved source rejection",
+    "Changed Chinese/Vietnamese price and unsupported promotion blocking",
+    "Zero-hit lexical retrieval",
+    "Bounded two/three-call Reflection",
+    "Eight-turn chat history",
+    "Protected scene/asset IDs",
+    "Fractional scene timing parity with browser",
+    "Unsafe asset URL and traversal rejection",
+    "Real H.264 encode/decode",
+    "Vietnamese and CJK font selection",
+    "Snapshot and source SHA256 values",
+    "Explicit no-key503 mode"
+  ],
+  "nativeDemo": {
+    "path": ".qa/backend-native",
+    "reusedExistingArtifact": true,
+    "hashRechecked": true,
+    "manifest": {
+      "schemaVersion": 1,
+      "renderer": "pillow-ffmpeg",
+      "createdAt": "2026-12-03T05:29:02.003414+00:00",
+      "projectId": "clippilot-qingqing",
+      "snapshotSha256": "0007ce41b07d047f6d25cf013ffebdf1150c73169b9f725e3b0d737549e001c3",
+      "files": {
+        "film.mp4": "636f53b21aa26d24e5a5dfbd0ec92e769b5baaf9bfe7e44fcd50d4626c02d3f2",
+        "subtitles.srt": "da19c2cee51afd9c16bde7d21ffbb7fdcca1d2fec6eb92189105eff92c2d14a5",
+        "project.json": "0007ce41b07d047f6d25cf013ffebdf1150c73169b9f725e3b0d737549e001c3"
+      },
+      "assetSha256": {
+        "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+        "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154",
+        "A03": "9bc45c66c208b965deb54bb082b07026954659304726018e314b460ea58a87af",
+        "A05": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+      },
+      "video": {
+        "width": 720,
+        "height": 1280,
+        "fps": 24,
+        "frames": 480,
+        "duration": 20.0,
+        "codec": "H.264",
+        "audio": "none"
+      },
+      "subtitleDuration": 20.0,
+      "maximumQuantizationErrorPerSceneSeconds": 0.020833333333333332,
+      "timeline": [
+        {
+          "sceneId": "scene-1",
+          "assetId": "A01",
+          "sourceIds": [
+            "F04"
+          ],
+          "startFrame": 0,
+          "endFrame": 96
+        },
+        {
+          "sceneId": "scene-2",
+          "assetId": "A01",
+          "sourceIds": [
+            "F02"
+          ],
+          "startFrame": 96,
+          "endFrame": 192
+        },
+        {
+          "sceneId": "scene-3",
+          "assetId": "A02",
+          "sourceIds": [
+            "F04"
+          ],
+          "startFrame": 192,
+          "endFrame": 288
+        },
+        {
+          "sceneId": "scene-4",
+          "assetId": "A03",
+          "sourceIds": [
+            "F02",
+            "F03"
+          ],
+          "startFrame": 288,
+          "endFrame": 384
+        },
+        {
+          "sceneId": "scene-5",
+          "assetId": "A05",
+          "sourceIds": [
+            "F01"
+          ],
+          "startFrame": 384,
+          "endFrame": 480
+        }
+      ]
+    },
+    "mp4Bytes": 2047046
+  }
+}

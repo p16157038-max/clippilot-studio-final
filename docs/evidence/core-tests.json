@@ -1,0 +1,115 @@
+{
+  "suite": "Frontend export domain",
+  "cases": [
+    {
+      "name": "valid source-grounded bilingual project",
+      "passed": true
+    },
+    {
+      "name": "incorrect price rejected",
+      "passed": true
+    },
+    {
+      "name": "price must have support in cited source",
+      "passed": true
+    },
+    {
+      "name": "unapproved source rejected",
+      "passed": true
+    },
+    {
+      "name": "invented promotion rejected",
+      "passed": true
+    },
+    {
+      "name": "foreign unsupported claim rejected",
+      "passed": true
+    },
+    {
+      "name": "duplicate stable scene IDs rejected",
+      "passed": true
+    },
+    {
+      "name": "missing original asset rejected",
+      "passed": true
+    },
+    {
+      "name": "invalid duration rejected",
+      "passed": true
+    },
+    {
+      "name": "frame-quantized timeline matches SRT boundaries",
+      "passed": true
+    },
+    {
+      "name": "Chinese-only SRT excludes Vietnamese",
+      "passed": true
+    },
+    {
+      "name": "validation does not mutate project",
+      "passed": true
+    },
+    {
+      "name": "demo introduction is exportable",
+      "passed": true
+    },
+    {
+      "name": "demo sensory is exportable",
+      "passed": true
+    },
+    {
+      "name": "demo choice is exportable",
+      "passed": true
+    },
+    {
+      "name": "three strategies use distinct narrative opening and asset sequence",
+      "passed": true
+    },
+    {
+      "name": "unknown query does not invent citations",
+      "passed": true
+    },
+    {
+      "name": "custom product uses renamed source IDs without lime claims",
+      "passed": true
+    },
+    {
+      "name": "version comparison covers brief.audience",
+      "passed": true
+    },
+    {
+      "name": "version comparison covers brief.goal",
+      "passed": true
+    },
+    {
+      "name": "version comparison covers brief.tone",
+      "passed": true
+    },
+    {
+      "name": "version comparison covers brief.language",
+      "passed": true
+    },
+    {
+      "name": "version comparison covers brief.duration",
+      "passed": true
+    },
+    {
+      "name": "version comparison covers brief.aspect",
+      "passed": true
+    },
+    {
+      "name": "version comparison covers character state",
+      "passed": true
+    },
+    {
+      "name": "version comparison covers scene order",
+      "passed": true
+    },
+    {
+      "name": "strategy generation leaves source project unchanged",
+      "passed": true
+    }
+  ],
+  "passed": 27,
+  "total": 27
+}

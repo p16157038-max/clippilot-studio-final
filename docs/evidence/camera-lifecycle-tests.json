@@ -1,0 +1,12 @@
+{
+  "passed": 4,
+  "total": 4,
+  "cases": [
+    "explicit close stops active tracks",
+    "permission resolves after close: late tracks immediately stop",
+    "reopen race retains newest session and releases stale stream",
+    "new acquisition releases previous active stream"
+  ],
+  "method": "Controlled mock MediaStream lifecycle; no real device was activated",
+  "physicalCameraTested": false
+}

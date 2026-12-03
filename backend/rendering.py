@@ -1,0 +1,322 @@
+"""Portable Pillow → FFmpeg MP4 rendering from one immutable project snapshot."""
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+from functools import lru_cache
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any, Callable
+from urllib.parse import unquote
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+from .domain import ProjectError, canonical_bytes, quantized_timeline, snapshot_hash, srt_text, validate_project
+
+ROOT = Path(__file__).resolve().parents[1]
+Image.MAX_IMAGE_PIXELS = 30000000
+
+
+def ffmpeg_executable() -> str | None:
+    custom = os.environ.get("CLIPPILOT_FFMPEG")
+    if custom:
+        return custom if Path(custom).is_file() else None
+    system = shutil.which("ffmpeg")
+    if system:
+        return system
+    try:
+        import imageio_ffmpeg
+        path = imageio_ffmpeg.get_ffmpeg_exe()
+        return path if Path(path).is_file() else None
+    except (ImportError, RuntimeError):
+        return None
+
+
+def font_path() -> Path | None:
+    custom = os.environ.get("CLIPPILOT_FONT")
+    candidates = [Path(custom)] if custom else []
+    candidates.extend([
+        ROOT / "public/assets/fonts/NotoSansTC-Regular.ttf",
+        Path("C:/Windows/Fonts/msjh.ttc"),
+        Path("C:/Windows/Fonts/NotoSansTC-VF.ttf"),
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
+        Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc"),
+        Path("/System/Library/Fonts/PingFang.ttc"),
+    ])
+    return next((candidate for candidate in candidates if candidate.is_file()), None)
+
+
+def render_ready() -> bool:
+    return bool(ffmpeg_executable() and font_path() and latin_font_path())
+
+
+def latin_font_path() -> Path | None:
+    custom = os.environ.get("CLIPPILOT_LATIN_FONT")
+    candidates = [Path(custom)] if custom else []
+    candidates.extend([
+        ROOT / "public/assets/fonts/NotoSans-Regular.ttf",
+        Path("C:/Windows/Fonts/arial.ttf"),
+        Path("C:/Windows/Fonts/segoeui.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
+        Path("/Library/Fonts/Arial.ttf"),
+        Path("/System/Library/Fonts/Supplemental/Arial.ttf"),
+    ])
+    return next((candidate for candidate in candidates if candidate.is_file()), None)
+
+
+def asset_bytes(src: str, public_root: Path | None = None) -> bytes:
+    if src.startswith("data:image/"):
+        match = re.fullmatch(r"data:image/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\r\n]+)", src)
+        if not match:
+            raise ProjectError("Only base64 PNG, JPEG or WebP images are supported")
+        try:
+            data = base64.b64decode(match[2], validate=True)
+        except ValueError as exc:
+            raise ProjectError("Invalid base64 image") from exc
+    else:
+        decoded = unquote(src)
+        relative = PurePosixPath(decoded.removeprefix("/"))
+        if not decoded.startswith("/assets/demo/") or ".." in relative.parts or "\\" in decoded or "?" in decoded or "#" in decoded:
+            raise ProjectError("Asset paths must be bundled /assets/demo/ images or data:image URLs")
+        root = (public_root or ROOT / "public").resolve()
+        candidate = (root / Path(*relative.parts)).resolve()
+        if root not in candidate.parents or candidate.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp") or not candidate.is_file():
+            raise ProjectError("Bundled asset is missing or outside the public asset directory")
+        data = candidate.read_bytes()
+    if not 0 < len(data) <= 10000000:
+        raise ProjectError("Each image must be at most 10 MB")
+    return data
+
+
+def load_asset(src: str, public_root: Path | None = None) -> tuple[Image.Image, str]:
+    raw = asset_bytes(src, public_root)
+    try:
+        with Image.open(io.BytesIO(raw)) as image:
+            if image.format not in ("PNG", "JPEG", "WEBP"):
+                raise ProjectError("Only PNG, JPEG and WebP images are allowed")
+            image.load()
+            if image.width * image.height > Image.MAX_IMAGE_PIXELS:
+                raise ProjectError("Image dimensions exceed the 30 megapixel limit")
+            output = ImageOps.exif_transpose(image).convert("RGB")
+    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        raise ProjectError("Image could not be decoded safely") from exc
+    return output, hashlib.sha256(raw).hexdigest()
+
+
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    path = font_path()
+    if not path:
+        raise ProjectError("Install a CJK font or set CLIPPILOT_FONT before server rendering")
+    return ImageFont.truetype(str(path), size)
+
+
+@lru_cache(maxsize=80)
+def _latin_font(size: int) -> ImageFont.FreeTypeFont:
+    path = latin_font_path()
+    if not path:
+        raise ProjectError("A Vietnamese-capable Latin font is required; set CLIPPILOT_LATIN_FONT")
+    return ImageFont.truetype(str(path), size)
+
+
+def _font_runs(text: str, font: ImageFont.FreeTypeFont):
+    """Use CJK glyphs and a real Vietnamese Latin font in the same line."""
+    run, previous = "", None
+    for character in text:
+        code = ord(character)
+        cjk = 0x2E80 <= code <= 0xA4CF or 0xAC00 <= code <= 0xD7AF or 0xF900 <= code <= 0xFAFF or 0xFE30 <= code <= 0xFFEF
+        if previous is not None and previous != cjk:
+            yield run, font if previous else _latin_font(font.size)
+            run = ""
+        run += character
+        previous = cjk
+    if run:
+        yield run, font if previous else _latin_font(font.size)
+
+
+def _measure(text: str, font: ImageFont.FreeTypeFont) -> float:
+    return sum(run_font.getlength(run) for run, run_font in _font_runs(text, font))
+
+
+def _draw_text(draw: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, *, font: ImageFont.FreeTypeFont, fill, anchor: str | None = None) -> None:
+    x, y = xy
+    if anchor and anchor[0] == "r":
+        x -= _measure(text, font)
+    for run, run_font in _font_runs(text, font):
+        draw.text((round(x), y), run, font=run_font, fill=fill, anchor="lt")
+        x += run_font.getlength(run)
+
+
+def wrap_text(text: str, font: ImageFont.FreeTypeFont, width: int) -> list[str]:
+    """Wrap Unicode text and preserve explicit newlines without clipping words."""
+    result = []
+    for paragraph in text.splitlines() or [""]:
+        current = ""
+        for char in paragraph:
+            trial = current + char
+            if _measure(trial, font) > width and current:
+                result.append(current.rstrip())
+                current = char.lstrip()
+            else:
+                current = trial
+        if current:
+            result.append(current.rstrip())
+    return result
+
+
+def _text_layout(texts: list[str], width: int, max_height: int, start_size: int) -> tuple[ImageFont.FreeTypeFont, list[str], int]:
+    for size in range(start_size, 13, -1):
+        font = _font(size)
+        lines = [line for text in texts for line in wrap_text(text, font, width)]
+        line_height = round(size * 1.5)
+        if len(lines) * line_height <= max_height:
+            return font, lines, line_height
+    raise ProjectError("Subtitles are too long for the selected video format; shorten this scene")
+
+
+def _overlay(project: dict[str, Any], scene: dict[str, Any], size: tuple[int, int], index: int) -> Image.Image:
+    w, h = size
+    scale = min(w / 720, h / 720)
+    margin = max(18, round(w * 0.07))
+    out = Image.new("RGBA", size)
+    dark = (8, 11, 18) if project["style"]["theme"] != "sage" else (8, 30, 23)
+    # Gradients retain the photograph while guaranteeing subtitle contrast.
+    top = Image.linear_gradient("L").rotate(180).resize((w, max(1, round(h * 0.48))))
+    top = top.point(lambda x: round(x * 0.70))
+    top_layer = Image.new("RGBA", top.size, (*dark, 0))
+    top_layer.putalpha(top)
+    out.alpha_composite(top_layer, (0, 0))
+    bottom = Image.linear_gradient("L").resize((w, max(1, round(h * 0.62))))
+    bottom = bottom.point(lambda x: round(x * 0.94))
+    bottom_layer = Image.new("RGBA", bottom.size, (*dark, 0))
+    bottom_layer.putalpha(bottom)
+    out.alpha_composite(bottom_layer, (0, h - bottom.height))
+    draw = ImageDraw.Draw(out)
+    gold = "#E3C792"
+    white = "#FAF6EE"
+    brand_font = _font(max(15, round(23 * scale)))
+    _draw_text(draw, (margin, round(h * 0.045)), project["brand"], font=brand_font, fill=white)
+    _draw_text(draw, (w - margin, round(h * 0.048)), "CLIPPILOT STUDIO", font=_font(max(10, round(12 * scale))), fill=gold, anchor="rt")
+    draw.line((margin, round(h * 0.095), w - margin, round(h * 0.095)), fill=(227, 199, 146, 140), width=1)
+    title_font, title_lines, title_height = _text_layout([scene["title"]], w - 2 * margin, round(h * 0.25), max(23, round((44 if h > w else 38) * scale)))
+    title_y = round(h * 0.14)
+    for line in title_lines:
+        _draw_text(draw, (margin, title_y), line, font=title_font, fill=white)
+        title_y += title_height
+    language = project["brief"]["language"]
+    texts = [scene["lineZh"]] if language == "zh" else [scene["lineVi"]] if language == "vi" else [scene["lineZh"], scene["lineVi"]]
+    caption_font, caption_lines, line_height = _text_layout(texts, w - 2 * margin, round(h * 0.27), max(16, round(28 * scale)))
+    caption_y = h - round(h * 0.13) - line_height * len(caption_lines)
+    draw.line((margin, caption_y - round(22 * scale), margin + round(56 * scale), caption_y - round(22 * scale)), fill=gold, width=max(1, round(2 * scale)))
+    for line in caption_lines:
+        _draw_text(draw, (margin, caption_y), line, font=caption_font, fill=white)
+        caption_y += line_height
+    small = _font(max(11, round(13 * scale)))
+    _draw_text(draw, (margin, h - round(h * 0.06)), f"{index + 1:02} / {len(project['scenes']):02}", font=small, fill=gold)
+    _draw_text(draw, (w - margin, h - round(h * 0.06)), project["product"], font=small, fill=white, anchor="rt")
+    return out
+
+
+def _character_overlay(size: tuple[int, int]) -> Image.Image:
+    """Only a trusted bundled original character may be composited."""
+    custom = os.environ.get("CLIPPILOT_CHARACTER_ASSET", "")
+    candidates = [ROOT / "public" / custom.lstrip("/")] if custom.startswith("/assets/") and ".." not in custom else []
+    candidates.extend([ROOT / "public/assets/character/director.png", ROOT / "public/assets/character/pip-director.png", ROOT / "public/assets/characters/pip-director.png", ROOT / "public/assets/pip-director.png"])
+    path = next((p for p in candidates if p.is_file()), None)
+    if not path:
+        raise ProjectError("Character compositing was requested but the bundled character asset is unavailable")
+    with Image.open(path) as original:
+        image = original.convert("RGBA")
+    image.thumbnail((round(size[0] * 0.24), round(size[1] * 0.28)), Image.Resampling.LANCZOS)
+    layer = Image.new("RGBA", size)
+    layer.alpha_composite(image, (size[0] - image.width - round(size[0] * 0.045), round(size[1] * 0.42)))
+    return layer
+
+
+def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[float], None] | None = None, *, public_root: Path | None = None, size_override: tuple[int, int] | None = None, fps: int = 24) -> dict[str, Any]:
+    """No mutable frontend state is read after validation; outputs share one hash."""
+    project = validate_project(project, render=True)
+    executable = ffmpeg_executable()
+    if not executable:
+        raise ProjectError("FFmpeg is unavailable; install backend requirements or set CLIPPILOT_FFMPEG")
+    if not font_path():
+        raise ProjectError("A CJK font is required for Chinese captions")
+    if not latin_font_path():
+        raise ProjectError("A Vietnamese-capable Latin font is required for bilingual rendering")
+    size = size_override or {"9:16": (720, 1280), "1:1": (720, 720), "16:9": (1280, 720)}[project["brief"]["aspect"]]
+    w, h = size
+    if w % 2 or h % 2:
+        raise ProjectError("Video dimensions must be even")
+    assets = {}
+    asset_hashes = {}
+    wanted = {scene["assetId"] for scene in project["scenes"]}
+    for asset in project["assets"]:
+        if asset["id"] in wanted:
+            assets[asset["id"]], asset_hashes[asset["id"]] = load_asset(asset["src"], public_root)
+    overlays = [_overlay(project, scene, size, i) for i, scene in enumerate(project["scenes"])]
+    character = _character_overlay(size) if project["style"]["characterInVideo"] else None
+    output.mkdir(parents=True, exist_ok=True)
+    video = output / "film.mp4"
+    # Match browser per-scene frame rounding exactly. SRT uses these same
+    # boundaries, so fractional user durations cannot accumulate caption drift.
+    timeline = quantized_timeline(project, fps)
+    frame_ends = [segment["endFrame"] for segment in timeline]
+    total_frames = frame_ends[-1]
+    cmd = [executable, "-y", "-loglevel", "error", "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-metadata", f"comment=ClipPilot snapshot {snapshot_hash(project)}", str(video)]
+    process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    current, frame_start = 0, 0
+    try:
+        for frame_index in range(total_frames):
+            while frame_index >= frame_ends[current]:
+                frame_start = frame_ends[current]
+                current += 1
+            scene = project["scenes"][current]
+            length = frame_ends[current] - frame_start
+            t = (frame_index - frame_start) / max(1, length - 1)
+            eased = 0.5 - math.cos(t * math.pi) / 2
+            zoom = 1.0 + 0.035 * eased
+            image = ImageOps.fit(assets[scene["assetId"]], (round(w * zoom), round(h * zoom)), method=Image.Resampling.BICUBIC)
+            x, y = (image.width - w) // 2, (image.height - h) // 2
+            image = image.crop((x, y, x + w, y + h)).convert("RGBA")
+            image.alpha_composite(overlays[current])
+            if character:
+                image.alpha_composite(character)
+            assert process.stdin is not None
+            process.stdin.write(image.convert("RGB").tobytes())
+            if progress and frame_index % max(1, fps // 2) == 0:
+                progress(round(4 + frame_index / max(1, total_frames) * 91, 1))
+        assert process.stdin is not None
+        process.stdin.close()
+        returncode = process.wait(timeout=60)
+        stderr = process.stderr.read().decode("utf-8", errors="replace") if process.stderr else ""
+        if returncode != 0:
+            raise RuntimeError("FFmpeg encoding failed: " + stderr[-500:])
+    except BaseException:
+        process.kill()
+        process.wait(timeout=10)
+        if video.exists():
+            video.unlink()
+        raise
+    if progress:
+        progress(97)
+    (output / "subtitles.srt").write_text(srt_text(project, fps), encoding="utf-8")
+    (output / "project.json").write_bytes(canonical_bytes(project))
+    hashes = {name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in ("film.mp4", "subtitles.srt", "project.json")}
+    manifest = {
+        "schemaVersion": 1, "renderer": "pillow-ffmpeg", "createdAt": datetime.now(timezone.utc).isoformat(),
+        "projectId": project["id"], "snapshotSha256": snapshot_hash(project), "files": hashes, "assetSha256": asset_hashes,
+        "video": {"width": w, "height": h, "fps": fps, "frames": total_frames, "duration": total_frames / fps, "codec": "H.264", "audio": "none"},
+        "subtitleDuration": total_frames / fps, "maximumQuantizationErrorPerSceneSeconds": 0.5 / fps, "timeline": timeline,
+    }
+    (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    if progress:
+        progress(100)
+    return manifest
+

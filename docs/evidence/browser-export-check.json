@@ -1,0 +1,24 @@
+{
+  "method": "Actual UI export button downloads, unchanged-byte SHA-256 comparison and full FFmpeg decode",
+  "sha256Matches": {
+    "film.mp4": true,
+    "subtitles.srt": true,
+    "project.json": true
+  },
+  "decode": {
+    "exitCode": 0,
+    "decodedFrames": 480,
+    "dimensions": [
+      720,
+      1280
+    ]
+  },
+  "video": {
+    "engine": "WebCodecs AVC + mp4-muxer",
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "frames": 480,
+    "duration": 20
+  }
+}

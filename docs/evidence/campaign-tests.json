@@ -1,0 +1,81 @@
+{
+  "suite": "Campaign adaptation and ZIP contract",
+  "passed": 18,
+  "total": 18,
+  "realVideoEncodedInThisSuite": false,
+  "limits": "Archive test uses explicit fixture bytes; actual MP4 encode/decode and browser workflow are separate checks.",
+  "cases": [
+    {
+      "name": "three distinct delivery formats from current project",
+      "passed": true
+    },
+    {
+      "name": "all default adaptations pass source and caption review",
+      "passed": true
+    },
+    {
+      "name": "adaptation leaves full parent snapshot unchanged",
+      "passed": true
+    },
+    {
+      "name": "derived projects preserve exact original photo bytes and Wiki",
+      "passed": true
+    },
+    {
+      "name": "edits to output plan never mutate source project",
+      "passed": true
+    },
+    {
+      "name": "full-story variants preserve scene identities, order and user copy",
+      "passed": true
+    },
+    {
+      "name": "compact story uses at most three source scenes without duplicates",
+      "passed": true
+    },
+    {
+      "name": "compact opening uses already-cited price scene",
+      "passed": true
+    },
+    {
+      "name": "compact timing fits an actual ten-second frame timeline",
+      "passed": true
+    },
+    {
+      "name": "fractional retiming allocates exact whole frames",
+      "passed": true
+    },
+    {
+      "name": "infeasible target durations fail explicitly",
+      "passed": true
+    },
+    {
+      "name": "custom captions cannot introduce unsupported discounts",
+      "passed": true
+    },
+    {
+      "name": "custom captions cannot change the product price",
+      "passed": true
+    },
+    {
+      "name": "custom product adaptation contains no drink-specific copy",
+      "passed": true
+    },
+    {
+      "name": "parent snapshot bytes use exact portable JSON serialization",
+      "passed": true
+    },
+    {
+      "name": "derived project identifiers remain within API text bounds",
+      "passed": true
+    },
+    {
+      "name": "archive rejects outputs from a different parent snapshot",
+      "passed": true
+    },
+    {
+      "name": "ZIP preserves parent and output hashes with each independent bundle",
+      "passed": true
+    }
+  ]
+}

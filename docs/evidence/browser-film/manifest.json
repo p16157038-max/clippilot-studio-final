@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "projectId": "clippilot-qingqing",
+  "title": "把清爽，留給這一刻",
+  "createdAt": "2026-12-03T05:42:40.128Z",
+  "engine": "WebCodecs AVC + mp4-muxer",
+  "audio": "silent",
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 480,
+  "duration": 20,
+  "snapshotSha256": "95a5db32e7965c7f6f826503a5a92153612f33b392f952e1bbfb0ec6374a3266",
+  "files": {
+    "film.mp4": "a6896a51849a657efab3b34961abdf9eee943a291f249820dd0f2d4fe16f5459",
+    "subtitles.srt": "d30c3ee3d33d2d916480af47b048ddd4995a583cf83ecef65a21798bed9ec6ca",
+    "project.json": "95a5db32e7965c7f6f826503a5a92153612f33b392f952e1bbfb0ec6374a3266"
+  },
+  "scenes": [
+    {
+      "id": "scene-1",
+      "assetId": "A01",
+      "sourceIds": [
+        "F04"
+      ],
+      "startFrame": 0,
+      "endFrame": 96
+    },
+    {
+      "id": "scene-2",
+      "assetId": "A01",
+      "sourceIds": [
+        "F02"
+      ],
+      "startFrame": 96,
+      "endFrame": 192
+    },
+    {
+      "id": "scene-3",
+      "assetId": "A02",
+      "sourceIds": [
+        "F04"
+      ],
+      "startFrame": 192,
+      "endFrame": 288
+    },
+    {
+      "id": "scene-4",
+      "assetId": "A03",
+      "sourceIds": [
+        "F02",
+        "F03"
+      ],
+      "startFrame": 288,
+      "endFrame": 384
+    },
+    {
+      "id": "scene-5",
+      "assetId": "A05",
+      "sourceIds": [
+        "F01"
+      ],
+      "startFrame": 384,
+      "endFrame": 480
+    }
+  ]
+}

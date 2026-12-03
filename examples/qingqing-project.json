@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "id": "clippilot-qingqing",
+  "title": "把清爽，留給這一刻",
+  "brand": "晴青飲所",
+  "product": "青檸氣泡飲",
+  "price": 60,
+  "brief": {
+    "audience": "喜歡清爽飲品的年輕上班族",
+    "goal": "新品介紹，讓觀眾記住商品與價格",
+    "tone": "清新、精緻、有留白",
+    "language": "both",
+    "duration": 20,
+    "aspect": "9:16"
+  },
+  "facts": [
+    {
+      "id": "F01",
+      "label": "品牌名稱",
+      "value": "晴青飲所",
+      "source": "內建虛構品牌示範資料",
+      "approved": true
+    },
+    {
+      "id": "F02",
+      "label": "商品名稱",
+      "value": "青檸氣泡飲",
+      "source": "內建虛構品牌示範資料",
+      "approved": true
+    },
+    {
+      "id": "F03",
+      "label": "商品價格",
+      "value": "NT$60",
+      "source": "內建虛構品牌示範資料",
+      "approved": true
+    },
+    {
+      "id": "F04",
+      "label": "已提供的商品資訊",
+      "value": "青檸與氣泡的清爽風味",
+      "source": "內建虛構品牌示範資料",
+      "approved": true
+    }
+  ],
+  "wiki": [
+    {
+      "id": "W01",
+      "title": "品牌語氣",
+      "content": "清新、精緻、日常。用簡短句子描述感受，避免誇大的健康功效與未提供的促銷。",
+      "source": "內建虛構品牌示範設定",
+      "approved": true
+    },
+    {
+      "id": "W02",
+      "title": "創作與事實的界線",
+      "content": "商品名稱與價格必須引用已核准資料。可以創作情境與感受，不得自行加入原料產地、熱量、折扣、營業時間或健康功效。",
+      "source": "示範專案內容規範",
+      "approved": true
+    }
+  ],
+  "assets": [
+    {
+      "id": "A01",
+      "name": "商品主視覺",
+      "src": "/assets/demo/01-product.png",
+      "origin": "AI 生成的虛構商品示範圖"
+    },
+    {
+      "id": "A02",
+      "name": "青檸與風味",
+      "src": "/assets/demo/02-lime.png",
+      "origin": "AI 生成的虛構商品示範圖"
+    },
+    {
+      "id": "A03",
+      "name": "氣泡細節",
+      "src": "/assets/demo/03-detail.png",
+      "origin": "AI 生成的虛構商品示範圖"
+    },
+    {
+      "id": "A04",
+      "name": "日常情境",
+      "src": "/assets/demo/04-lifestyle.png",
+      "origin": "AI 生成的虛構商品示範圖"
+    },
+    {
+      "id": "A05",
+      "name": "品牌收尾",
+      "src": "/assets/demo/05-brand.png",
+      "origin": "AI 生成的虛構商品示範圖"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene-1",
+      "title": "序幕",
+      "lineZh": "把喜歡，留給這一刻",
+      "lineVi": "Dành khoảnh khắc này cho điều bạn yêu thích",
+      "assetId": "A01",
+      "sourceIds": [
+        "W01"
+      ],
+      "duration": 4
+    },
+    {
+      "id": "scene-2",
+      "title": "商品登場",
+      "lineZh": "青檸氣泡飲",
+      "lineVi": "青檸氣泡飲",
+      "assetId": "A01",
+      "sourceIds": [
+        "F02"
+      ],
+      "duration": 4
+    },
+    {
+      "id": "scene-3",
+      "title": "特色特寫",
+      "lineZh": "青檸與氣泡的清爽風味",
+      "lineVi": "Vị chanh và bọt khí tươi mát",
+      "assetId": "A02",
+      "sourceIds": [
+        "F04"
+      ],
+      "duration": 4
+    },
+    {
+      "id": "scene-4",
+      "title": "商品資訊",
+      "lineZh": "青檸氣泡飲・NT$60",
+      "lineVi": "青檸氣泡飲・NT$60",
+      "assetId": "A03",
+      "sourceIds": [
+        "F02",
+        "F03"
+      ],
+      "duration": 4
+    },
+    {
+      "id": "scene-5",
+      "title": "品牌記憶",
+      "lineZh": "晴青飲所，日常的小期待",
+      "lineVi": "晴青飲所 · Một niềm vui nhỏ mỗi ngày",
+      "assetId": "A05",
+      "sourceIds": [
+        "F01",
+        "W01"
+      ],
+      "duration": 4
+    }
+  ],
+  "activeStrategyId": "introduction",
+  "style": {
+    "theme": "atelier",
+    "characterInVideo": false
+  }
+}

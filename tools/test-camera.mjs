@@ -1,0 +1,16 @@
+import { build } from 'esbuild';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+await fs.mkdir('.qa', { recursive: true });
+await build({ entryPoints: ['src/lib/camera.ts'], outfile: '.qa/camera.mjs', bundle: true, platform: 'node', format: 'esm' });
+const { CameraSession } = await import(pathToFileURL(path.resolve('.qa/camera.mjs')));
+const fake=()=>{const track={stops:0,stop(){this.stops++;}};return {track,getTracks(){return [track];}};};
+const defer=()=>{let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve};};
+const cases=[];
+const session=new CameraSession(), first=fake(); await session.open(async()=>first); session.stop(); assert.equal(first.track.stops,1); cases.push('explicit close stops active tracks');
+const late=defer(), stale=fake(), pending=session.open(()=>late.promise);session.stop();late.resolve(stale);assert.equal(await pending,null);assert.equal(stale.track.stops,1);cases.push('permission resolves after close: late tracks immediately stop');
+const a=defer(),b=defer(),old=fake(),current=fake();const oldRequest=session.open(()=>a.promise),newRequest=session.open(()=>b.promise);b.resolve(current);assert.equal(await newRequest,current);a.resolve(old);assert.equal(await oldRequest,null);assert.equal(old.track.stops,1);assert.equal(current.track.stops,0);session.stop();assert.equal(current.track.stops,1);cases.push('reopen race retains newest session and releases stale stream');
+const oldActive=fake(),newActive=fake();await session.open(async()=>oldActive);await session.open(async()=>newActive);assert.equal(oldActive.track.stops,1);session.stop();assert.equal(newActive.track.stops,1);cases.push('new acquisition releases previous active stream');
+await fs.mkdir('docs/evidence',{recursive:true});await fs.writeFile('docs/evidence/camera-lifecycle-tests.json',JSON.stringify({passed:cases.length,total:cases.length,cases,method:'Controlled mock MediaStream lifecycle; no real device was activated',physicalCameraTested:false},null,2));console.log(`${cases.length}/${cases.length} camera lifecycle checks passed (mock tracks, no device)`);
