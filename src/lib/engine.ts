@@ -102,7 +102,7 @@ export function localizeStrategy(strategy: Strategy, locale: UiLocale): Strategy
 
 export function demoReply(project: Project, message: string, scene: Scene, locale: UiLocale = 'zh-TW'): Omit<ChatMessage, 'id' | 'role'> {
   const citations = retrieveSources(project, message);
-  if (/改|修改|修|rewrite|sửa/i.test(message)) {
+  if (/改|修改|修|rewrite|revise|shorten|edit this scene|sửa/i.test(message)) {
     const productRefs = project.facts.filter(f => f.approved && f.value.includes(project.product)).map(f => f.id);
     const priceRefs = project.facts.filter(f => f.approved && /價格|售價|定價|\bprice\b/i.test(f.label) && Number(f.value.replace(/[^\d.]/g, '')) === project.price).map(f => f.id);
     const withPrice = scene.lineZh.includes('NT$') && priceRefs.length > 0;

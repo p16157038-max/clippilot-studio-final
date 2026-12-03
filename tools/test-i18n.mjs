@@ -15,11 +15,11 @@ await build({
       import ShotCoach, { shootingAdvice } from './src/components/ShotCoach';
       import CampaignDelivery from './src/components/CampaignDelivery';
       import { I18nProvider, readUiLocale, UI_LOCALE_KEY } from './src/lib/i18n';
-      import { starterProject, makeStrategies, localizeStrategy } from './src/lib/engine';
+      import { starterProject, makeStrategies, localizeStrategy, demoReply } from './src/lib/engine';
       import { localizeKnownMessage } from './src/lib/locale';
       import { makeCampaignPlans } from './src/lib/campaign';
       import { validateProject } from './src/lib/video';
-      export { starterProject, makeStrategies, localizeStrategy, shootingAdvice, localizeKnownMessage, UI_LOCALE_KEY, makeCampaignPlans, validateProject };
+      export { starterProject, makeStrategies, localizeStrategy, demoReply, shootingAdvice, localizeKnownMessage, UI_LOCALE_KEY, makeCampaignPlans, validateProject };
       export function readPreference(raw, blocked = false) {
         globalThis.window = { localStorage: { getItem: () => { if (blocked) throw new Error('Storage unavailable'); return raw; } } };
         return readUiLocale();
@@ -109,6 +109,13 @@ check('English validation rejects incorrect prices with the same constraints', (
   assert.equal(zh.length, en.length);
   assert.ok(en.some(error => error.includes('differs from the project price')));
   assert.equal(p.scenes[0].lineZh, 'NT$1');
+});
+check('The English revision action returns an optional single-scene proposal', () => {
+  const result = ui.demoReply(project, 'Revise this scene to make the copy more concise', project.scenes[0], 'en');
+  assert.equal(result.scene.id, project.scenes[0].id);
+  assert.equal(result.scene.assetId, project.scenes[0].assetId);
+  assert.match(result.text, /Review the suggestion/);
+  assert.equal(JSON.stringify(project), before);
 });
 
 await fs.mkdir('docs/evidence', { recursive: true });

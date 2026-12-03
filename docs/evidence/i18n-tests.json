@@ -77,8 +77,12 @@
     {
       "name": "English validation rejects incorrect prices with the same constraints",
       "passed": true
+    },
+    {
+      "name": "The English revision action returns an optional single-scene proposal",
+      "passed": true
     }
   ],
-  "passed": 19,
-  "total": 19
+  "passed": 20,
+  "total": 20
 }

@@ -1,0 +1,16 @@
+{
+  "method": "Actual public website interaction through the browser",
+  "verified_date": "2026-12-03",
+  "checks": [
+    {"name": "Language selector switches home, navigation, title and accessible labels to English", "passed": true},
+    {"name": "English preference is restored after a page reload", "passed": true},
+    {"name": "Full project JSON downloads before and after interface switching are byte-for-byte identical", "passed": true},
+    {"name": "English settings and video export dialogs display translated controls and guidance", "passed": true},
+    {"name": "Downloaded offline shooting guide has lang=en and English guide labels", "passed": true},
+    {"name": "Campaign names, rationale, validation and delivery controls display in English", "passed": true},
+    {"name": "1280px English home has no full-page horizontal overflow", "passed": true},
+    {"name": "390px English home, scene editor, shooting guide and campaign have no full-page horizontal overflow", "passed": true},
+    {"name": "390px Traditional Chinese shooting guide switches back correctly without full-page overflow", "passed": true}
+  ],
+  "limits": "Authored brand facts, project names, scene subtitles and uploaded-image names deliberately keep their original language. This interface update does not add English video subtitle generation."
+}
