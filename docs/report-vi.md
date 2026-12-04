@@ -8,7 +8,7 @@ Mã nguồn và hướng dẫn chạy: [GitHub · clippilot-studio-final](https:
 
 ## Tóm tắt
 
-Dự án xử lý ba khoảng trống của cửa hàng nhỏ khi làm video: chưa biết cần chụp gì, khó biến thông tin thành câu chuyện và phải tiếp tục làm nhiều định dạng sau khi có bản gốc. ClipPilot Studio kết nối kiến thức thương hiệu, chiến lược kể chuyện, hướng dẫn chụp tại hiện trường, biên tập từng cảnh và bộ nội dung trên cùng một Project. Đạo diễn nguyên bản PIP 小拍 cung cấp nhận diện cùng điểm hướng dẫn/hội thoại thống nhất. Người dùng lập thương hiệu riêng, chọn hướng kể, bổ sung ảnh theo cảnh, sửa phụ đề Trung phồn thể/Việt và nhịp phim, rồi tạo một video hoặc bộ dọc, vuông, ngang. Wiki lưu sự thật đã xác nhận; phiên bản và hash liên kết bản gốc với bản chuyển thể và tệp xuất. Đã hoàn thành 83 kiểm tra miền dữ liệu và tích hợp; một video cùng bộ ba định dạng được tải bằng nút thật trong ứng dụng. Bốn video trình duyệt đều giải mã đầy đủ, các tệp và quan hệ với bản gốc khớp mã kiểm tra. Chất lượng mô hình thật, hoạt động của camera vật lý và hiệu quả với người dùng vẫn cần được kiểm chứng riêng. Đóng góp nằm ở quy trình khả thi và giao tệp có thể truy vết.
+ClipPilot Studio giải quyết sự rời rạc giữa dữ liệu sản phẩm, chụp ảnh, lựa chọn hình ảnh và giao tệp của cửa hàng nhỏ. Ứng dụng kết nối Wiki thương hiệu, ba hướng kể chuyện, hướng dẫn chụp, biên tập cảnh, Creative Lab và bộ nội dung trên cùng một dự án. Sau khi xác nhận sự thật và ảnh, người dùng thử đẩy máy vào, kéo ra, lia ngang, mờ dần và thời lượng theo nhịp trong bản nháp riêng; xem A/B đồng bộ rồi chủ động áp dụng một cảnh hoặc toàn bộ sau khi bản gốc được sao lưu. Đạo diễn nguyên bản PIP 小拍 có hai bộ hoạt ảnh 2D, mỗi bộ sáu khung, cùng tính năng đọc bằng giọng trình duyệt chỉ bắt đầu khi người dùng bấm nút. ID nguồn, ảnh, phụ đề, phiên bản và hash liên kết các quyết định với tệp giao. Tổng cộng 89 kiểm tra frontend và 55 kiểm tra backend mới nhất đạt, tức 144 kiểm tra. Năm video từ trình duyệt được giải mã đầy đủ; video Creative Lab có kích thước 720×1280, 24fps, 575 khung và hash tệp/snapshot khớp. Mô hình thật, camera vật lý và hiệu quả với người dùng vẫn cần kiểm chứng riêng. Đóng góp là đưa thử nghiệm hình ảnh có thể so sánh và khôi phục vào quy trình sản xuất có căn cứ và truy vết.
 
 ## 1. Bối cảnh và lý do thiết kế lại
 
@@ -16,13 +16,15 @@ Cửa hàng nhỏ có điện thoại và sản phẩm nhưng thiếu người l
 
 Nguyên mẫu cũ đã có chỉnh năm cảnh, xem trước, phiên bản và tải JSON/SRT, nhưng video do chương trình khác tạo riêng; thay đổi của người dùng chưa đi thẳng tới video mới. Dữ liệu cũng là bộ minh họa cố định. Chỉ cải thiện biểu mẫu hay thêm một nhân vật đẹp vẫn chưa nối được vật liệu tại hiện trường với kết quả thực tế.
 
-Vì vậy, bản thiết kế lại lấy nhiệm vụ đầy đủ làm trung tâm: lập thương hiệu và câu chuyện, chuyển chuyện thành chỉ dẫn chụp có thể làm theo, đưa ảnh riêng trở lại biên tập, rồi đóng gói nhiều bản cho cùng chiến dịch. Nhân vật và giao diện hoàn thiện cao phục vụ nhận diện, phân cấp thông tin và thao tác; chức năng được xét qua dòng dữ liệu, ảnh và tệp thật.
+Vì vậy, thiết kế lấy nhiệm vụ đầy đủ làm trung tâm: lập thương hiệu và câu chuyện, chuyển thành chỉ dẫn chụp, đưa ảnh riêng trở lại biên tập, so sánh chuyển động/thời lượng rồi đóng gói nhiều bản. Khi ảnh và chữ đã đúng, người làm vẫn phải quyết định hình di chuyển thế nào, mỗi cảnh dừng bao lâu và phương án nào nên giữ. Creative Lab đưa các quyết định ấy vào bản nháp có thể bỏ và phần xem so sánh cùng cảnh. Nhân vật và giao diện hỗ trợ nhận diện, phân cấp thông tin; dòng dữ liệu, ảnh và tệp thật là căn cứ nghiệm thu.
 
 ## 2. Đối tượng và tình huống ứng dụng
 
 Đối tượng là chủ cửa hàng hoặc người phụ trách nội dung chưa có đội dựng chuyên trách. Từ trang studio, người dùng tạo dự án bằng thương hiệu, sản phẩm, giá, đối tượng và giọng văn. Ứng dụng tạo facts và quy tắc sáng tạo cho dự án đó, không tự đưa ảnh đồ uống mẫu vào sản phẩm riêng. Tám dự án gần nhất được lưu trong thư viện cục bộ để tiếp tục chiến dịch.
 
-Ví dụ, cửa hàng quảng bá sản phẩm mới trước tiên xác nhận giá/thông tin trong Wiki, sau đó so sánh hướng giới thiệu, cảm quan và lựa chọn theo giá. Sau khi chọn, huấn luyện viên chụp hướng dẫn từng cảnh về chủ thể, bố cục, ánh sáng, giữ máy và chỗ cho phụ đề. Người dùng có thể chụp theo cẩm nang rồi tải ảnh vào đúng cảnh, hoặc chủ động mở máy ảnh để lấy ảnh tĩnh. Trở lại editor, họ sửa hình, phụ đề và thời lượng, lưu phiên bản rồi kiểm tra.
+Ví dụ, cửa hàng quảng bá sản phẩm mới trước tiên xác nhận giá/thông tin trong Wiki, sau đó so sánh hướng giới thiệu, cảm quan và lựa chọn theo giá. Sau khi chọn, huấn luyện viên chụp hướng dẫn từng cảnh về chủ thể, bố cục, ánh sáng, giữ máy và chỗ cho phụ đề. Người dùng chụp theo cẩm nang rồi tải ảnh vào đúng cảnh, hoặc chủ động mở camera để lấy ảnh tĩnh. Trở lại phần biên tập, họ sửa hình, phụ đề Trung phồn thể/Việt và thời lượng. Giao diện có Trung phồn thể và English; chuyển ngôn ngữ giao diện giữ nguyên dữ liệu thương hiệu và phụ đề do người dùng viết, không tạo phụ đề video tiếng Anh.
+
+Trong Creative Lab, người dùng thử hướng chuyển động cho một cảnh hoặc cả phim, chỉnh cường độ, mờ dần và nhịp. Bản gốc và bản nháp chạy theo cùng tiến độ tương đối của một cảnh; bản gốc vẫn giữ thời lượng cũ. Khi áp dụng một cảnh hoặc toàn bộ thay đổi, ứng dụng sao lưu toàn bộ dự án trước. Nếu áp dụng thất bại hoặc bản gốc đã đổi, bản nháp được giữ và nội dung mới hơn không bị ghi đè. Mã nguồn hỗ trợ mở trực tiếp bằng `?view=lab`; trạng thái triển khai bản nâng cấp cần được đối chiếu với hồ sơ phát hành thực tế.
 
 Bộ nội dung chuyển bản gốc thành câu chuyện dọc đầy đủ, bản vuông trọng tâm sản phẩm và câu chuyện thương hiệu ngang. Người dùng xem bố cục, bài đăng và chọn bản cần dựng, rồi tải riêng hoặc tải cả ZIP. Quy trình kết nối việc định chụp gì, chụp ra sao, chỉnh thế nào và giao những tệp nào thành một nhiệm vụ có thể nghiệm thu.
 
@@ -32,7 +34,7 @@ Wiki là trung tâm nội dung. Facts có ID, nội dung, nguồn và trạng th
 
 Truy xuất dùng so khớp từ vựng để đưa các bản ghi đã duyệt, có kết quả phù hợp vào mô hình. Chưa dùng embeddings hay cơ sở dữ liệu vector. Trường nguồn không có nghĩa chương trình đã tự đọc toàn bộ trang web. Trích dẫn hỗ trợ truy vết; ngữ nghĩa của cả câu vẫn cần kiểm tra.
 
-Ba chiến lược khác nhau về thứ tự và công việc hình ảnh: giới thiệu tạo nhận diện trước; cảm quan mở bằng chi tiết và bối cảnh sống; lựa chọn đưa thông tin/giá sớm hơn. Khi chưa cấu hình mô hình, giao diện ghi rõ bộ máy minh họa cục bộ. Với dịch vụ cục bộ và khóa nhà cung cấp, luồng thật tạo cả ba bản, đánh giá chung, rồi sửa chung một lần nếu cần, tối đa ba yêu cầu. Sửa thủ công, hướng dẫn chụp, chuyển thể bộ nội dung và dựng lại không gọi mô hình.
+Ba chiến lược khác nhau về thứ tự và công việc hình ảnh: giới thiệu tạo nhận diện trước; cảm quan mở bằng chi tiết và bối cảnh sống; lựa chọn đưa thông tin/giá sớm hơn. Khi chưa cấu hình mô hình, giao diện ghi rõ bộ máy minh họa cục bộ. Với dịch vụ cục bộ và khóa nhà cung cấp, luồng thật tạo cả ba bản, đánh giá chung, rồi sửa chung một lần nếu cần, tối đa ba yêu cầu. Sửa thủ công, hướng dẫn chụp, Creative Lab, chuyển thể bộ nội dung và dựng lại không gọi mô hình. Lab chỉ đổi thông số trình bày và thời lượng; sự thật, ID cảnh, ảnh, nguồn và nội dung phụ đề được giữ.
 
 Đối thoại mang lịch sử có giới hạn cùng dự án hiện tại, giải thích hướng kể và đề nghị sửa cảnh được chọn. Người dùng xem rồi bấm áp dụng; máy chủ bảo vệ ID cảnh/ảnh, kiểm tra nguồn và định dạng. Thiếu khóa, hết thời gian, JSON lỗi hay kiểm tra cuối không đạt đều báo thật và giữ dự án, không thay bằng câu mẫu rồi gọi là AI thành công.
 
@@ -44,17 +46,21 @@ Người dùng lưu ghi chú từng cảnh và tự xác nhận đã chụp xong
 
 Cẩm nang ngoại tuyến nhúng ảnh tham khảo, phụ đề, hướng dẫn, thời lượng, nguồn và ghi chú vào một tệp HTML để xem hoặc in tại hiện trường. Vì vậy storyboard trở thành tài liệu hành động để bổ sung ảnh thật. Sau khi chụp, quay lại studio chỉnh tiếp với danh tính dữ liệu giữ nguyên.
 
-## 5. Nhân vật, hình ảnh và không gian biên tập
+## 5. Thử nghiệm hình ảnh có thể so sánh và nhân vật hướng dẫn
 
-PIP 小拍 là đạo diễn sáng tạo nguyên bản. Ba tài sản RGBA được tạo bằng ImageGen: toàn thân 1024×1536, cận cảnh nhìn người dùng 1146×1372 và cận cảnh xem xét công việc 1147×1372. Tóc bạc, áo khoác tím mận, áo ngà, phụ kiện khung phim vàng và máy tính bảng tạo nhận diện. Tư thế nhìn và xem xét phục vụ hướng dẫn và trạng thái xử lý; chương trình đổi theo lúc thật sự sinh, trả lời hoặc dựng.
+Creative Lab biến cách trình bày thành một bước có thể kiểm tra. Ba phương án Signature, Editorial và Social lần lượt kết hợp đẩy vào/kéo ra, lia ngang/giữ yên và chuyển động luân phiên mạnh hơn. Mỗi cảnh vẫn cho chọn hướng, cường độ từ 0 đến 1 và mờ dần đầu/cuối. Các thông số điều khiển vùng cắt và vị trí ảnh gốc theo đường chuyển động có gia tốc mượt. Phần xem trước và mã hóa trình duyệt dùng chung cách tính tiến độ/hàm vẽ; đường dựng cục bộ thực hiện cùng quy tắc hình học để lựa chọn ấy đi vào phim thật.
 
-Studio dùng mực tối, tím mận và vàng champagne, với khung cảnh trường quay, vật liệu nhân vật và phân cấp chữ. Trang chủ đưa vào thư viện/chiến lược; phần làm việc tách theo mục đích: editor, chụp, Wiki, bộ nội dung và phiên bản. Hệ hình ảnh hỗ trợ cấu trúc chức năng.
+Công cụ nhịp dùng BPM do người dùng nhập với nhóm bốn hoặc tám phách, đề xuất thời lượng rồi lượng hóa thành khung nguyên ở 24fps. Công cụ điều chỉnh nhịp xem, không phân tích nhạc hay thêm âm thanh. Sau khi đổi thời lượng, A/B vẫn đối chiếu tiến độ tương đối của cùng cảnh. Áp dụng một cảnh chỉ ghép chuyển động và thời lượng của cảnh đó; áp dụng toàn bộ ghép bản nháp. Cả hai đều đi qua sao lưu toàn bộ bản gốc và kiểm tra cập nhật, giữ quyết định cuối cùng ở người dùng.
 
-Editor có ảnh, phụ đề song ngữ, nguồn, thời gian và thứ tự. Canvas xem trước dùng chung hàm vẽ với đường dựng trình duyệt để giảm lệch bố cục. Phiên bản lưu toàn bộ Project; trước đổi mẫu hoặc khôi phục có bản sao. IndexedDB chỉ nằm trong cùng trình duyệt, JSON mới là bản sao mang sang thiết bị khác. Nhân vật là nhóm trạng thái tĩnh được sinh khi phát triển, chưa phải sinh ảnh lúc chạy hay hoạt ảnh từng khung.
+PIP 小拍 giữ nhận diện nguyên bản: tóc bạc, áo khoác tím mận, áo ngà, phụ kiện khung phim vàng và máy tính bảng. Ba ảnh RGBA tĩnh ban đầu được giữ; hai sprite sheet mới cho trạng thái chờ và giải thích có kích thước 1254×1254, lưới 3×2 với sáu ô 418×627 mỗi sheet. Chương trình lần lượt hiển thị thở nhẹ, gật, chớp mắt và cử chỉ giải thích. Metadata ghi điểm neo chân, đường nền và dịch chuyển từng khung để giảm rung vị trí. Đây là hoạt ảnh raster 2D theo khung, chưa có bộ xương 3D, rig Live2D hay đồng bộ âm vị. Xem [nguồn tài sản](asset-provenance.md) để đối chiếu ảnh gốc, prompt và dữ liệu căn chỉnh.
+
+Trợ lý có đọc bằng giọng trình duyệt tùy chọn: chỉ bắt đầu sau nút nghe và có thể dừng. Sự kiện bắt đầu, kết thúc và lỗi điều khiển trạng thái giải thích của nhân vật. Tính năng này không gọi mô hình và không tạo thuyết minh trong MP4. Các tư thế xử lý khác gắn với lúc sinh, trả lời hoặc dựng thật. Nếu người dùng bật xuất hiện trong video, cả đường trình duyệt và nguyên sinh đều ghép hoạt ảnh PIP chờ/chớp mắt ở góc.
+
+Studio dùng mực tối, tím mận và vàng champagne để phân cấp thông tin; trang chủ, biên tập, Lab, chụp, Wiki, bộ nội dung và phiên bản phục vụ từng nhiệm vụ. Mỗi cảnh giữ ảnh, phụ đề, nguồn, thời gian và thứ tự; phiên bản giữ toàn bộ Project. IndexedDB thuộc cùng trình duyệt, còn JSON là bản sao có thể chuyển thiết bị. Nhận diện, hướng dẫn tương tác, lựa chọn hình ảnh và tệp giao vì vậy cùng nằm trong một ngữ cảnh dự án.
 
 ## 6. Nhiều bản giao từ một bản gốc
 
-Khi dựng một bản, Project được cố định thành snapshot; thời lượng từng cảnh chuyển thành số khung nguyên ở 24fps. MP4 và SRT dùng cùng ranh giới cộng dồn. Trình duyệt dùng Canvas, WebCodecs AVC và mp4-muxer; khi không hỗ trợ có đường Pillow/FFmpeg cục bộ. Ba kích thước là 720×1280, 720×720 và 1280×720, hiện không có giọng đọc/nhạc.
+Khi dựng một bản, Project được cố định thành snapshot; thời lượng từng cảnh chuyển thành số khung nguyên ở 24fps. MP4 và SRT dùng cùng ranh giới cộng dồn. Trình duyệt dùng Canvas, WebCodecs AVC và mp4-muxer; khi không hỗ trợ có đường Pillow/FFmpeg cục bộ. Cả hai đọc chuyển động, cường độ, mờ dần và tùy chọn nhân vật của từng cảnh. Ba kích thước là 720×1280, 720×720 và 1280×720. Tệp xuất hiện không có âm thanh; giọng đọc giao diện và thiết lập nhịp không thêm thuyết minh/nhạc vào video.
 
 Bộ nội dung không kéo giãn video đã hoàn thành. Bản dọc và ngang vẽ lại ảnh, phụ đề và thương hiệu theo bố cục mới; bản vuông chọn từ các cảnh đã biên tập để làm câu chuyện ngắn trọng tâm sản phẩm, giá và thương hiệu. Chữ, ID cảnh và nguồn được giữ; từng bản cho chỉnh thời lượng/bài đăng và vẫn kiểm tra giá/nguồn. Chuyển thể không tự thêm dữ kiện hoặc khuyến mại, không gọi mô hình.
 
@@ -62,19 +68,23 @@ Mỗi bản có video, phụ đề, Project và manifest; bộ chung thêm bản
 
 ## 7. Kiểm chứng thực tế và kiến thức được áp dụng
 
-Nghiệm thu gồm quy tắc, thao tác và tệp thành phẩm. Tổng cộng 83 kiểm tra miền dữ liệu và tích hợp đạt. Phần mô hình sử dụng nhà cung cấp thay thế có kiểm soát, tách biệt với suy luận API thật. Kiểm tra camera xác minh giải phóng tài nguyên khi đóng, quyền đến muộn và mở lại; không bật camera vật lý.
+Nghiệm thu gồm quy tắc, thao tác và tệp thành phẩm. Sáu nhóm frontend có 89 kiểm tra; toàn bộ backend mới nhất có 55, tổng cộng 144 đạt. Backend mới nhất có 0 lỗi và 0 bỏ qua. Các hồ sơ backend cũ 29 và 31 kiểm tra là bằng chứng lịch sử, không cộng lại. Điều phối mô hình dùng đối tượng thay thế có kiểm soát; vòng đời camera dùng luồng giả lập. Hai nhóm này được phân biệt với nhà cung cấp thật và camera vật lý.
 
 | Phạm vi | Kết quả | Nội dung thực tế |
 | --- | --- | --- |
 | Nguồn và thời gian ở giao diện | 27/27 | Giá, trích dẫn, phụ đề, ba hướng, sản phẩm riêng và so sánh |
-| Backend và dựng nguyên sinh | 29/29 | Giả lập mô hình có giới hạn, lịch sử, nguồn, ảnh và FFmpeg thật |
+| Backend mới nhất và dựng nguyên sinh | 55/55 | Điều phối, nguồn, ngôn ngữ, chuyển động, font và H.264 có chuyển động/PIP thật; không bỏ qua |
 | Bộ nội dung và đóng gói | 18/18 | Ba cách biên tập, giữ bản gốc, nguồn và mã quan hệ cha–con |
 | Vòng đời camera | 4/4 | Luồng thay thế; giải phóng thiết bị khi đóng hoặc quyền đến muộn |
 | Tách phiên bản theo dự án | 5/5 | Danh sách riêng, tối đa 12 bản mỗi dự án, giữ lịch sử dự án khác |
+| Ngôn ngữ giao diện và tách dữ liệu | 20/20 | Trung phồn thể/English, lưu lựa chọn, giữ nguyên dữ liệu tác giả và snapshot xuất |
+| Chuyển động, nhịp và nhân vật | 15/15 | Hình học, cường độ, đầu/cuối mờ dần, khung hình nhất quán, lượng hóa nhịp và chọn đúng ô sprite |
 
 Website công khai được kiểm tra thêm mười thao tác: ghi chú và trạng thái vẫn còn sau lưu rồi tải lại; so sánh, phục hồi đầy đủ; chặn giá sai và nguồn bị rút duyệt; tạo sản phẩm khác không mượn ảnh mẫu; đề xuất đạo diễn chỉ sửa một cảnh. JSON tải trước/sau cho thấy chỉ scene-1 đổi, mảng ảnh gốc giữ nguyên. Trang đầu, editor, hướng dẫn chụp và bộ giao ở 390px không tràn ngang toàn trang. Đây là nghiệm thu các tình huống xác định, chưa bao quát mọi thiết bị.
 
-Nghiệm thu thành phẩm sử dụng nút thật để tải một bộ đơn và ZIP ba phiên bản, sau đó đối chiếu MP4, SRT, JSON, manifest và bản gốc. Bốn video trình duyệt dưới đây đều được giải mã toàn bộ; thêm một video nguyên sinh 20 giây cùng độ phân giải được giải mã để kiểm tra đường dự phòng.
+Chín kiểm tra ngôn ngữ trên website công khai xác minh chuyển/lưu lựa chọn, JSON toàn dự án giống từng byte trước và sau chuyển, hộp thoại/cẩm nang tiếng Anh cùng các màn hình desktop và hẹp được chỉ định. Bản nâng cấp Creative Lab được kiểm tra bằng thao tác trình duyệt: thử chuyển động và nhịp, so sánh, áp dụng rồi tải tệp qua phần biên tập. Việc bắt đầu/dừng giọng đọc và thay đổi trạng thái nhân vật cũng được quan sát trực tiếp. Hồ sơ ở `creative-lab-browser-checks.json`; đây là bằng chứng cho phiên bản được kiểm tra, không tự xác nhận bản nâng cấp đã triển khai công khai hay bao phủ mọi trình duyệt, giọng và thiết bị.
+
+Nghiệm thu thành phẩm dùng nút thật để tải một bộ đơn, ZIP ba phiên bản và kết quả Creative Lab, rồi đối chiếu MP4, SRT, JSON, manifest và snapshot. Bảng dưới là năm video trình duyệt được giải mã đầy đủ. Đường nguyên sinh còn giữ hồ sơ phim 20 giây; bộ backend mới nhất dùng thêm phim ngắn để kiểm tra chuyển động, mờ dần và khác biệt pixel của PIP động cùng giải mã đầy đủ. Những phim ngắn ấy không chứng minh mọi tổ hợp kích thước đều đã được thử.
 
 | Video thực tế | Kích thước | Giây | Khung hình giải mã |
 | --- | --- | --- | --- |
@@ -82,31 +92,32 @@ Nghiệm thu thành phẩm sử dụng nút thật để tải một bộ đơn 
 | Bộ dọc kể đầy đủ | 720×1280 | 20 | 480 |
 | Bộ vuông tập trung sản phẩm | 720×720 | 10 | 240 |
 | Bộ ngang thương hiệu | 1280×720 | 20 | 480 |
+| Lab: chuyển động, nhịp và PIP động | 720×1280 | 23.9583 | 575 |
 
-Cả bốn là H.264, 24fps; giải mã đầy đủ trả exit code 0. Mã từng tệp, snapshot con và quan hệ parent snapshot đều khớp. Bản vuông giữ các cảnh sản phẩm, giá và thương hiệu đã sửa, đưa thông tin chọn mua lên trước; không đơn thuần kéo giãn video dọc. Kết quả gốc ở `docs/evidence/`; `campaign-browser-check.json` ghi việc kiểm tra ZIP thật, tách với kiểm thử hợp đồng dùng fixture bytes.
+Cả năm là H.264, 24fps; giải mã đầy đủ trả exit code 0. Hash tệp, snapshot con và quan hệ bản gốc của bộ nội dung đều khớp; bản vuông sắp lại các cảnh sản phẩm, giá và thương hiệu thành câu chuyện ngắn. Video Lab giữ chuyển động trong mọi cảnh, bật nhân vật, và MP4/SRT/JSON khớp hash cùng quan hệ snapshot. Xem `campaign-browser-check.json`, `creative-lab-export-check.json` và `motion-backend-tests.json` trong `docs/evidence/`; tệp thật, hợp đồng dữ liệu và mô hình thay thế có phạm vi riêng.
 
 | Kiến thức | Chức năng cụ thể | Vấn đề được xử lý |
 | --- | --- | --- |
 | HW6 | Prompt đạo diễn, lịch sử giới hạn, dự án và gợi ý từng cảnh | Hiểu nhiệm vụ và sửa đổi mới nhất |
 | HW7 | Wiki đã duyệt và tìm từ vựng, chưa phải vector | Có căn cứ để kiểm tra nội dung |
 | HW8 | Ba bản, đánh giá chung, sửa khi cần | Không giao thẳng bản nháp chưa kiểm tra |
-| HW9 | AGENTS.md và hợp đồng dữ liệu/xuất | Giữ nhất quán khi mở rộng |
-| HW10 | Wiki trung tâm và luồng/nhánh lỗi | Nối nguồn, quyết định và sản phẩm |
-| HW12 | Ba trạng thái nhân vật với đặc trưng, màu và prompt cố định | Giữ nhận diện qua nhiều mục đích |
+| HW9 | AGENTS.md, hợp đồng chuyển động/xem trước/xuất và sao lưu | Giữ nhất quán khi mở rộng |
+| HW10 | Wiki cùng luồng nháp→so sánh→sao lưu→áp dụng→xuất và nhánh lỗi | Nối nguồn, quyết định và sản phẩm |
+| HW12 | Ảnh nhân vật tham chiếu, hai sheet 2D sáu khung, đặc trưng và căn chỉnh có hồ sơ | Giữ nhận diện qua trạng thái và tệp giao |
 
 Kết quả chứng minh đầu vào xác định hoàn thành quy trình kỹ thuật, chưa chứng minh hiệu quả thương mại. Nghiên cứu năm người dùng mục tiêu chưa thực hiện; không điền số liệu giả về thời gian, hài lòng, chuyển đổi hay bán hàng. Nghiên cứu người thật cần dùng cùng nhiệm vụ để so thời gian, lỗi và gánh nặng sửa.
 
 ## 8. Đóng góp và giới hạn
 
-Nâng cấp thực chất là quy trình “kiến thức sản phẩm—chọn chuyện—hành động chụp—sửa cảnh—giao nhiều bản” có truy vết. Wiki giữ căn cứ, ShotCoach biến kịch bản thành công việc tại hiện trường, thư viện/phiên bản duy trì sáng tạo, bộ giao giảm dữ liệu rời rạc khi làm nhiều định dạng. Các chức năng dùng chung Project, tạo đóng góp tích hợp; hiệu quả còn cần nghiên cứu người dùng.
+Nâng cấp thực chất là quy trình “kiến thức sản phẩm—chọn chuyện—chụp—sửa cảnh—thử hình ảnh—giao nhiều bản” có truy vết. Wiki giữ căn cứ, ShotCoach chuyển kịch bản thành việc tại hiện trường; Lab cho so chuyển động và nhịp trong khi giữ sự thật/phụ đề. Phiên bản và snapshot lưu các lần lựa chọn. Nhận diện, hoạt ảnh và giọng đọc tùy chọn của PIP phục vụ hướng dẫn; nhân vật vào phim theo quyết định người dùng. Đóng góp tích hợp là dùng chung ngữ cảnh dữ liệu cho nội dung, cách trình bày và giao tệp. Việc giảm gánh nặng vẫn cần nghiên cứu người dùng.
 
-Giới hạn gồm tìm từ vựng chưa bao quát đồng nghĩa, quy tắc chưa bao hết ngữ nghĩa, chất lượng mô hình và mã hóa trình duyệt. Hướng dẫn chụp theo quy tắc; camera chỉ chụp ảnh, chưa có hiểu ảnh, quay/dựng video nguồn hay đăng tự động. Backend cho một người, không có tài khoản nhiều người hay đồng bộ đám mây. Nhân vật gồm ba ảnh tĩnh; âm thanh và hoạt ảnh đầy đủ ngoài lõi lần này. API thật, camera thật và nghiên cứu người dùng cần điều kiện và nghiệm thu riêng.
+Giới hạn gồm tìm từ vựng chưa bao quát đồng nghĩa, quy tắc chưa bao hết ngữ nghĩa, khác biệt mô hình, mã hóa và giọng trình duyệt. Hướng dẫn chụp theo quy tắc; camera chỉ lấy ảnh tĩnh, chưa có hiểu ảnh, dựng từ video nguồn hay tự đăng mạng xã hội. Nhịp trong Lab là kế hoạch thời lượng, chưa có phân tích nhạc, nhạc nền, video sinh tạo hay điểm dự báo lan truyền. PIP là hoạt ảnh 2D hữu hạn, chưa có 3D, Live2D hay đồng bộ môi; giọng đọc chỉ thuộc giao diện, phim xuất vẫn im lặng. Backend cho một người, chưa có tài khoản nhiều người hoặc đồng bộ đám mây. API thật, camera vật lý và nghiên cứu người dùng vẫn cần điều kiện cùng nghiệm thu riêng.
 
 ## 9. Kết luận toàn dự án
 
-ClipPilot Studio phát triển từ nguyên mẫu phân cảnh chủ yếu minh họa thành studio bao phủ tiền kỳ, ảnh tại hiện trường và giao tệp. Kiến thức nguồn giữ ranh giới sự thật; ba hướng kể giúp lựa chọn; ShotCoach và cẩm nang nối hiện trường; editor, phiên bản cùng hash bản gốc quản lý một hoặc nhiều kết quả. PIP 小拍 và không gian điện ảnh cung cấp nhận diện và điểm thao tác thống nhất cho các năng lực đó.
+ClipPilot Studio phát triển từ nguyên mẫu phân cảnh chủ yếu minh họa thành studio bao phủ tiền kỳ, ảnh tại hiện trường, thử nghiệm hình ảnh có thể so sánh và giao tệp. Kiến thức nguồn giữ ranh giới sự thật; ba hướng kể giúp lựa chọn; ShotCoach/cẩm nang nối hiện trường. Chuyển động, nhịp, sao lưu và áp dụng rõ ràng cùng thuộc dự án trước khi tạo nhiều bản có quan hệ với gốc. PIP động 2D và giọng đọc tùy chọn cung cấp hướng dẫn thống nhất, đồng thời giữ quyền chọn nhân vật xuất hiện trong phim.
 
-Nhiệm vụ trọng tâm là giúp người thiếu đội chuyên trách hiểu vì sao chụp mỗi cảnh, cần ảnh nào, sửa thế nào và cuối cùng giao tệp gì. Các kiểm tra, thao tác xác định và thành phẩm cùng phiên bản đã tạo căn cứ kỹ thuật có thể lặp lại: dữ liệu sản phẩm đi tới bộ video phát được, sửa được và truy vết được. Bước tiếp theo là kết nối mô hình thật để đánh giá nội dung, kiểm chứng thiết bị chụp và nghiên cứu người dùng mục tiêu, qua đó xác định quy trình tích hợp có thực sự giảm gánh nặng sản xuất hay không.
+Nhiệm vụ trọng tâm là giúp người thiếu đội chuyên trách hiểu vì sao chụp mỗi cảnh, cần ảnh nào, so và giữ phương án trình bày ra sao, rồi giao những tệp gì. 144 kiểm tra, thao tác trình duyệt được xác định và thành phẩm cùng phiên bản tạo căn cứ kỹ thuật từ dữ liệu sản phẩm đến kết quả phát được, sửa được và khôi phục được. Ưu tiên tiếp theo là đánh giá nội dung từ mô hình thật, kiểm chứng thiết bị chụp và nghiên cứu cùng nhiệm vụ với người dùng mục tiêu để xác định gánh nặng có giảm hay không. Kết quả kỹ thuật hiện tại không được suy thành hiệu quả thương mại.
 
 ## AI, nguồn và phạm vi đánh giá
 

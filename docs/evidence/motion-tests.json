@@ -1,0 +1,67 @@
+{
+  "suite": "Motion geometry, import/export validation and musical timing",
+  "passed": 15,
+  "total": 15,
+  "cases": [
+    {
+      "name": "legacy default geometry stays exactly compatible at every sampled frame",
+      "passed": true
+    },
+    {
+      "name": "all camera paths cover portrait, square, landscape and extreme source crops",
+      "passed": true
+    },
+    {
+      "name": "push/pull endpoints are reversed and pans move in opposite directions",
+      "passed": true
+    },
+    {
+      "name": "intensity zero is stationary and increasing intensity increases movement",
+      "passed": true
+    },
+    {
+      "name": "fade is black at both edges, full exposure inside, and independent of motion",
+      "passed": true
+    },
+    {
+      "name": "preview timestamps and encoder frame indices reach the same explicit fade endpoints",
+      "passed": true
+    },
+    {
+      "name": "every preview frame matches exported progress across fractional scene boundaries",
+      "passed": true
+    },
+    {
+      "name": "invalid motion, dimensions and presets are rejected rather than silently defaulted",
+      "passed": true
+    },
+    {
+      "name": "old v2 imports remain motion-free; explicit settings round-trip without loss",
+      "passed": true
+    },
+    {
+      "name": "style presets are distinct and immutable, preserving every authored field and asset",
+      "passed": true
+    },
+    {
+      "name": "beat grouping uses whole musical groups with frame-quantized SRT boundaries",
+      "passed": true
+    },
+    {
+      "name": "beat limits remain valid when twenty long scenes require shortening",
+      "passed": true
+    },
+    {
+      "name": "preview and browser encoder share the selected camera rectangle and complete-shot fade",
+      "passed": true
+    },
+    {
+      "name": "PIP sprite holds neutral, briefly blinks, and repeats at three seconds",
+      "passed": true
+    },
+    {
+      "name": "optional PIP compositing selects one exact sprite cell and static fallback stays valid",
+      "passed": true
+    }
+  ]
+}

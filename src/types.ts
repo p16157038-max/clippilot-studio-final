@@ -1,7 +1,9 @@
 export interface Fact { id: string; label: string; value: string; source: string; approved: boolean }
 export interface WikiEntry { id: string; title: string; content: string; source: string; approved: boolean }
 export interface Asset { id: string; name: string; src: string; origin: string }
-export interface Scene { id: string; assetId: string; title: string; lineZh: string; lineVi: string; duration: number; sourceIds: string[] }
+export type MotionPreset = 'push-in' | 'pull-out' | 'pan-left' | 'pan-right' | 'still';
+export interface SceneMotion { preset: MotionPreset; intensity: number; fade: boolean }
+export interface Scene { id: string; assetId: string; title: string; lineZh: string; lineVi: string; duration: number; sourceIds: string[]; motion?: SceneMotion }
 export interface Project {
   schemaVersion: 2;
   id: string;

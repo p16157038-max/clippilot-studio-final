@@ -240,6 +240,75 @@ def _character_overlay(size: tuple[int, int]) -> Image.Image:
     return layer
 
 
+def character_frame_index(seconds: float) -> int:
+    """Match the browser's six-pose, three-second idle animation exactly."""
+    time = seconds % 3 if math.isfinite(seconds) else 0
+    return 0 if time < 1.2 else 1 if time < 1.6 else 2 if time < 1.9 else 3 if time < 2.05 else 4 if time < 2.4 else 5
+
+
+def _character_overlays(size: tuple[int, int]) -> list[Image.Image]:
+    """Prepare trusted 3×2 sprite cells once, preserving the original static fallback."""
+    path = ROOT / "public/assets/character/pip-idle-sheet.png"
+    if os.environ.get("CLIPPILOT_CHARACTER_ASSET") or not path.is_file():
+        return [_character_overlay(size)]
+    with Image.open(path) as original:
+        sheet = original.convert("RGBA")
+    if sheet.width % 3 or sheet.height % 2:
+        raise ProjectError("The bundled PIP idle sprite must use an exact 3 by 2 grid")
+    cell_width, cell_height = sheet.width // 3, sheet.height // 2
+    metadata_path = path.with_name("pip-animation-metadata.json")
+    registration = None
+    if metadata_path.is_file():
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        registration = next((item for item in metadata.get("sheets", []) if item.get("file") == path.name), None)
+    layers = []
+    for index in range(6):
+        x, y = index % 3 * cell_width, index // 3 * cell_height
+        cell = sheet.crop((x, y, x + cell_width, y + cell_height))
+        character_height = round(size[1] * 0.24)
+        cell = cell.resize((round(character_height * cell_width / cell_height), character_height), Image.Resampling.LANCZOS)
+        translation = next((frame["translation"] for frame in registration["frames"] if frame["index"] == index), {"x": 0, "y": 0}) if registration else {"x": 0, "y": 0}
+        dx = round(translation["x"] / registration["cellWidth"] * cell.width) if registration else 0
+        dy = round(translation["y"] / registration["cellHeight"] * cell.height) if registration else 0
+        layer = Image.new("RGBA", size)
+        layer.alpha_composite(cell, (size[0] - cell.width - round(size[0] * 0.02) + dx, round(size[1] * 0.40) + dy))
+        layers.append(layer)
+    return layers
+
+
+def motion_frame(image_width: int, image_height: int, width: int, height: int, progress: float, motion: dict[str, Any]) -> dict[str, float]:
+    """Same cover rectangle and eased movement as the browser motionFrame helper."""
+    p = min(1.0, max(0.0, progress))
+    cover = max(width / image_width, height / image_height)
+    eased = 0.5 - math.cos(p * math.pi) / 2
+    amount = 0.18 * motion["intensity"]
+    preset = motion["preset"]
+    zoom = 1 + amount * eased if preset == "push-in" else 1 + amount * (1 - eased) if preset == "pull-out" else 1 if preset == "still" else 1 + amount
+    drawn_width, drawn_height = image_width * cover * zoom, image_height * cover * zoom
+    extra_x, extra_y = max(0.0, drawn_width - width), max(0.0, drawn_height - height)
+    x = -extra_x / 2
+    if preset in ("pan-left", "pan-right"):
+        travel = min(extra_x, width * 0.22 * motion["intensity"])
+        x += (1 if preset == "pan-left" else -1) * (0.5 - eased) * travel
+    edge = min(1.0, max(0.0, min(p / 0.12, (1 - p) / 0.12)))
+    return {"x": min(0.0, max(-extra_x, x)), "y": -extra_y / 2, "width": drawn_width, "height": drawn_height, "opacity": edge * edge * (3 - 2 * edge) if motion["fade"] else 1.0}
+
+
+def _scene_image(original: Image.Image, size: tuple[int, int], progress: float, motion: dict[str, Any] | None = None) -> tuple[Image.Image, float]:
+    """Render new motion from the original crop; retain native legacy frames exactly."""
+    w, h = size
+    if motion is None:
+        eased = 0.5 - math.cos(progress * math.pi) / 2
+        zoom = 1.0 + 0.035 * eased
+        image = ImageOps.fit(original, (round(w * zoom), round(h * zoom)), method=Image.Resampling.BICUBIC)
+        x, y = (image.width - w) // 2, (image.height - h) // 2
+        return image.crop((x, y, x + w, y + h)).convert("RGBA"), 1.0
+    frame = motion_frame(original.width, original.height, w, h, progress, motion)
+    sx, sy = original.width / frame["width"], original.height / frame["height"]
+    image = original.transform(size, Image.Transform.AFFINE, (sx, 0, -frame["x"] * sx, 0, sy, -frame["y"] * sy), resample=Image.Resampling.BICUBIC)
+    return image.convert("RGBA"), frame["opacity"]
+
+
 def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[float], None] | None = None, *, public_root: Path | None = None, size_override: tuple[int, int] | None = None, fps: int = 24) -> dict[str, Any]:
     """No mutable frontend state is read after validation; outputs share one hash."""
     project = validate_project(project, render=True)
@@ -261,7 +330,7 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
         if asset["id"] in wanted:
             assets[asset["id"]], asset_hashes[asset["id"]] = load_asset(asset["src"], public_root)
     overlays = [_overlay(project, scene, size, i) for i, scene in enumerate(project["scenes"])]
-    character = _character_overlay(size) if project["style"]["characterInVideo"] else None
+    characters = _character_overlays(size) if project["style"]["characterInVideo"] else []
     output.mkdir(parents=True, exist_ok=True)
     video = output / "film.mp4"
     # Match browser per-scene frame rounding exactly. SRT uses these same
@@ -280,14 +349,12 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
             scene = project["scenes"][current]
             length = frame_ends[current] - frame_start
             t = (frame_index - frame_start) / max(1, length - 1)
-            eased = 0.5 - math.cos(t * math.pi) / 2
-            zoom = 1.0 + 0.035 * eased
-            image = ImageOps.fit(assets[scene["assetId"]], (round(w * zoom), round(h * zoom)), method=Image.Resampling.BICUBIC)
-            x, y = (image.width - w) // 2, (image.height - h) // 2
-            image = image.crop((x, y, x + w, y + h)).convert("RGBA")
+            image, opacity = _scene_image(assets[scene["assetId"]], size, t, scene.get("motion"))
             image.alpha_composite(overlays[current])
-            if character:
-                image.alpha_composite(character)
+            if characters:
+                image.alpha_composite(characters[character_frame_index(t * scene["duration"]) if len(characters) == 6 else 0])
+            if opacity < 1:
+                image = Image.blend(Image.new("RGBA", size, (0, 0, 0, 255)), image, opacity)
             assert process.stdin is not None
             process.stdin.write(image.convert("RGB").tobytes())
             if progress and frame_index % max(1, fps // 2) == 0:

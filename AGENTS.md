@@ -19,12 +19,15 @@ ClipPilot is a source-grounded product-video editor. Preserve Traditional Chines
 - Work from an immutable snapshot for each export. MP4, SRT, JSON and manifest must identify the same snapshot.
 - Validate scene IDs, asset IDs, approved source IDs, durations, prices and unsupported claims before export.
 - Restore entire saved versions, including Wiki, photos, brief, style and all scene data.
+- Keep optional scene motion compatible with older projects. Preview, browser encoding and native rendering must use the same motion geometry and frame timing; validate imported motion before rendering.
+- Creative Lab stages an independent draft. Apply only after backing up the current project and rejecting stale input; selected-scene application must leave all other authored scenes unchanged.
 - Do not fetch arbitrary URLs or accept local filesystem paths through render APIs.
 
 ## User experience
 
 - Maintain the studio visual system: aubergine/ink, ivory, champagne; readable type and accessible focus states.
 - Character expressions reflect actual states and never cover essential controls. Respect reduced motion.
+- Preserve original character sheets and their registration metadata. Describe the frame animation as 2D; optional browser speech must start from a user action and must not be described as an exported soundtrack.
 - Include useful loading, empty, error and completion states for any new workflow.
 
 ## Verification

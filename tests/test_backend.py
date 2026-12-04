@@ -6,6 +6,7 @@ import base64
 import hashlib
 import io
 import json
+import math
 import subprocess
 import sys
 import time
@@ -20,12 +21,12 @@ if (ROOT / "backend/.vendor").is_dir():
     sys.path.insert(0, str(ROOT / "backend/.vendor"))
 
 from fastapi.testclient import TestClient
-from PIL import Image
+from PIL import Image, ImageChops, ImageOps
 
 from backend import ai
 from backend.app import app
 from backend.domain import ProjectError, approved_sources, factual_issues, quantized_timeline, retrieve, snapshot_hash, srt_text, validate_project
-from backend.rendering import _font, _font_runs, asset_bytes, ffmpeg_executable, font_path, latin_font_path, render_snapshot
+from backend.rendering import _character_overlays, _font, _font_runs, _scene_image, asset_bytes, character_frame_index, ffmpeg_executable, font_path, latin_font_path, motion_frame, render_snapshot
 
 
 @pytest.fixture
@@ -289,3 +290,180 @@ def test_api_invalid_project_and_file_paths_are_rejected(project):
         assert client.post("/api/render", json={"project": invalid}).status_code == 400
         assert client.get("/api/render/not-a-job/film.mp4").status_code == 404
         assert client.get("/api/render/" + "a" * 32 + "/.env").status_code == 404
+
+
+@pytest.mark.parametrize("motion", [
+    None, [], {}, {"preset": "orbit", "intensity": 0.5, "fade": True},
+    {"preset": "push-in", "intensity": float("nan"), "fade": True},
+    {"preset": "push-in", "intensity": float("inf"), "fade": True},
+    {"preset": "still", "intensity": True, "fade": False},
+    {"preset": "still", "intensity": "0.5", "fade": False},
+    {"preset": "still", "intensity": -0.1, "fade": False},
+    {"preset": "still", "intensity": 1.1, "fade": False},
+    {"preset": "still", "intensity": 0.5, "fade": "yes"},
+    {"preset": "still", "intensity": 0.5},
+    {"preset": "still", "intensity": 0.5, "fade": False, "unknown": 1},
+])
+def test_invalid_scene_motion_is_rejected(project, motion):
+    project["scenes"][0]["motion"] = motion
+    with pytest.raises(ProjectError):
+        validate_project(project, render=True)
+
+
+@pytest.mark.parametrize("preset", ["push-in", "pull-out", "pan-left", "pan-right", "still"])
+def test_scene_motion_preserves_shape_sources_and_snapshot(project, preset):
+    original = deepcopy(project)
+    legacy = validate_project(project, render=True)
+    assert "motion" not in legacy["scenes"][0]
+    project["scenes"][0]["motion"] = {"preset": preset, "intensity": 0.65, "fade": True}
+    expected = deepcopy(project)
+    validated = validate_project(project, render=True)
+    assert validated == expected and project == expected
+    assert snapshot_hash(validated) != snapshot_hash(original)
+    validated["scenes"][0]["motion"]["intensity"] = 0
+    assert project["scenes"][0]["motion"]["intensity"] == 0.65
+    del expected["scenes"][0]["motion"]
+    assert expected == original
+
+
+def _motion_test_image():
+    image = Image.new("RGB", (300, 200))
+    image.putdata([(50 + x // 2, 50 + y // 2, 80 + (x + y) % 80) for y in range(200) for x in range(300)])
+    return image
+
+
+def test_native_motion_crops_cover_frame_and_moves_have_distinct_pixels():
+    original, size = _motion_test_image(), (180, 320)
+    rendered = {}
+    for preset in ("push-in", "pull-out", "pan-left", "pan-right", "still"):
+        setting = {"preset": preset, "intensity": 0.8, "fade": False}
+        for t in (0, 0.2, 0.5, 0.8, 1):
+            rectangle = motion_frame(original.width, original.height, *size, t, setting)
+            assert rectangle["x"] <= 0 and rectangle["y"] <= 0
+            assert rectangle["x"] + rectangle["width"] >= size[0] - 1e-8
+            assert rectangle["y"] + rectangle["height"] >= size[1] - 1e-8
+            image, opacity = _scene_image(original, size, t, setting)
+            assert opacity == 1 and image.size == size
+            assert all(low > 0 for low, high in image.convert("RGB").getextrema())
+            rendered[preset, t] = image.convert("RGB")
+    assert ImageChops.difference(rendered["push-in", 0], rendered["push-in", 1]).getbbox()
+    assert ImageChops.difference(rendered["push-in", 0], rendered["pull-out", 1]).getbbox() is None
+    assert ImageChops.difference(rendered["still", 0], rendered["still", 1]).getbbox() is None
+    center = (size[0] // 2, size[1] // 2)
+    assert rendered["pan-left", 1].getpixel(center)[0] > rendered["pan-left", 0].getpixel(center)[0]
+    assert rendered["pan-right", 1].getpixel(center)[0] < rendered["pan-right", 0].getpixel(center)[0]
+
+
+def test_native_legacy_crop_is_unchanged_and_fade_has_black_endpoints():
+    original, size = _motion_test_image(), (180, 320)
+    for t in (0, 0.5, 1):
+        # Reference the shipped legacy ImageOps.fit behavior for compatibility.
+        zoom = 1 + 0.035 * (0.5 - math.cos(t * math.pi) / 2)
+        legacy = ImageOps.fit(original, (round(size[0] * zoom), round(size[1] * zoom)), method=Image.Resampling.BICUBIC)
+        x, y = (legacy.width - size[0]) // 2, (legacy.height - size[1]) // 2
+        legacy = legacy.crop((x, y, x + size[0], y + size[1])).convert("RGBA")
+        image, opacity = _scene_image(original, size, t)
+        assert image.tobytes() == legacy.tobytes() and opacity == 1
+    motion = {"preset": "push-in", "intensity": 0.7, "fade": True}
+    assert motion_frame(original.width, original.height, *size, 0, motion)["opacity"] == 0
+    assert motion_frame(original.width, original.height, *size, 1, motion)["opacity"] == 0
+    assert motion_frame(original.width, original.height, *size, 0.5, motion)["opacity"] == 1
+    assert motion_frame(original.width, original.height, *size, 0.06, motion)["opacity"] == pytest.approx(0.5)
+
+
+def test_real_motion_mp4_keeps_settings_and_encodes_fade_to_black(project, tmp_path):
+    # This feature test deliberately fails if the required real renderer is absent.
+    executable = ffmpeg_executable()
+    assert executable and font_path() and latin_font_path(), "Real motion export requires FFmpeg, CJK and Vietnamese fonts"
+    buffer = io.BytesIO()
+    _motion_test_image().save(buffer, format="PNG")
+    project["assets"][0]["src"] = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
+    project["scenes"][0]["motion"] = {"preset": "pan-left", "intensity": 0.8, "fade": True}
+    original = deepcopy(project)
+    size, fps = (180, 320), 12
+    manifest = render_snapshot(project, tmp_path, size_override=size, fps=fps)
+    assert manifest["video"]["frames"] == 12 and manifest["snapshotSha256"] == snapshot_hash(original)
+    assert json.loads((tmp_path / "project.json").read_text("utf-8")) == original and project == original
+    result = subprocess.run([executable, "-v", "error", "-i", str(tmp_path / "film.mp4"), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=30)
+    assert result.returncode == 0 and result.stderr == b""
+    frame_bytes = size[0] * size[1] * 3
+    assert len(result.stdout) == frame_bytes * fps
+    frames = [result.stdout[index * frame_bytes:(index + 1) * frame_bytes] for index in range(fps)]
+    assert max(frames[0]) <= 5 and max(frames[-1]) <= 5
+    assert sum(frames[fps // 2]) / frame_bytes > 15
+    assert frames[3] != frames[8]
+    assert hashlib.sha256((tmp_path / "film.mp4").read_bytes()).hexdigest() == manifest["files"]["film.mp4"]
+
+
+def test_pip_sprite_timing_and_exact_cell_crops(tmp_path, monkeypatch):
+    from backend import rendering
+    for seconds, index in ((0, 0), (1.19, 0), (1.2, 1), (1.6, 2), (1.9, 3), (2.04, 3), (2.05, 4), (2.4, 5), (2.99, 5), (3, 0), (4.7, 2)):
+        assert character_frame_index(seconds) == index
+    assert 3 <= sum(character_frame_index(frame / 24) == 3 for frame in range(72)) <= 4
+    colors = [(255, 20, 20, 255), (20, 255, 20, 255), (20, 20, 255, 255), (255, 255, 20, 255), (255, 20, 255, 255), (20, 255, 255, 255)]
+    sheet = Image.new("RGBA", (180, 180))
+    for index, color in enumerate(colors):
+        sheet.paste(color, (index % 3 * 60, index // 3 * 90, index % 3 * 60 + 60, index // 3 * 90 + 90))
+    folder = tmp_path / "public/assets/character"
+    folder.mkdir(parents=True)
+    sheet.save(folder / "pip-idle-sheet.png")
+    monkeypatch.setattr(rendering, "ROOT", tmp_path)
+    monkeypatch.delenv("CLIPPILOT_CHARACTER_ASSET", raising=False)
+    layers = _character_overlays((180, 320))
+    assert len(layers) == 6
+    for layer, color in zip(layers, colors):
+        assert layer.size == (180, 320) and layer.getpixel((150, 150)) == color
+        assert layer.getpixel((0, 0))[3] == 0
+
+
+def test_actual_pip_registration_matches_original_sheet_and_stable_foot_anchor(monkeypatch):
+    from backend import rendering
+    folder = ROOT / "public/assets/character"
+    metadata = json.loads((folder / "pip-animation-metadata.json").read_text(encoding="utf-8"))
+    idle = next(sheet for sheet in metadata["sheets"] if sheet["file"] == "pip-idle-sheet.png")
+    original = folder / idle["file"]
+    assert hashlib.sha256(original.read_bytes()).hexdigest() == idle["sha256"]
+    with Image.open(original) as sheet:
+        assert sheet.size == (idle["width"], idle["height"]) and sheet.mode == "RGBA"
+    for frame in idle["frames"]:
+        assert frame["footAnchor"]["x"] + frame["translation"]["x"] == pytest.approx(metadata["registration"]["targetFootAnchorX"], abs=0.001)
+        assert frame["footAnchor"]["baseline"] + frame["translation"]["y"] == metadata["registration"]["targetBaseline"]
+    monkeypatch.delenv("CLIPPILOT_CHARACTER_ASSET", raising=False)
+    layers = rendering._character_overlays((720, 1280))
+    foot_centers = []
+    for layer in layers:
+        alpha = layer.getchannel("A")
+        bounds = alpha.point(lambda value: 255 if value >= 32 else 0).getbbox()
+        assert bounds is not None
+        x0, y0, x1, y1 = bounds
+        region_top = y1 - round((y1 - y0) * 0.15)
+        total = weighted = 0
+        for y in range(region_top, y1):
+            for x in range(x0, x1):
+                opacity = alpha.getpixel((x, y))
+                if opacity >= 32:
+                    total += opacity
+                    weighted += x * opacity
+        foot_centers.append(weighted / total)
+    assert max(foot_centers) - min(foot_centers) < 2, foot_centers
+
+
+def test_real_mp4_animates_registered_pip_with_a_stationary_product(project, tmp_path, monkeypatch):
+    monkeypatch.delenv("CLIPPILOT_CHARACTER_ASSET", raising=False)
+    project["style"]["characterInVideo"] = True
+    project["scenes"][0]["duration"] = 3
+    project["scenes"][0]["motion"] = {"preset": "still", "intensity": 0, "fade": False}
+    executable, size, fps = ffmpeg_executable(), (180, 320), 8
+    assert executable and font_path() and latin_font_path(), "Real sprite export requires FFmpeg and bilingual fonts"
+    manifest = render_snapshot(project, tmp_path, size_override=size, fps=fps)
+    assert manifest["video"]["frames"] == 24
+    decoded = subprocess.run([executable, "-v", "error", "-i", str(tmp_path / "film.mp4"), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=30)
+    frame_bytes = size[0] * size[1] * 3
+    assert decoded.returncode == 0 and len(decoded.stdout) == frame_bytes * 24
+    neutral = Image.frombytes("RGB", size, decoded.stdout[:frame_bytes])
+    blink_index = next(index for index in range(24) if character_frame_index(index / 23 * 3) == 3)
+    blink = Image.frombytes("RGB", size, decoded.stdout[blink_index * frame_bytes:(blink_index + 1) * frame_bytes])
+    difference = ImageChops.difference(neutral.crop((125, 120, 180, 220)), blink.crop((125, 120, 180, 220)))
+    assert difference.getbbox() is not None
+    assert sum(difference.tobytes()) > 1000
+    assert json.loads((tmp_path / "project.json").read_text("utf-8"))["style"]["characterInVideo"] is True

@@ -1,0 +1,37 @@
+{
+  "verified_date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "selected_scene_recheck_date": "2026-12-04",
+  "method": "Observed interactions in the in-app browser against a fresh local demo project; project JSON and export files downloaded through visible application controls",
+  "environment": "http://127.0.0.1:5175/",
+  "checks": {
+    "home_character_loaded_real_six_frame_sprite": true,
+    "home_character_idle_animation_active": true,
+    "home_primary_action_opens_creative_lab": true,
+    "creative_lab_english_and_traditional_chinese_controls": true,
+    "desktop_1440_no_page_horizontal_overflow": true,
+    "staged_motion_did_not_mutate_downloaded_original_project": true,
+    "applied_social_motion_saved_on_all_five_scenes": true,
+    "beat_timing_applied_to_frame_quantized_scene_durations": true,
+    "source_facts_and_assets_unchanged_after_apply": true,
+    "subtitle_text_unchanged_after_apply": true,
+    "version_backup_created_before_apply": true,
+    "selected_scene_apply_changes_only_selected_scene_motion": true,
+    "selected_scene_apply_preserves_all_other_scene_field_values": true,
+    "actual_browser_export_bundle_downloaded_and_independently_decoded": true,
+    "voice_listen_starts_speaking_avatar_and_shows_stop_control": true,
+    "voice_stop_returns_avatar_to_idle": true,
+    "lab_draft_survives_navigation_to_editor_and_back": true,
+    "lab_playback_stops_while_hidden": true,
+    "discard_draft_restores_applied_project": true,
+    "mobile_390_english_client_and_scroll_width_375": true,
+    "mobile_390_traditional_chinese_client_and_scroll_width_375": true
+  },
+  "export_evidence": "creative-lab-export-check.json",
+  "scope_limits": [
+    "Local browser checks precede publication; production checks are recorded separately.",
+    "Character is an original 2D frame animation, not a 3D model or phoneme-level lip sync.",
+    "Narration uses the browser's available speech synthesis voices and is not mixed into exported video.",
+    "No live model-provider call, physical camera trial, or external user study was performed in this check."
+  ]
+}

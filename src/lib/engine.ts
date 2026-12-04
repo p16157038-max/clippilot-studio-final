@@ -134,7 +134,7 @@ export function projectDiff(a: Project, b: Project, locale: UiLocale = 'zh-TW'):
   if (a.activeStrategyId !== b.activeStrategyId) changes.push(t('採用的敘事方向不同', 'Selected narrative strategy changed'));
   if (a.scenes.map(s => s.id).join('|') !== b.scenes.map(s => s.id).join('|')) changes.push(t('分鏡順序或分鏡組成不同', 'Scene order or composition changed'));
   if (a.scenes.length !== b.scenes.length) changes.push(t(`分鏡數：${a.scenes.length} ／ ${b.scenes.length}`, `Scene count: ${a.scenes.length} / ${b.scenes.length}`));
-  for (const s of a.scenes) { const other = b.scenes.find(row => row.id === s.id); if (other && JSON.stringify(s) !== JSON.stringify(other)) changes.push(t(`「${s.title}」的文案、圖片、時長或來源不同`, `Copy, image, duration or sources changed for “${s.title}”`)); }
+  for (const s of a.scenes) { const other = b.scenes.find(row => row.id === s.id); if (other && JSON.stringify(s) !== JSON.stringify(other)) changes.push(t(`「${s.title}」的文案、圖片、鏡頭運動、時長或來源不同`, `Copy, image, camera motion, duration or sources changed for “${s.title}”`)); }
   if (JSON.stringify(a.facts) !== JSON.stringify(b.facts) || JSON.stringify(a.wiki) !== JSON.stringify(b.wiki)) changes.push(t('品牌知識或來源有所調整', 'Brand knowledge or sources changed'));
   if (JSON.stringify(a.assets) !== JSON.stringify(b.assets)) changes.push(t('影像素材不同', 'Image assets changed'));
   if (JSON.stringify(a.shoot) !== JSON.stringify(b.shoot)) changes.push(t('拍攝清單、完成進度或拍攝筆記不同', 'Shot list, completion progress or shoot notes changed'));

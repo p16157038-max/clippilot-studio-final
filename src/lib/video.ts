@@ -1,10 +1,13 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { Project, Scene } from '../types';
 import { localizeKnownMessage, type UiLocale } from './locale';
+import { characterFrameIndex, isSceneMotion, motionFrame, sceneFrameProgress } from './motion';
+import animationMetadata from '../../public/assets/character/pip-animation-metadata.json';
 
 export const FPS = 24;
 export const DIMENSIONS = { '9:16': [720, 1280], '1:1': [720, 720], '16:9': [1280, 720] } as const;
 const jsonBlob = (value: unknown) => new Blob([JSON.stringify(value, null, 2)], { type: 'application/json;charset=utf-8' });
+const idleRegistration = animationMetadata.sheets.find(sheet => sheet.file === 'pip-idle-sheet.png');
 
 function validateProjectCore(project: Project): { errors: string[]; warnings: string[] } {
   const errors: string[] = [], warnings: string[] = [];
@@ -28,6 +31,7 @@ function validateProjectCore(project: Project): { errors: string[]; warnings: st
     if (!assetIds.has(scene.assetId)) errors.push(`${prefix} 缺少可用圖片。`);
     if (!Number.isFinite(scene.duration) || scene.duration < 1 || scene.duration > 20) errors.push(`${prefix} 秒數須介於 1–20 秒。`);
     else total += Math.round(scene.duration * FPS) / FPS;
+    if ('motion' in scene && !isSceneMotion(scene.motion)) errors.push(`${prefix} 的鏡頭運動格式不正確。`);
     if (!scene.lineZh?.trim() && project.brief.language !== 'vi') errors.push(`${prefix} 尚未填寫中文字幕。`);
     if (!scene.lineVi?.trim() && project.brief.language !== 'zh') errors.push(`${prefix} 尚未填寫越南文字幕。`);
     if ((scene.lineZh?.length || 0) > 100 || (scene.lineVi?.length || 0) > 180) errors.push(`${prefix} 字幕過長，請拆分鏡頭以維持可讀性。`);
@@ -107,10 +111,9 @@ export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene
   const portrait = height > width, theme = project.style.theme;
   const base = theme === 'sage' ? '#122d27' : theme === 'noir' ? '#121116' : '#271d2c';
   const accent = theme === 'sage' ? '#d7e3c3' : '#e0c79c';
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * (1.035 + progress * .04);
-  const imageWidth = image.naturalWidth * scale, imageHeight = image.naturalHeight * scale;
+  const frame = motionFrame(image.naturalWidth, image.naturalHeight, width, height, progress, scene.motion);
   ctx.fillStyle = base; ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(image, (width - imageWidth) / 2, (height - imageHeight) / 2 - progress * height * .012, imageWidth, imageHeight);
+  ctx.drawImage(image, frame.x, frame.y, frame.width, frame.height);
   const shade = ctx.createLinearGradient(0, 0, 0, height);
   shade.addColorStop(0, 'rgba(14,10,18,.48)'); shade.addColorStop(.35, 'rgba(14,10,18,.02)'); shade.addColorStop(.65, 'rgba(14,10,18,.45)'); shade.addColorStop(1, 'rgba(14,10,18,.94)');
   ctx.fillStyle = shade; ctx.fillRect(0, 0, width, height);
@@ -137,9 +140,22 @@ export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene
   ctx.font = `400 ${Math.round(15 * scaleText)}px Arial, sans-serif`; ctx.fillStyle = accent;
   ctx.fillText('CLIPPILOT STUDIO', pad, height * .951);
   if (character && project.style.characterInVideo) {
-    const ch = height * .24, cw = ch * character.naturalWidth / character.naturalHeight;
-    ctx.drawImage(character, width - cw - width * .02, height * .40, cw, ch);
+    const sprite = /\/pip-idle-sheet\.png(?:[?#]|$)/.test(character.currentSrc || character.src || '');
+    const ch = height * .24;
+    if (sprite) {
+      const cellWidth = character.naturalWidth / 3, cellHeight = character.naturalHeight / 2;
+      const index = characterFrameIndex(progress * scene.duration), cw = ch * cellWidth / cellHeight;
+      const registration = idleRegistration?.frames.find(frame => frame.index === index)?.translation;
+      const dx = registration && idleRegistration ? registration.x / idleRegistration.cellWidth * cw : 0;
+      const dy = registration && idleRegistration ? registration.y / idleRegistration.cellHeight * ch : 0;
+      ctx.drawImage(character, index % 3 * cellWidth, Math.floor(index / 3) * cellHeight, cellWidth, cellHeight, width - cw - width * .02 + dx, height * .40 + dy, cw, ch);
+    } else {
+      const cw = ch * character.naturalWidth / character.naturalHeight;
+      ctx.drawImage(character, width - cw - width * .02, height * .40, cw, ch);
+    }
   }
+  // Fade the complete composed shot to black, including captions and character.
+  if (frame.opacity < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - frame.opacity})`; ctx.fillRect(0, 0, width, height); }
 }
 
 async function exportVideoCore(project: Project, onProgress?: (percent: number, label?: string) => void, signal?: AbortSignal): Promise<{ mp4: Blob; srt: Blob; json: Blob; manifest: Blob; filename: string }> {
@@ -154,7 +170,7 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
   onProgress?.(1, '讀取原始圖片');
   const images = new Map<string, HTMLImageElement>();
   for (const asset of snapshot.assets.filter(a => snapshot.scenes.some(s => s.assetId === a.id))) images.set(asset.id, await imageFrom(asset.src));
-  const character = snapshot.style.characterInVideo ? await imageFrom('/assets/character/director.png') : undefined;
+  const character = snapshot.style.characterInVideo ? await imageFrom('/assets/character/pip-idle-sheet.png').catch(() => imageFrom('/assets/character/director.png')) : undefined;
   await document.fonts.ready;
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { alpha: false }); if (!ctx) throw new Error('無法建立影片畫布。');
@@ -169,7 +185,7 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
       for (let f = 0; f < frames; f++) {
         if (signal?.aborted) throw new DOMException('已取消輸出，專案仍完整保留。', 'AbortError');
         if (encoderError) throw encoderError;
-        drawFrame(ctx, snapshot, scene, images.get(scene.assetId)!, width, height, f / frames, character);
+        drawFrame(ctx, snapshot, scene, images.get(scene.assetId)!, width, height, sceneFrameProgress(scene, f), character);
         const frame = new VideoFrame(canvas, { timestamp: Math.round((startFrame + f) * 1000000 / FPS), duration: Math.round(1000000 / FPS) });
         encoder.encode(frame, { keyFrame: f === 0 || f % (FPS * 2) === 0 }); frame.close();
         if (encoder.encodeQueueSize > 8 || f % 8 === 0) { await encoder.flush(); await new Promise(resolve => setTimeout(resolve, 0)); }

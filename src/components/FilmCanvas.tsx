@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import type { Project, Scene } from '../types';
 import { DIMENSIONS, drawFrame } from '../lib/video';
+import { sceneProgressAtTime } from '../lib/motion';
 import { useI18n } from '../lib/i18n';
 
 const images = new Map<string, Promise<HTMLImageElement>>();
@@ -33,14 +34,12 @@ export default function FilmCanvas({ project, scene, time }: { project: Project;
       if (!asset) { setError(t("本幕尚未選擇圖片，請在影像素材中選擇。", "This scene has no image yet. Choose one from your image assets.")); setLoading(false); return; }
       try {
         const image = await loadImage(asset.src);
-        const character = project.style.characterInVideo ? await loadImage('/assets/character/director.png') : undefined;
+        const character = project.style.characterInVideo ? await loadImage('/assets/character/pip-idle-sheet.png').catch(() => loadImage('/assets/character/director.png')) : undefined;
         await document.fonts.ready;
         if (stale || !canvas.current) return;
         const context = canvas.current.getContext('2d', { alpha: false });
         if (!context) throw new Error(t("瀏覽器無法建立預覽畫布。", "The browser could not create a preview canvas."));
-        const index = project.scenes.findIndex(row => row.id === scene.id);
-        const start = project.scenes.slice(0, index).reduce((sum, row) => sum + row.duration, 0);
-        const progress = Math.max(0, Math.min(1, (time - start) / scene.duration));
+        const progress = sceneProgressAtTime(project, scene.id, time);
         drawFrame(context, project, scene, image, width, height, progress, character);
         setError(''); setLoading(false);
       } catch (cause) { if (!stale) { setError(cause instanceof Error && cause.message === "image-read" ? t("無法讀取這張圖片，請在影像素材中更換。", "This image could not be loaded. Replace it in your image assets.") : cause instanceof Error ? cause.message : t("預覽讀取失敗。", "The preview could not be loaded.")); setLoading(false); } }

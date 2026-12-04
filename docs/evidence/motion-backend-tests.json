@@ -1,0 +1,38 @@
+{
+  "failed": 0,
+  "skipped": 0,
+  "realMotionExport": {
+    "renderer": "Pillow + FFmpeg H.264",
+    "fps": 12,
+    "checked": [
+      "MP4 fully decoded",
+      "all frames present",
+      "fade edges decoded as black",
+      "middle frames visibly nonblack",
+      "camera motion changes frame pixels",
+      "snapshot/source settings retained",
+      "SHA-256 manifest matches output"
+    ],
+    "frames": 12,
+    "width": 180,
+    "height": 320
+  },
+  "warning": "Existing Starlette TestClient httpx deprecation",
+  "passed": 55,
+  "suite": "Backend camera motion validation and real MP4 rendering",
+  "command": "PYTHONPATH=backend/.vendor <bundled Python> -m pytest tests/test_backend.py -q",
+  "warnings": 1,
+  "testedAt": "2026-12-03T23:27:56.8673782+08:00",
+  "spriteChecks": [
+    "Shared 3-second pose timing",
+    "3-4 blink frames per 72-frame cycle",
+    "Exact6cell alpha crops",
+    "SourcePNG SHA-256 matches original metadata",
+    "All six registered foot anchors and baselines agree",
+    "Rendered foot-center variation below2px at720x1280",
+    "Real3second H.264 MP4 fully decoded24frames",
+    "Decoded neutral and blink corner pixels differ with stationary product",
+    "Character-off preserves original composition",
+    "Static director fallback remains valid"
+  ]
+}

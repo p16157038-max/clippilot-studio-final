@@ -1,0 +1,18 @@
+{
+  "method": "Files downloaded through the actual browser export controls after staging camera motion and beat timing in Creative Lab",
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 575,
+  "duration": 23.958333333333332,
+  "allScenesHaveMotion": true,
+  "animatedCharacterEnabled": true,
+  "allFileHashesMatch": {
+    "film.mp4": true,
+    "subtitles.srt": true,
+    "project.json": true
+  },
+  "snapshotHashMatches": true,
+  "fullDecodeExitCode": 0,
+  "audio": "silent; optional browser narration is an interface feature, not an exported soundtrack"
+}

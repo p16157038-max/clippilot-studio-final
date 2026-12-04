@@ -134,6 +134,17 @@ def validate_project(project: Any, *, render: bool = False) -> dict[str, Any]:
         if isinstance(length, bool) or not isinstance(length, (int, float)) or not math.isfinite(length) or not 1 <= length <= 20:
             raise ProjectError("scene.duration must be between 1 and 20 seconds")
         total += length
+        if "motion" in scene:
+            motion = scene["motion"]
+            if not isinstance(motion, dict) or set(motion) != {"preset", "intensity", "fade"}:
+                raise ProjectError("scene.motion must contain preset, intensity and fade")
+            if motion["preset"] not in ("push-in", "pull-out", "pan-left", "pan-right", "still"):
+                raise ProjectError("scene.motion.preset is unsupported")
+            intensity = motion["intensity"]
+            if isinstance(intensity, bool) or not isinstance(intensity, (int, float)) or not math.isfinite(intensity) or not 0 <= intensity <= 1:
+                raise ProjectError("scene.motion.intensity must be a finite number between 0 and 1")
+            if not isinstance(motion["fade"], bool):
+                raise ProjectError("scene.motion.fade must be boolean")
         refs = scene.get("sourceIds")
         if not isinstance(refs, list) or not all(isinstance(x, str) for x in refs) or len(refs) > 20:
             raise ProjectError("scene.sourceIds must be a list of at most 20 IDs")

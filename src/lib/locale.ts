@@ -5,6 +5,7 @@ export const tText = (locale: UiLocale, zh: string, en: string): string => local
 // Translate only application-owned messages. Project text, source records and
 // unknown provider/user copy must pass through unchanged.
 const messages: Record<string, string> = {
+  '分鏡的鏡頭運動格式不正確。': 'The scene camera motion has an invalid format.',
   '專案格式不支援，請匯入 ClipPilot v2 專案。': 'Unsupported project format. Import a ClipPilot v2 project.',
   '請填寫專案名稱、品牌與商品。': 'Enter a project title, brand and product.',
   '商品售價必須是有效的非負金額。': 'The product price must be a valid nonnegative amount.',
@@ -53,6 +54,7 @@ const messages: Record<string, string> = {
 };
 
 const sceneMessages: Record<string, string> = {
+  ' 的鏡頭運動格式不正確。': ' has invalid camera motion settings.',
   ' 的 ID 空白或重複。': ' has a missing or duplicate ID.',
   ' 缺少可用圖片。': ' needs an available image.',
   ' 秒數須介於 1–20 秒。': ' must last between 1 and 20 seconds.',
