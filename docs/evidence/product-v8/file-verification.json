@@ -1,0 +1,31 @@
+{
+  "verifiedDate": "2026-12-06",
+  "method": "Actual application downloads; inspect original atlas frames, encode a preview and decode it in full. Inspect downloaded new-project JSON and offline handoff HTML.",
+  "turningMotion": {
+    "frames": 88,
+    "uniqueFrameHashes": 88,
+    "fps": 24,
+    "duration": 3.6666666666666665,
+    "fullDecodeExitCode": 0
+  },
+  "brandReuse": {
+    "freshProductFacts": true,
+    "noOldPhotos": true,
+    "freshPrice": 320,
+    "selectedAspect": "1:1",
+    "selectedUseCase": "choice",
+    "actualDuration": 15
+  },
+  "offlineBrief": {
+    "embeddedSceneImages": 5,
+    "externalImageRequests": 0,
+    "scripts": 0
+  },
+  "sha256": {
+    "turn-around.png": "c57e7326ec2aeaf1dabfcf2b8af1ed1b6c211e80adb6e075462416c9ce13a139",
+    "turn-around.json": "bb5df2aaa8efc863a5515f09a70b7a97c70caa669e7ca715213b0c3d0528508f",
+    "turn-around.mp4": "2751b69b8cee2d75060151695f318e5c0f142e99a52e70c9000207d5efc75034",
+    "brand-starter-new-project.json": "e15a97d7f6175d75d1af3d9897d44eaaf34fbecd64a82f0705981b086271bf6b",
+    "production-brief.html": "4d5149b22a0579a904426c6e12efc09137a3eaa0db02eda39483f9a08815f9f6"
+  }
+}

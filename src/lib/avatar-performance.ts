@@ -12,7 +12,22 @@ export const AVATAR_ACTION_CLIPS = {
   approve: { duration: 1.8, priority: 2, labelZh: '點頭確認', labelEn: 'Acknowledge the edit' },
   celebrate: { duration: 2.6, priority: 2, labelZh: '完成的小慶祝', labelEn: 'Celebrate a completed step' },
   caution: { duration: 2.2, priority: 3, labelZh: '溫和提醒', labelEn: 'A careful reminder' },
-  goodbye: { duration: 2.7, priority: 1, labelZh: '揮手道別', labelEn: 'See you next time' }
+  goodbye: { duration: 2.7, priority: 1, labelZh: '揮手道別', labelEn: 'See you next time' },
+  bow: { duration: 2.8, priority: 1, labelZh: '禮貌致意', labelEn: 'A gracious bow' },
+  'high-five': { duration: 2.5, priority: 2, labelZh: '和你擊掌', labelEn: 'A high five with you' },
+  'offer-hand': { duration: 2.7, priority: 1, labelZh: '邀請一起創作', labelEn: 'An invitation to create' },
+  listen: { duration: 3.2, priority: 1, labelZh: '靠近聆聽', labelEn: 'Lean in and listen' },
+  idea: { duration: 2.7, priority: 2, labelZh: '想到一個方向', labelEn: 'A spark of an idea' },
+  search: { duration: 3.4, priority: 1, labelZh: '尋找資料線索', labelEn: 'Look for the evidence' },
+  'photo-scan': { duration: 3.1, priority: 1, labelZh: '查看照片配置', labelEn: 'Review the photo layout' },
+  'frame-shot': { duration: 3.0, priority: 1, labelZh: '陪你找構圖', labelEn: 'Find the frame together' },
+  countdown: { duration: 3.5, priority: 1, labelZh: '三拍準備', labelEn: 'Ready in three beats' },
+  teach: { duration: 3.3, priority: 1, labelZh: '一步一步說明', labelEn: 'Explain it step by step' },
+  compare: { duration: 3.4, priority: 1, labelZh: '看看兩個版本', labelEn: 'Consider both takes' },
+  balance: { duration: 3.0, priority: 1, labelZh: '衡量兩種取捨', labelEn: 'Weigh the choices' },
+  stretch: { duration: 3.2, priority: 1, labelZh: '伸展再出發', labelEn: 'A small studio stretch' },
+  'turn-around': { duration: 3.6, priority: 1, labelZh: '轉身看看', labelEn: 'A complete turn' },
+  'take-note': { duration: 3.2, priority: 1, labelZh: '記下創作重點', labelEn: 'Take a creative note' }
 } as const;
 
 export type AvatarActionClip = keyof typeof AVATAR_ACTION_CLIPS;
@@ -127,6 +142,92 @@ export function sampleAvatarAction(clip: AvatarActionClip, elapsed: number): Ava
     pose.headYaw = .085 * twice * hold; pose.nod = .055 * hold; pose.tilt = .035 * hold;
     pose.rightArm = .66 * hold; pose.rightArmX = -.34 * hold; pose.rightElbow = -.21 * hold;
     pose.leftArm = -.10 * hold; pose.iris = -.20 * hold; pose.y = -.025 * hold;
+  } else if (clip === 'bow') {
+    const bow = windowAt(p, .35, .62);
+    pose.nod = .38 * bow; pose.y = -.11 * bow; pose.z = .10 * bow;
+    pose.leftArm = -.12 * hold; pose.rightArm = .12 * hold;
+    pose.leftElbow = -.16 * hold; pose.rightElbow = -.16 * hold;
+    pose.slatePitch = .08 * bow; pose.scarf = .035 * pulse * hold; pose.iris = -.15 * bow;
+  } else if (clip === 'high-five') {
+    const reach = windowAt(p, .26, .60), tap = Math.exp(-(((p - .53) / .065) ** 2));
+    pose.rightArm = 1.58 * reach; pose.rightArmX = -.48 * reach; pose.rightElbow = -.28 * reach;
+    pose.z = .20 * reach - .06 * tap; pose.y = -.035 * anticipation + .07 * reach;
+    pose.tilt = -.08 * reach; pose.nod = -.07 * reach + .10 * tap;
+    pose.scarf = .12 * tap - .04 * hold; pose.iris = .17 * reach;
+  } else if (clip === 'offer-hand') {
+    pose.rightArm = .52 * hold; pose.rightArmX = -.62 * hold; pose.rightElbow = -.28 * hold;
+    pose.leftArm = -.16 * hold; pose.yaw = -.13 * hold; pose.nod = -.06 * hold;
+    pose.z = .13 * hold; pose.tilt = -.035 * hold; pose.iris = .15 * hold;
+  } else if (clip === 'listen') {
+    const nods = Math.sin(clamp((p - .32) / .40) * Math.PI * 4);
+    pose.headYaw = .14 * hold; pose.nod = -.09 * hold + .045 * nods * hold;
+    pose.tilt = -.10 * hold; pose.z = .18 * hold; pose.y = -.035 * hold;
+    pose.rightArm = .22 * hold; pose.rightElbow = -.26 * hold; pose.iris = .19 * hold;
+  } else if (clip === 'idea') {
+    const reveal = ease((p - .21) / .20) * ease((1 - p) / .24);
+    pose.nod = .12 * anticipation - .12 * reveal; pose.tilt = -.06 * reveal;
+    pose.rightArm = .36 * anticipation + 1.16 * reveal; pose.rightElbow = -.48 * reveal;
+    pose.y = -.06 * anticipation + .08 * reveal; pose.focus = .20 * reveal;
+    pose.iris = -.15 * anticipation + .21 * reveal; pose.scarf = .06 * twice * hold;
+  } else if (clip === 'search') {
+    const sweep = Math.sin(p * Math.PI * 3 - Math.PI / 2) * hold;
+    pose.yaw = .25 * sweep; pose.headYaw = .18 * sweep; pose.nod = .05 * hold;
+    pose.rightArm = .46 * hold; pose.rightElbow = -.59 * hold;
+    pose.focus = .32 * sweep; pose.iris = -.20 * hold; pose.slatePitch = -.15 * hold;
+    pose.leftFootY = Math.max(0, sweep) * .04; pose.rightFootY = Math.max(0, -sweep) * .04;
+  } else if (clip === 'photo-scan') {
+    const sweep = Math.sin(p * Math.PI * 4) * hold;
+    pose.headYaw = .16 * sweep; pose.nod = .16 * hold; pose.yaw = -.08 * hold;
+    pose.rightArm = .42 * hold; pose.rightElbow = -.64 * hold;
+    pose.rightArmX = -.22 * hold; pose.slatePitch = -.24 * hold;
+    pose.focus = sweep * .24; pose.iris = -.12 * hold + Math.sin(p * Math.PI * 8) * .055 * hold;
+  } else if (clip === 'frame-shot') {
+    pose.leftArm = -.80 * hold; pose.rightArm = .84 * hold;
+    pose.leftArmX = -.40 * hold; pose.rightArmX = -.43 * hold;
+    pose.leftElbow = -.65 * hold; pose.rightElbow = -.58 * hold;
+    pose.headYaw = .08 * pulse * hold; pose.focus = .25 * hold;
+    pose.nod = -.045 * hold; pose.y = .035 * hold; pose.iris = -.17 * hold;
+    pose.slate = .07 * hold; pose.slatePitch = -.10 * hold;
+  } else if (clip === 'countdown') {
+    const beats = Math.sin(clamp((p - .18) / .62) * Math.PI * 6) * hold;
+    pose.rightArm = (.86 + .15 * beats) * hold; pose.rightElbow = -.35 * hold + .12 * beats;
+    pose.nod = .055 * beats; pose.y = .025 * beats - .025 * anticipation;
+    pose.leftArm = -.23 * hold; pose.iris = .10 * hold; pose.focus = .08 * beats;
+  } else if (clip === 'teach') {
+    const emphasis = Math.sin(p * Math.PI * 6) * hold;
+    pose.rightArm = (.69 + .14 * emphasis) * hold; pose.rightElbow = -.43 * hold;
+    pose.leftArm = -.43 * hold; pose.slatePitch = -.15 * hold;
+    pose.yaw = .08 * pulse * hold; pose.nod = -.07 * hold + .045 * emphasis;
+    pose.iris = .12 * hold; pose.scarf = .045 * twice * hold;
+  } else if (clip === 'compare' || clip === 'balance') {
+    const side = Math.sin(p * Math.PI * 3) * hold;
+    pose.leftArm = (-.63 - .23 * Math.max(0, -side)) * hold;
+    pose.rightArm = (.63 + .23 * Math.max(0, side)) * hold;
+    pose.leftElbow = -.30 * hold; pose.rightElbow = -.30 * hold;
+    pose.yaw = (clip === 'compare' ? .23 : .10) * side;
+    pose.headYaw = (clip === 'compare' ? .22 : .07) * side;
+    pose.tilt = (clip === 'balance' ? .11 : .035) * side;
+    pose.nod = clip === 'balance' ? .035 * hold : -.04 * hold;
+    pose.slate = -.06 * side; pose.iris = .10 * hold;
+  } else if (clip === 'stretch') {
+    pose.leftArm = -1.52 * hold; pose.rightArm = 1.52 * hold;
+    pose.leftElbow = .18 * hold; pose.rightElbow = .14 * hold;
+    pose.y = .07 * hold; pose.tilt = .10 * pulse * hold; pose.nod = -.08 * hold;
+    pose.leftFootX = -.06 * hold; pose.rightFootX = .06 * hold;
+    pose.scarf = .07 * twice * hold; pose.iris = -.10 * hold;
+  } else if (clip === 'turn-around') {
+    const turn = ease(p / .84), steps = Math.sin(p * Math.PI * 8) * hold;
+    pose.yaw = Math.PI * 2 * turn;
+    pose.y = .035 * Math.abs(steps); pose.leftFootY = Math.max(0, steps) * .09;
+    pose.rightFootY = Math.max(0, -steps) * .09; pose.leftFootPitch = .10 * steps;
+    pose.rightFootPitch = -.10 * steps; pose.leftArm = -.17 * hold;
+    pose.rightArm = .20 * hold; pose.scarf = -.16 * hold + .04 * twice * hold;
+  } else if (clip === 'take-note') {
+    const write = Math.sin(p * Math.PI * 12) * hold;
+    pose.nod = .22 * hold; pose.headYaw = -.11 * hold; pose.yaw = -.12 * hold;
+    pose.rightArm = .62 * hold; pose.rightArmX = -.22 * hold;
+    pose.rightElbow = -.79 * hold + .06 * write; pose.slatePitch = -.26 * hold;
+    pose.focus = .12 * write; pose.iris = -.24 * hold; pose.y = -.035 * hold;
   }
   return pose;
 }

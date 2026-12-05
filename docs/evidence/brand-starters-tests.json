@@ -1,0 +1,36 @@
+{
+  "suite": "Reusable brand identity with product isolation",
+  "passed": 7,
+  "total": 7,
+  "cases": [
+    {
+      "name": "brand reuse cannot carry product prices photos facts or scene claims into a new draft",
+      "passed": true
+    },
+    {
+      "name": "creating a brand starter does not mutate the project or copy its product payload",
+      "passed": true
+    },
+    {
+      "name": "a later save replaces a same-brand starter without changing unrelated brands",
+      "passed": true
+    },
+    {
+      "name": "saved identity accepts only bounded fields and known visual themes",
+      "passed": true
+    },
+    {
+      "name": "malformed storage and duplicate ids do not break the new-project flow",
+      "passed": true
+    },
+    {
+      "name": "a full shelf keeps the newest eight distinct brand starters",
+      "passed": true
+    },
+    {
+      "name": "empty identity cannot be stored or opened as a reusable brand",
+      "passed": true
+    }
+  ],
+  "scope": "Pure data and isolation checks; browser storage and setup UI verified separately"
+}

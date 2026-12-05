@@ -1,0 +1,88 @@
+{
+  "suite": "Production readiness, snapshot-bound manual review and offline handoff",
+  "passed": 20,
+  "total": 20,
+  "cases": [
+    {
+      "name": "readiness reports exact counts and output dimensions without an invented score",
+      "passed": true
+    },
+    {
+      "name": "timeline uses actual frame-quantized scene duration rather than the brief target",
+      "passed": true
+    },
+    {
+      "name": "repeated photos are detected by image source even when asset IDs differ",
+      "passed": true
+    },
+    {
+      "name": "unapproved citations lead to a concrete source task for the affected scene",
+      "passed": true
+    },
+    {
+      "name": "an approved but empty source cannot masquerade as supported content",
+      "passed": true
+    },
+    {
+      "name": "missing photos create a shot-planning task and do not count as covered",
+      "passed": true
+    },
+    {
+      "name": "unsupported remote assets remain uncovered and fail preflight",
+      "passed": true
+    },
+    {
+      "name": "caption completeness follows the authored subtitle language",
+      "passed": true
+    },
+    {
+      "name": "reading density is an advisory with a stated threshold, not an export blocker",
+      "passed": true
+    },
+    {
+      "name": "known dimensions yield a resolution advisory while unknown dimensions stay unknown",
+      "passed": true
+    },
+    {
+      "name": "price contradictions use the existing export contract rather than a separate permissive check",
+      "passed": true
+    },
+    {
+      "name": "an empty timeline gives actionable errors without dividing by zero",
+      "passed": true
+    },
+    {
+      "name": "manual review parsing rejects stale state and unknown or duplicate checks",
+      "passed": true
+    },
+    {
+      "name": "all three human checks are required, and toggling is immutable",
+      "passed": true
+    },
+    {
+      "name": "authored edits, source changes and photo bytes invalidate review but UI locale does not",
+      "passed": true
+    },
+    {
+      "name": "cached photo tokens still detect a source mutation on the same asset object",
+      "passed": true
+    },
+    {
+      "name": "planning and brief creation never mutate the authored project or review",
+      "passed": true
+    },
+    {
+      "name": "offline brief includes actual scene timing, copy, notes and source status",
+      "passed": true
+    },
+    {
+      "name": "brief safely escapes hostile authored text and allows only embedded raster image data",
+      "passed": true
+    },
+    {
+      "name": "review storage keys isolate projects and cannot collide through delimiters",
+      "passed": true
+    }
+  ],
+  "scope": "Pure data and HTML-contract checks; responsive layout, browser downloads and actual user review are verified separately."
+}

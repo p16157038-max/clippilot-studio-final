@@ -140,7 +140,7 @@ interface Pose { bob: number; yaw: number; tilt: number; nod: number; left: numb
 function poseAt(time: number, state: AvatarIntent, pointer: AvatarPointer): Pose {
   const phase = time / HW12_AVATAR_CYCLE_SECONDS * Math.PI * 2;
   const breathe = Math.sin(phase), gesture = Math.sin(phase);
-  const pose: Pose = { bob: breathe * .021, yaw: -.14 + pointer.x * .11, tilt: Math.sin(phase) * .014 - pointer.x * .025, nod: pointer.y * .05, left: -.38, right: .38, leftElbow: -.45, rightElbow: -.30, iris: .76, focus: Math.sin(phase) * .025, scarf: Math.sin(phase) * .025, slate: -.08 };
+  const pose: Pose = { bob: breathe * .021, yaw: -.14 + pointer.x * .19, tilt: Math.sin(phase) * .014 - pointer.x * .035, nod: pointer.y * .09, left: -.38, right: .38, leftElbow: -.45, rightElbow: -.30, iris: .76, focus: Math.sin(phase) * .025, scarf: Math.sin(phase) * .025, slate: -.08 };
   if (state === 'attentive') { pose.nod -= .045; pose.yaw += .035; pose.iris = .91; pose.right = .59; }
   if (state === 'thinking') { pose.tilt -= .09; pose.nod += .07; pose.right = 1.30; pose.rightElbow = -1.1; pose.iris = .48 + Math.sin(phase * 2) * .04; pose.focus = Math.sin(phase) * .16; }
   if (state === 'explaining') { pose.right = 1.01 + gesture * .12; pose.rightElbow = -.68 + Math.sin(phase * 2) * .10; pose.left = -.48; pose.nod += Math.sin(phase * 2) * .025; pose.iris = .83 + Math.sin(phase * 3) * .035; }
@@ -167,12 +167,12 @@ export function updateHW12DirectorRig(rig: HW12DirectorRig, timeSeconds: number,
     (Object.keys(pose) as Array<keyof Pose>).forEach(key => { pose[key] = THREE.MathUtils.lerp(pose[key], neutral[key], action.blend); });
   }
   rig.root.position.set(action.x, pose.bob + action.y, action.z); rig.root.rotation.set(0, pose.yaw + action.yaw, pose.tilt + action.tilt);
-  rig.head.rotation.set(pose.nod + action.nod, point.x * .035 + action.headYaw, -pose.tilt * .38);
+  rig.head.rotation.set(pose.nod + action.nod, point.x * .12 + action.headYaw, -pose.tilt * .38);
   rig.leftArm.rotation.set(-.15 + action.leftArmX, 0, pose.left + action.leftArm); rig.rightArm.rotation.set(-.12 + action.rightArmX, 0, pose.right + action.rightArm);
   rig.leftElbow.rotation.x = pose.leftElbow + action.leftElbow; rig.rightElbow.rotation.x = pose.rightElbow + action.rightElbow;
   rig.scarf.rotation.z = pose.scarf + action.scarf; rig.scarf.rotation.y = Math.sin(time * Math.PI) * .018;
   if (action.iris !== 0) pose.iris = THREE.MathUtils.clamp(pose.iris + action.iris, .04, 1);
-  rig.lens.rotation.set(point.y * .018, point.x * .025, 0); rig.focusRing.rotation.z = pose.focus + action.focus;
+  rig.lens.rotation.set(point.y * .055, point.x * .07, 0); rig.focusRing.rotation.z = pose.focus + action.focus;
   rig.iris.rotation.z = (1 - pose.iris) * .28;
   rig.irisBlades.forEach((blade, index) => { const angle = index / 7 * Math.PI * 2; const radius = pose.iris * .22; blade.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, index * .0005); blade.rotation.z = angle + (1 - pose.iris) * .72; });
   rig.leftFoot.position.set(-.45 + action.leftFootX, -.68 + action.leftFootY, .08 + action.leftFootZ);
@@ -186,7 +186,13 @@ export interface HW12AvatarStage {
   rig: HW12DirectorRig;
   render: (time: number, intent?: AvatarIntent, pointer?: AvatarPointer, transition?: { from: AvatarIntent; progress: number }, performance?: AvatarPerformance) => void;
   resize: (width: number, height: number) => void;
+  setView: (yaw: number, pitch: number) => void;
   dispose: () => void;
+}
+
+/** Showcase camera controls never mutate the character or its export animation. */
+export function boundedAvatarView(yaw: number, pitch: number): { yaw: number; pitch: number } {
+  return { yaw: THREE.MathUtils.clamp(Number.isFinite(yaw) ? yaw : 0, -Math.PI, Math.PI), pitch: THREE.MathUtils.clamp(Number.isFinite(pitch) ? pitch : 0, -.40, .40) };
 }
 
 /** Shared transparent PBR stage for the live actor and deterministic export atlas. */
@@ -197,6 +203,13 @@ export function createHW12AvatarStage(canvas: HTMLCanvasElement, width: number, 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-2, 2, 2.2, -2.2, .1, 50);
   camera.position.set(2.6, 1.9, 7); camera.lookAt(.10, .80, 0);
+  const viewTarget = new THREE.Vector3(.10, .80, 0);
+  const baseView = new THREE.Spherical().setFromVector3(camera.position.clone().sub(viewTarget));
+  function setView(yaw: number, pitch: number) {
+    const view = boundedAvatarView(yaw, pitch);
+    const offset = new THREE.Vector3().setFromSpherical(new THREE.Spherical(baseView.radius, baseView.phi + view.pitch, baseView.theta + view.yaw));
+    camera.position.copy(viewTarget).add(offset); camera.lookAt(viewTarget);
+  }
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment(); const environment = pmrem.fromScene(room, .04); scene.environment = environment.texture; scene.environmentIntensity = .7; room.dispose(); pmrem.dispose();
   const hemi = new THREE.HemisphereLight(0xf5ead5, 0x28364a, .8); scene.add(hemi);
@@ -218,5 +231,5 @@ export function createHW12AvatarStage(canvas: HTMLCanvasElement, width: number, 
     renderer.setSize(safeWidth, safeHeight, false);
   }
   resize(width, height);
-  return { rig, resize, render(time, intent = 'idle', pointer = { x: 0, y: 0 }, transition, performance) { if (disposed) return; updateHW12DirectorRig(rig, time, intent, pointer, transition, performance); renderer.render(scene, camera); }, dispose() { if (disposed) return; disposed = true; rig.dispose(); shadowGeometry.dispose(); shadowMaterial.dispose(); shadowTexture.dispose(); environment.dispose(); renderer.dispose(); renderer.forceContextLoss(); } };
+  return { rig, resize, setView, render(time, intent = 'idle', pointer = { x: 0, y: 0 }, transition, performance) { if (disposed) return; updateHW12DirectorRig(rig, time, intent, pointer, transition, performance); renderer.render(scene, camera); }, dispose() { if (disposed) return; disposed = true; rig.dispose(); shadowGeometry.dispose(); shadowMaterial.dispose(); shadowTexture.dispose(); environment.dispose(); renderer.dispose(); renderer.forceContextLoss(); } };
 }

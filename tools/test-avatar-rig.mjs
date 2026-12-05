@@ -7,7 +7,7 @@ import * as THREE from 'three';
 
 await fs.mkdir('.qa', { recursive: true });
 await build({ entryPoints: ['src/lib/avatar-rig.ts'], outfile: '.qa/avatar-rig.mjs', bundle: true, packages: 'external', platform: 'node', format: 'esm' });
-const { createHW12DirectorRig, updateHW12DirectorRig, HW12_AVATAR_CYCLE_SECONDS, AVATAR_ACTION_CLIPS, sampleAvatarAction } = await import(pathToFileURL(path.resolve('.qa/avatar-rig.mjs')));
+const { createHW12DirectorRig, updateHW12DirectorRig, HW12_AVATAR_CYCLE_SECONDS, AVATAR_ACTION_CLIPS, sampleAvatarAction, boundedAvatarView } = await import(pathToFileURL(path.resolve('.qa/avatar-rig.mjs')));
 const states = ['idle', 'attentive', 'thinking', 'explaining', 'pointing', 'confirming', 'error'];
 const cases = [];
 function check(name, fn) { fn(); cases.push({ name, passed: true }); }
@@ -98,8 +98,8 @@ check('the moving iris stays inside the tinted glass aperture instead of protrud
   rig.dispose();
 });
 const clips = Object.keys(AVATAR_ACTION_CLIPS);
-check('thirteen bounded acting clips have distinct meaningful joint or travel performances', () => {
-  assert.equal(clips.length, 13);
+check('twenty-eight bounded acting clips have distinct meaningful joint or travel performances', () => {
+  assert.equal(clips.length, 28);
   const rig = createHW12DirectorRig(), distinct = new Set();
   updateHW12DirectorRig(rig, .53, 'idle'); const baseline = snapshot(rig);
   for (const clip of clips) {
@@ -176,6 +176,38 @@ check('seeking a performance is deterministic and invalid performance inputs nev
     for(const elapsed of [NaN,Infinity,-Infinity,-.4]) {updateHW12DirectorRig(rig,.4,'idle',{x:0,y:0},undefined,{clip,elapsed,weight:NaN}); assert.ok(snapshot(rig).every(Number.isFinite));}
   }
   assert.ok(Object.values(sampleAvatarAction('constructor',.3)).every(value=>value===0)); rig.dispose();
+});
+check('showcase orbit clamps yaw and pitch and normalizes nonfinite controls independently', () => {
+  assert.deepEqual(boundedAvatarView(0,0),{yaw:0,pitch:0});
+  assert.deepEqual(boundedAvatarView(100,-100),{yaw:Math.PI,pitch:-.4});
+  assert.deepEqual(boundedAvatarView(-100,100),{yaw:-Math.PI,pitch:.4});
+  assert.deepEqual(boundedAvatarView(NaN,Infinity),{yaw:0,pitch:0});
+  assert.deepEqual(boundedAvatarView(.7,-.1),{yaw:.7,pitch:-.1});
+});
+check('pointer attention turns the optical lens and head without moving the feet off their marks', () => {
+  const rig=createHW12DirectorRig();
+  updateHW12DirectorRig(rig,.4,'attentive',{x:0,y:0}); const left=rig.leftFoot.position.clone(),right=rig.rightFoot.position.clone();
+  updateHW12DirectorRig(rig,.4,'attentive',{x:1,y:.6});
+  assert.ok(rig.head.rotation.y>.10 && rig.lens.rotation.y>.06 && rig.lens.rotation.x>.02);
+  assert.ok(rig.leftFoot.position.equals(left) && rig.rightFoot.position.equals(right));
+  updateHW12DirectorRig(rig,.4,'attentive',{x:-1,y:-.6});
+  assert.ok(rig.head.rotation.y<-.10 && rig.lens.rotation.y<-.06 && rig.lens.rotation.x<-.02); rig.dispose();
+});
+check('high five has preparation, a forward reach, a contact recoil and a settled release', () => {
+  const duration=AVATAR_ACTION_CLIPS['high-five'].duration;
+  const prepare=sampleAvatarAction('high-five',.12*duration),reach=sampleAvatarAction('high-five',.43*duration),contact=sampleAvatarAction('high-five',.53*duration);
+  assert.ok(prepare.rightArm<reach.rightArm && reach.rightArm>1.4);
+  assert.ok(reach.z>.15 && contact.z<reach.z);
+  assert.ok(contact.nod>reach.nod && Math.abs(contact.scarf)>Math.abs(reach.scarf));
+  assert.ok(Object.values(sampleAvatarAction('high-five',duration)).every(value=>value===0));
+});
+check('a complete turn uses alternating footwork and covers the full orientation before settling', () => {
+  const duration=AVATAR_ACTION_CLIPS['turn-around'].duration;
+  const samples=Array.from({length:181},(_,index)=>sampleAvatarAction('turn-around',index/180*duration));
+  assert.ok(samples.some(pose=>pose.yaw>Math.PI*1.95));
+  assert.ok(samples.some(pose=>pose.leftFootY>.08) && samples.some(pose=>pose.rightFootY>.08));
+  assert.ok(samples.every(pose=>Math.min(pose.leftFootY,pose.rightFootY)<1e-10));
+  assert.ok(Object.values(samples.at(-1)).every(value=>value===0));
 });
 const result = { suite: 'Original HW12 camera rig, continuous acting clips and resource lifecycle', passed: cases.length, total: cases.length, cycleSeconds: HW12_AVATAR_CYCLE_SECONDS, states, actingClips: Object.fromEntries(clips.map(clip=>[clip,AVATAR_ACTION_CLIPS[clip].duration])), cases, scope: 'Pure Node scene graph, deterministic motion and pose tests; no GPU pixels, frame-rate, browser interaction, context restore or atlas generation claimed.' };
 await fs.writeFile('docs/evidence/avatar-rig-tests.json', JSON.stringify(result, null, 2) + '\n');

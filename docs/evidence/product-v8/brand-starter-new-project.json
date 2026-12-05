@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "id": "project-eebc6794-444d-44d2-9f42-6f3eb192c0d9",
+  "title": "白瓷杯 QA・品牌短片",
+  "brand": "晴青飲所",
+  "product": "白瓷杯 QA",
+  "price": 320,
+  "brief": {
+    "audience": "喜歡清爽飲品的年輕上班族",
+    "goal": "清楚交代商品與售價，幫助顧客選擇",
+    "tone": "清新、精緻、有留白",
+    "language": "both",
+    "duration": 15,
+    "aspect": "1:1"
+  },
+  "facts": [
+    {
+      "id": "F01",
+      "label": "品牌名稱",
+      "value": "晴青飲所",
+      "source": "使用者建立專案時提供",
+      "approved": true
+    },
+    {
+      "id": "F02",
+      "label": "商品名稱",
+      "value": "白瓷杯 QA",
+      "source": "使用者建立專案時提供",
+      "approved": true
+    },
+    {
+      "id": "F03",
+      "label": "商品價格",
+      "value": "NT$320",
+      "source": "使用者建立專案時提供",
+      "approved": true
+    }
+  ],
+  "wiki": [
+    {
+      "id": "W01",
+      "title": "品牌語氣與創作規範",
+      "content": "清新、精緻、有留白。情境文案可以表達生活感受；不得加入未核准的商品功效、產地、折扣或優惠。",
+      "source": "使用者指定的語氣與專案創作規範",
+      "approved": true
+    }
+  ],
+  "assets": [],
+  "scenes": [
+    {
+      "id": "scene-1",
+      "title": "直接給選擇",
+      "lineZh": "白瓷杯 QA・NT$320",
+      "lineVi": "白瓷杯 QA・NT$320",
+      "assetId": "",
+      "sourceIds": [
+        "F02",
+        "F03"
+      ],
+      "duration": 3
+    },
+    {
+      "id": "scene-2",
+      "title": "選擇理由",
+      "lineZh": "白瓷杯 QA，細節值得慢慢看",
+      "lineVi": "白瓷杯 QA · Những chi tiết đáng để ngắm nhìn",
+      "assetId": "",
+      "sourceIds": [
+        "F02",
+        "W01"
+      ],
+      "duration": 3
+    },
+    {
+      "id": "scene-3",
+      "title": "適合的片刻",
+      "lineZh": "讓今天，多一個小小期待",
+      "lineVi": "Thêm một niềm vui nhỏ cho hôm nay",
+      "assetId": "",
+      "sourceIds": [
+        "W01"
+      ],
+      "duration": 3
+    },
+    {
+      "id": "scene-4",
+      "title": "再次記住",
+      "lineZh": "白瓷杯 QA・NT$320",
+      "lineVi": "白瓷杯 QA・NT$320",
+      "assetId": "",
+      "sourceIds": [
+        "F02",
+        "F03"
+      ],
+      "duration": 3
+    },
+    {
+      "id": "scene-5",
+      "title": "品牌收束",
+      "lineZh": "在晴青飲所，找到你的日常片刻",
+      "lineVi": "Tìm khoảnh khắc thường ngày tại 晴青飲所",
+      "assetId": "",
+      "sourceIds": [
+        "F01",
+        "W01"
+      ],
+      "duration": 3
+    }
+  ],
+  "activeStrategyId": "choice",
+  "style": {
+    "theme": "atelier",
+    "characterInVideo": false
+  }
+}

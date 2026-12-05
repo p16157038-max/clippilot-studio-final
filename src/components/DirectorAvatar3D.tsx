@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createHW12AvatarStage, type AvatarIntent, type HW12AvatarStage } from '../lib/avatar-rig';
 import { createDirectorActionQueue, subscribeDirectorActions, type DirectorActionEvent } from '../lib/avatar-events';
+import { AVATAR_ACTION_CLIPS, type AvatarActionClip } from '../lib/avatar-performance';
 import './DirectorAvatar3D.css';
 
 export const HW12_DIRECTOR_FALLBACK = '/assets/character/xiaoying-director.png';
@@ -14,6 +15,9 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
   const holder = useRef<HTMLSpanElement>(null), canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HW12AvatarStage | null>(null);
   const frame = useRef(0), frames = useRef(0), actorTime = useRef(0), lastTick = useRef(0);
   const pointer = useRef({ x: 0, y: 0 }), gaze = useRef({ x: 0, y: 0 });
+  const view = useRef({ yaw: 0, pitch: 0 }), smoothView = useRef({ yaw: 0, pitch: 0 });
+  const ambient = useRef<{ clip: AvatarActionClip; startedAt: number } | null>(null);
+  const nextAmbientAt = useRef(0), ambientIndex = useRef(0);
   const queue = useRef(createDirectorActionQueue());
   const lastPlayingId = useRef('');
   const currentIntent = useRef(intent), previousIntent = useRef<AvatarIntent>(intent), transitionAt = useRef(0);
@@ -27,6 +31,7 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
   function clearPerformance(reason = 'cleared') {
     const hadPerformance = !!queue.current.snapshot().current || queue.current.snapshot().pending.length > 0;
     queue.current.clear();
+    ambient.current = null; nextAmbientAt.current = performance.now() + 14000;
     lastPlayingId.current = '';
     if (holder.current) { if (hadPerformance) holder.current.dataset.avatarLastStopReason = reason; holder.current.dataset.avatarAction = 'rest'; holder.current.dataset.avatarActionProgress = '0'; holder.current.dataset.avatarQueued = '0'; }
   }
@@ -45,6 +50,16 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
   useEffect(() => {
     previousIntent.current = currentIntent.current; currentIntent.current = intent; transitionAt.current = performance.now();
   }, [intent]);
+  useEffect(() => {
+    const control = (value: Event) => {
+      const data = (value as CustomEvent<{ target: string; yaw: number; pitch: number }>).detail;
+      if (scope !== 'character-studio' || data?.target !== scope) return;
+      view.current = { yaw: Math.max(-Math.PI, Math.min(Math.PI, Number.isFinite(data.yaw) ? data.yaw : 0)), pitch: Math.max(-.4, Math.min(.4, Number.isFinite(data.pitch) ? data.pitch : 0)) };
+      if (live.current.reducedMotion) { smoothView.current = { ...view.current }; stage.current?.setView(view.current.yaw, view.current.pitch); stage.current?.render(0, currentIntent.current); }
+    };
+    window.addEventListener('clippilot:avatar-view', control);
+    return () => window.removeEventListener('clippilot:avatar-view', control);
+  }, [scope]);
   useEffect(() => subscribeDirectorActions(event => {
     const state = live.current;
     const element = holder.current;
@@ -52,8 +67,9 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
     const blocked = !state.active ? 'inactive' : !state.visible ? 'offscreen' : !state.pageVisible ? 'page-hidden' : state.reducedMotion ? 'reduced-motion' : !stage.current ? 'not-ready' : '';
     if (blocked) { if (element) element.dataset.avatarLastEventStatus = 'dropped-' + blocked; return; }
     const accepted = queue.current.enqueue(event, performance.now(), state.speechActive);
+    if (accepted) { ambient.current = null; nextAmbientAt.current = performance.now() + 15000; }
     if (element) element.dataset.avatarLastEventStatus = accepted ? state.speechActive ? 'deferred-for-narration' : 'accepted' : 'deduplicated';
-  }, [scope, eventTarget], () => { queue.current.cancel(performance.now()); if (holder.current) holder.current.dataset.avatarLastStopReason = 'cancel-requested'; }), [scope, eventTarget]);
+  }, [scope, eventTarget], () => { queue.current.cancel(performance.now()); ambient.current = null; nextAmbientAt.current = performance.now() + 15000; if (holder.current) holder.current.dataset.avatarLastStopReason = 'cancel-requested'; }), [scope, eventTarget]);
 
   useEffect(() => {
     if (!started || !canvas.current || !holder.current) return;
@@ -63,6 +79,9 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
     try {
       const size = dimensions(); actor = createHW12AvatarStage(element, size.width, size.height); stage.current = actor;
       const now = performance.now();
+      nextAmbientAt.current = now + 12000;
+      actor.setView(view.current.yaw, view.current.pitch);
+      smoothView.current = { ...view.current };
       if (welcome && !welcomedScopes.has(scope) && !live.current.reducedMotion && !live.current.speechActive) {
         welcomedScopes.add(scope);
         const local = (clip: DirectorActionEvent['clip']): DirectorActionEvent => ({ clip, id: 'welcome-' + scope + '-' + clip, source: 'welcome', createdAt: now });
@@ -92,7 +111,18 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
       gaze.current.x += (pointer.current.x - gaze.current.x) * gazeRate; gaze.current.y += (pointer.current.y - gaze.current.y) * gazeRate;
       const transition = reducedMotion ? 1 : Math.min(1, (now - transitionAt.current) / 420);
       const action = reducedMotion ? null : queue.current.tick(now, speechActive);
-      actor.render(reducedMotion ? 0 : actorTime.current, currentIntent.current, reducedMotion ? { x: 0, y: 0 } : gaze.current, { from: previousIntent.current, progress: transition }, action?.performance);
+      // A quiet idle repertoire yields immediately to actual work and never queues an old gesture.
+      if (action || speechActive || reducedMotion || !['idle', 'attentive'].includes(currentIntent.current)) ambient.current = null;
+      if (ambient.current && now - ambient.current.startedAt >= AVATAR_ACTION_CLIPS[ambient.current.clip].duration * 1000) { ambient.current = null; nextAmbientAt.current = now + 12000 + ambientIndex.current % 3 * 2500; }
+      if (!action && !ambient.current && !speechActive && !reducedMotion && ['global', 'home', 'director-room', 'production-desk'].includes(scope) && ['idle', 'attentive'].includes(currentIntent.current) && now >= nextAmbientAt.current) {
+        const repertoire: AvatarActionClip[] = ['listen', 'look-right', 'stretch', 'look-left'];
+        ambient.current = { clip: repertoire[ambientIndex.current++ % repertoire.length], startedAt: now };
+      }
+      const ambientPerformance = ambient.current ? { clip: ambient.current.clip, elapsed: (now - ambient.current.startedAt) / 1000 } : undefined;
+      smoothView.current.yaw += (view.current.yaw - smoothView.current.yaw) * gazeRate;
+      smoothView.current.pitch += (view.current.pitch - smoothView.current.pitch) * gazeRate;
+      actor.setView(smoothView.current.yaw, smoothView.current.pitch);
+      actor.render(reducedMotion ? 0 : actorTime.current, currentIntent.current, reducedMotion ? { x: 0, y: 0 } : gaze.current, { from: previousIntent.current, progress: transition }, action?.performance || ambientPerformance);
       frames.current += 1; if (canvas.current) canvas.current.dataset.renderedFrames = String(frames.current);
       if (holder.current) {
         if (action && action.event.id !== lastPlayingId.current) {
@@ -106,10 +136,12 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
           holder.current.dataset.avatarLastStopReason = 'returned-to-baseline';
           lastPlayingId.current = '';
         }
-        holder.current.dataset.avatarAction = action?.performance.clip || 'rest';
+        holder.current.dataset.avatarAction = action?.performance.clip || ambientPerformance?.clip || 'rest';
         holder.current.dataset.avatarActionProgress = action ? action.progress.toFixed(3) : '0';
         holder.current.dataset.avatarActionId = action?.event.id || '';
-        holder.current.dataset.avatarActionSource = action?.event.source || '';
+        holder.current.dataset.avatarActionSource = action?.event.source || (ambientPerformance ? 'ambient' : '');
+        holder.current.dataset.avatarViewYaw = smoothView.current.yaw.toFixed(3);
+        holder.current.dataset.avatarViewPitch = smoothView.current.pitch.toFixed(3);
         holder.current.dataset.avatarQueued = String(action?.pending || 0);
       }
       if (!reducedMotion) frame.current = requestAnimationFrame(tick);
@@ -122,7 +154,7 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
     if (!active || !visible || !pageVisible || reducedMotion) return;
     const follow = (event: PointerEvent) => {
       const box = holder.current?.getBoundingClientRect(); if (!box) return;
-      pointer.current = { x: Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / Math.max(box.width, window.innerWidth * .35))), y: Math.max(-.7, Math.min(.7, (event.clientY - box.top - box.height / 2) / Math.max(box.height, window.innerHeight * .4))) };
+      pointer.current = { x: Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / Math.max(160, box.width * .65))), y: Math.max(-.7, Math.min(.7, (event.clientY - box.top - box.height / 2) / Math.max(180, box.height * .75))) };
     };
     const settle = () => { pointer.current = { x: 0, y: 0 }; };
     window.addEventListener('pointermove', follow, { passive: true }); window.addEventListener('blur', settle);

@@ -61,13 +61,13 @@ check('English app shell renders the selected language and editor navigation', (
   const html = ui.renderScreen('app', 'en', project);
   assert.match(html, /<option[^>]*value="en"[^>]*selected/);
   assert.match(html, /Interface language/);
-  assert.match(html, /Storyboard|Storyboarding/i);
+  assert.match(html, /Production desk/i);
   assert.ok(!html.includes('進入創作工作室'));
 });
 check('Traditional Chinese remains available with the original interface', () => {
   const html = ui.renderScreen('app', 'zh-TW', project);
   assert.match(html, /介面語言/);
-  assert.match(html, /開始導演會議/);
+  assert.match(html, /進入製作工作台/);
 });
 check('English shooting advice covers every guide field without translating project text', () => {
   const advice = ui.shootingAdvice(project, project.scenes[0], 0, 'en');

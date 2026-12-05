@@ -25,6 +25,8 @@ jobs:
       - run: node tools/test-director-review.mjs
       - run: node tools/test-avatar-rig.mjs
       - run: node tools/test-avatar-events.mjs
+      - run: node tools/test-brand-starters.mjs
+      - run: node tools/test-production.mjs
       - run: node tools/test-i18n.mjs
       - run: npm run build
       - uses: actions/setup-python@v5

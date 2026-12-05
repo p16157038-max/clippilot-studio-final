@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "characterId": "xiaoying-hw12",
+  "intent": "attentive",
+  "clip": "turn-around",
+  "loop": false,
+  "source": "Original procedural 3D rig derived from the HW12 camera identity",
+  "columns": 8,
+  "rows": 11,
+  "frameWidth": 192,
+  "frameHeight": 256,
+  "frameCount": 88,
+  "fps": 24,
+  "duration": 3.6666666666666665,
+  "alpha": true,
+  "generatedAt": "2026-12-05T17:51:22.530Z"
+}

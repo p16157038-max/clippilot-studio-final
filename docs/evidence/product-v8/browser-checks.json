@@ -1,0 +1,40 @@
+{
+  "verifiedDate": "2026-12-06",
+  "timezone": "Asia/Taipei",
+  "environment": "Local in-app browser at http://127.0.0.1:5176/",
+  "method": "Actual visible controls, rendered DOM diagnostics and files downloaded from the application. No hidden project-state mutation.",
+  "checks": {
+    "home_opens_actionable_production_desk": true,
+    "real_scene_coverage_and_image_dimensions_visible": true,
+    "offline_brief_downloads_with_five_embedded_scene_images": true,
+    "saving_brand_starter_creates_reusable_brand_card": true,
+    "brand_starter_clears_product_and_price_fields": true,
+    "new_project_respects_choice_story_square_format_and_fifteen_seconds": true,
+    "new_project_has_no_old_photos_or_product_feature_facts": true,
+    "missing_photo_task_opens_shot_coach_with_the_selected_scene": true,
+    "three_review_controls_enable_the_production_desk_export_entry": true,
+    "authored_timing_edit_reopens_all_reviews_and_disables_that_entry": true,
+    "high_five_event_is_accepted_started_and_returns_to_baseline": true,
+    "orbit_button_changes_rendered_yaw_to_0_348_radians": true,
+    "reset_returns_rendered_yaw_to_zero": true,
+    "rehearsal_can_be_stopped_before_later_clips_are_emitted": true,
+    "character_studio_exposes_twenty_eight_clips_and_five_categories": true,
+    "mobile_character_studio_has_no_page_horizontal_overflow": true,
+    "mobile_english_production_desk_has_no_page_horizontal_overflow": true,
+    "mobile_english_studio_has_no_page_horizontal_overflow": true,
+    "turning_atlas_and_specification_downloaded_from_actual_controls": true,
+    "mobile_traditional_chinese_production_desk_has_no_page_horizontal_overflow": true,
+    "scene_stop_control_also_cancels_remaining_rehearsal_timers": true,
+    "navigation_updates_deep_link_and_browser_back_returns_to_home": true
+  },
+  "fileVerification": "file-verification.json",
+  "screenshots": ["studio-home.jpg", "production-desk.jpg"],
+  "mobileViewport": {"requestedWidth": 390, "clientWidth": 375, "scrollWidth": 375},
+  "reviewTestScope": "Developer toggled controls to test gating and invalidation. This does not certify image rights or replace an end-user content review.",
+  "limits": [
+    "An increasing render counter or output atlas fps is not a measured fixed device frame rate.",
+    "Only named browser scenarios were tested; all possible devices and assistive technologies were not.",
+    "No real provider, physical camera or target-customer usability study is claimed.",
+    "Public publishing is recorded separately against the final source commit."
+  ]
+}

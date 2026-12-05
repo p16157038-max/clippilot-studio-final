@@ -1,0 +1,11 @@
+{
+  "verifiedDate": "2026-12-06",
+  "frontendSuites": {"core":27,"camera":4,"campaign":18,"versions":5,"motion":15,"directorReview":19,"avatarRig":19,"avatarEvents":11,"i18n":20,"brandStarters":7,"production":20},
+  "frontendPassed":165,
+  "backendPassed":59,
+  "backendSkipped":0,
+  "totalPassed":224,
+  "failed":0,
+  "build":"TypeScript and Vite production build passed",
+  "backendScope":"Full existing suite including actual native H.264 animation fixture; provider tests use controlled substitutes."
+}
