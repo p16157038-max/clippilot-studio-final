@@ -1,0 +1,37 @@
+{
+  "verifiedDate": "2026-12-05",
+  "timezone": "Asia/Taipei",
+  "originalHW12Reference": {
+    "file": "docs/evidence/hw12-original-character-reference.png",
+    "sha256": "ce06ac81e7ed7ea9b94c860626e1ff661b5bdcddb63459e76a54ebc101c02a7e"
+  },
+  "method": "Identity reference preserved byte-for-byte; alpha, grid dimensions and actual distinct frame bytes inspected. The atlas was downloaded through Character Studio after rasterizing the original procedural 3D rig.",
+  "files": [
+    {
+      "file": "public/assets/character/xiaoying-director.png",
+      "width": 1214,
+      "height": 1295,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "sha256": "1ff3d8e95d2dc859d8aa0f3db494b8c8422ecafa5aae7b5139677e3ec2ce00c4"
+    },
+    {
+      "file": "public/assets/character/xiaoying-motion-atlas.png",
+      "width": 1536,
+      "height": 1536,
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "sha256": "c572796b3f78fd254755d718dd72574739fd095658884430dd51636edfa4a57a",
+      "frameCount": 48,
+      "uniqueFrameHashes": 38,
+      "allFramesHaveVisibleAlpha": true
+    }
+  ],
+  "limits": "Technical identity/frame verification is separate from measured runtime frame rate, external user studies, or teacher grading."
+}

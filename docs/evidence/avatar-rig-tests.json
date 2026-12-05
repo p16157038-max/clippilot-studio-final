@@ -1,0 +1,93 @@
+{
+  "suite": "Original HW12 camera rig, continuous acting clips and resource lifecycle",
+  "passed": 15,
+  "total": 15,
+  "cycleSeconds": 2,
+  "states": [
+    "idle",
+    "attentive",
+    "thinking",
+    "explaining",
+    "pointing",
+    "confirming",
+    "error"
+  ],
+  "actingClips": {
+    "enter": 2.9,
+    "greet": 2.4,
+    "look-left": 1.7,
+    "look-right": 1.7,
+    "point-left": 2.2,
+    "point-right": 2.2,
+    "present": 2.6,
+    "inspect": 2.7,
+    "clap": 2,
+    "approve": 1.8,
+    "celebrate": 2.6,
+    "caution": 2.2,
+    "goodbye": 2.7
+  },
+  "cases": [
+    {
+      "name": "HW12 identity is one optical eye, two hollow viewfinder arches and sage triangular scarf on rounded camera",
+      "passed": true
+    },
+    {
+      "name": "every state closes the declared two-second loop with identical transforms",
+      "passed": true
+    },
+    {
+      "name": "seven actual task states produce distinct joint and optical poses",
+      "passed": true
+    },
+    {
+      "name": "subframe updates are continuous through the mechanical blink and cycle boundary",
+      "passed": true
+    },
+    {
+      "name": "state interpolation begins at the previous pose and ends at the requested pose",
+      "passed": true
+    },
+    {
+      "name": "invalid time and pointer values stay finite; extreme pointer values are bounded",
+      "passed": true
+    },
+    {
+      "name": "rig disposal releases every unique geometry/material exactly once and detaches its scene",
+      "passed": true
+    },
+    {
+      "name": "the moving iris stays inside the tinted glass aperture instead of protruding as a fan",
+      "passed": true
+    },
+    {
+      "name": "thirteen bounded acting clips have distinct meaningful joint or travel performances",
+      "passed": true
+    },
+    {
+      "name": "acting clips settle exactly to the current intent and zero weight preserves all baseline transforms",
+      "passed": true
+    },
+    {
+      "name": "entry travels into place with alternating planted and lifted articulated feet",
+      "passed": true
+    },
+    {
+      "name": "an acting clip temporarily owns its joints instead of doubling an existing raised-arm intent",
+      "passed": true
+    },
+    {
+      "name": "directional attention moves the intended arm and head toward the selected side",
+      "passed": true
+    },
+    {
+      "name": "one-shot anticipation, acting and settling remain continuous at animation frame boundaries",
+      "passed": true
+    },
+    {
+      "name": "seeking a performance is deterministic and invalid performance inputs never poison the rig",
+      "passed": true
+    }
+  ],
+  "scope": "Pure Node scene graph, deterministic motion and pose tests; no GPU pixels, frame-rate, browser interaction, context restore or atlas generation claimed."
+}

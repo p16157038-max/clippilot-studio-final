@@ -228,7 +228,7 @@ def _character_overlay(size: tuple[int, int]) -> Image.Image:
     """Only a trusted bundled original character may be composited."""
     custom = os.environ.get("CLIPPILOT_CHARACTER_ASSET", "")
     candidates = [ROOT / "public" / custom.lstrip("/")] if custom.startswith("/assets/") and ".." not in custom else []
-    candidates.extend([ROOT / "public/assets/character/director.png", ROOT / "public/assets/character/pip-director.png", ROOT / "public/assets/characters/pip-director.png", ROOT / "public/assets/pip-director.png"])
+    candidates.extend([ROOT / "public/assets/character/xiaoying-director.png", ROOT / "public/assets/character/director.png", ROOT / "public/assets/character/pip-director.png", ROOT / "public/assets/characters/pip-director.png", ROOT / "public/assets/pip-director.png"])
     path = next((p for p in candidates if p.is_file()), None)
     if not path:
         raise ProjectError("Character compositing was requested but the bundled character asset is unavailable")
@@ -246,10 +246,35 @@ def character_frame_index(seconds: float) -> int:
     return 0 if time < 1.2 else 1 if time < 1.6 else 2 if time < 1.9 else 3 if time < 2.05 else 4 if time < 2.4 else 5
 
 
+def character_atlas_frame_index(seconds: float) -> int:
+    """Match the browser's 48-frame HW12 camera-mascot loop at 24 fps."""
+    return math.floor((seconds if math.isfinite(seconds) else 0) * 24 + 1e-7) % 48
+
+
 def _character_overlays(size: tuple[int, int]) -> list[Image.Image]:
-    """Prepare trusted 3×2 sprite cells once, preserving the original static fallback."""
+    """Prefer the trusted HW12 motion atlas, then its static identity, then legacy art."""
+    if os.environ.get("CLIPPILOT_CHARACTER_ASSET"):
+        return [_character_overlay(size)]
+    atlas_path = ROOT / "public/assets/character/xiaoying-motion-atlas.png"
+    if atlas_path.is_file():
+        with Image.open(atlas_path) as original:
+            if original.format != "PNG" or original.size != (1536, 1536):
+                raise ProjectError("The bundled HW12 motion atlas must be a PNG with an exact 8 by 6 grid of 192 by 256 cells")
+            atlas = original.convert("RGBA")
+        layers = []
+        character_height = round(size[1] * 0.24)
+        character_width = round(character_height * 192 / 256)
+        for index in range(48):
+            x, y = index % 8 * 192, index // 8 * 256
+            cell = atlas.crop((x, y, x + 192, y + 256)).resize((character_width, character_height), Image.Resampling.LANCZOS)
+            layer = Image.new("RGBA", size)
+            layer.alpha_composite(cell, (size[0] - character_width - round(size[0] * 0.02), round(size[1] * 0.40)))
+            layers.append(layer)
+        return layers
+    if (ROOT / "public/assets/character/xiaoying-director.png").is_file():
+        return [_character_overlay(size)]
     path = ROOT / "public/assets/character/pip-idle-sheet.png"
-    if os.environ.get("CLIPPILOT_CHARACTER_ASSET") or not path.is_file():
+    if not path.is_file():
         return [_character_overlay(size)]
     with Image.open(path) as original:
         sheet = original.convert("RGBA")
@@ -352,7 +377,9 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
             image, opacity = _scene_image(assets[scene["assetId"]], size, t, scene.get("motion"))
             image.alpha_composite(overlays[current])
             if characters:
-                image.alpha_composite(characters[character_frame_index(t * scene["duration"]) if len(characters) == 6 else 0])
+                character_time = t * scene["duration"]
+                character_index = character_atlas_frame_index(character_time) if len(characters) == 48 else character_frame_index(character_time) if len(characters) == 6 else 0
+                image.alpha_composite(characters[character_index])
             if opacity < 1:
                 image = Image.blend(Image.new("RGBA", size, (0, 0, 0, 255)), image, opacity)
             assert process.stdin is not None

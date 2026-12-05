@@ -1,0 +1,10 @@
+{
+  "suite": "Current HW12 character rendering and full backend regression",
+  "verifiedDate": "2026-12-05",
+  "passed": 59,
+  "failed": 0,
+  "skipped": 0,
+  "method": "Full pytest suite, not a deselected subset. Native atlas MP4 fixture renders 3 seconds at 24 fps, fully decodes 72 frames and checks animated-corner pixels plus snapshot and file hashes.",
+  "provider": "Controlled provider substitutes; no live model call",
+  "physicalCamera": false
+}

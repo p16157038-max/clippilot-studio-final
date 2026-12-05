@@ -1,0 +1,52 @@
+{
+  "suite": "Local action delivery and bounded character performance scheduling",
+  "passed": 11,
+  "total": 11,
+  "cases": [
+    {
+      "name": "one-shot performances finish and return control to the baseline actor",
+      "passed": true
+    },
+    {
+      "name": "duplicate UI deliveries and repeated clicks do not restart an active gesture",
+      "passed": true
+    },
+    {
+      "name": "rapid inputs remain bounded and keep the newest meaningful pending actions",
+      "passed": true
+    },
+    {
+      "name": "urgent cautions settle the previous action rather than snapping its joints",
+      "passed": true
+    },
+    {
+      "name": "the newest different action from one workflow replaces its old inspection with a smooth settle",
+      "passed": true
+    },
+    {
+      "name": "actual narration suppresses decorative acting and defers a current workflow response",
+      "passed": true
+    },
+    {
+      "name": "old deferred actions expire instead of appearing after a long spoken answer",
+      "passed": true
+    },
+    {
+      "name": "visibility clearing prevents an old result from replaying after returning to a stage",
+      "passed": true
+    },
+    {
+      "name": "manual stop clears pending work and fades the active performance to rest",
+      "passed": true
+    },
+    {
+      "name": "a real workflow takes priority over a welcome sequence",
+      "passed": true
+    },
+    {
+      "name": "scoped UI events, private actor taps, broadcasts and cancellation have independent lifecycles",
+      "passed": true
+    }
+  ],
+  "scope": "Pure scheduler and controlled EventTarget tests; actual WebGL pixels and browser interactions are verified separately"
+}

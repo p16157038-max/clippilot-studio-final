@@ -2,6 +2,7 @@ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { Project, Scene } from '../types';
 import { localizeKnownMessage, type UiLocale } from './locale';
 import { characterFrameIndex, isSceneMotion, motionFrame, sceneFrameProgress } from './motion';
+import { HW12_CHARACTER, hw12CharacterFrameIndex } from './character';
 import animationMetadata from '../../public/assets/character/pip-animation-metadata.json';
 
 export const FPS = 24;
@@ -140,9 +141,14 @@ export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene
   ctx.font = `400 ${Math.round(15 * scaleText)}px Arial, sans-serif`; ctx.fillStyle = accent;
   ctx.fillText('CLIPPILOT STUDIO', pad, height * .951);
   if (character && project.style.characterInVideo) {
+    const hw12 = /\/xiaoying-motion-atlas\.png(?:[?#]|$)/.test(character.currentSrc || character.src || '');
     const sprite = /\/pip-idle-sheet\.png(?:[?#]|$)/.test(character.currentSrc || character.src || '');
     const ch = height * .24;
-    if (sprite) {
+    if (hw12) {
+      const cellWidth = character.naturalWidth / HW12_CHARACTER.columns, cellHeight = character.naturalHeight / HW12_CHARACTER.rows;
+      const index = hw12CharacterFrameIndex(progress * scene.duration), cw = ch * cellWidth / cellHeight;
+      ctx.drawImage(character, index % HW12_CHARACTER.columns * cellWidth, Math.floor(index / HW12_CHARACTER.columns) * cellHeight, cellWidth, cellHeight, width - cw - width * .02, height * .40, cw, ch);
+    } else if (sprite) {
       const cellWidth = character.naturalWidth / 3, cellHeight = character.naturalHeight / 2;
       const index = characterFrameIndex(progress * scene.duration), cw = ch * cellWidth / cellHeight;
       const registration = idleRegistration?.frames.find(frame => frame.index === index)?.translation;
@@ -170,7 +176,7 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
   onProgress?.(1, '讀取原始圖片');
   const images = new Map<string, HTMLImageElement>();
   for (const asset of snapshot.assets.filter(a => snapshot.scenes.some(s => s.assetId === a.id))) images.set(asset.id, await imageFrom(asset.src));
-  const character = snapshot.style.characterInVideo ? await imageFrom('/assets/character/pip-idle-sheet.png').catch(() => imageFrom('/assets/character/director.png')) : undefined;
+  const character = snapshot.style.characterInVideo ? await imageFrom(HW12_CHARACTER.atlas).catch(() => imageFrom(HW12_CHARACTER.fallback)) : undefined;
   await document.fonts.ready;
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { alpha: false }); if (!ctx) throw new Error('無法建立影片畫布。');

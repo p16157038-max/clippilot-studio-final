@@ -3,6 +3,7 @@ import { LoaderCircle } from 'lucide-react';
 import type { Project, Scene } from '../types';
 import { DIMENSIONS, drawFrame } from '../lib/video';
 import { sceneProgressAtTime } from '../lib/motion';
+import { HW12_CHARACTER } from '../lib/character';
 import { useI18n } from '../lib/i18n';
 
 const images = new Map<string, Promise<HTMLImageElement>>();
@@ -34,7 +35,7 @@ export default function FilmCanvas({ project, scene, time }: { project: Project;
       if (!asset) { setError(t("本幕尚未選擇圖片，請在影像素材中選擇。", "This scene has no image yet. Choose one from your image assets.")); setLoading(false); return; }
       try {
         const image = await loadImage(asset.src);
-        const character = project.style.characterInVideo ? await loadImage('/assets/character/pip-idle-sheet.png').catch(() => loadImage('/assets/character/director.png')) : undefined;
+        const character = project.style.characterInVideo ? await loadImage(HW12_CHARACTER.atlas).catch(() => loadImage(HW12_CHARACTER.fallback)) : undefined;
         await document.fonts.ready;
         if (stale || !canvas.current) return;
         const context = canvas.current.getContext('2d', { alpha: false });

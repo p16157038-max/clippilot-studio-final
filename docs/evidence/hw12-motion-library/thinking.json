@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "characterId": "xiaoying-hw12",
+  "intent": "thinking",
+  "source": "Original procedural 3D rig derived from the HW12 camera identity",
+  "columns": 8,
+  "rows": 6,
+  "frameWidth": 192,
+  "frameHeight": 256,
+  "frameCount": 48,
+  "fps": 24,
+  "duration": 2,
+  "alpha": true,
+  "generatedAt": "2026-12-04T06:36:48.792Z"
+}

@@ -1,0 +1,84 @@
+{
+  "suite": "Contextual editorial findings, story lenses and safe proposal application",
+  "passed": 19,
+  "total": 19,
+  "method": "Pure project-data tests; no provider call, image recognition or external user study",
+  "cases": [
+    {
+      "name": "review measures exact timeline and detects currency without an audience-performance score",
+      "passed": true
+    },
+    {
+      "name": "repeated-photo finding follows the exact source even when asset IDs differ",
+      "passed": true
+    },
+    {
+      "name": "three creative lenses produce distinct scene orders from the same authored material",
+      "passed": true
+    },
+    {
+      "name": "every lens preserves facts, source references, original photos, copy, IDs, shoot notes and input",
+      "passed": true
+    },
+    {
+      "name": "caption pacing remedy uses a measured reading floor and removes the actual density finding",
+      "passed": true
+    },
+    {
+      "name": "Vietnamese-only density ignores inactive Chinese and both-language uses the stricter floor",
+      "passed": true
+    },
+    {
+      "name": "oversized captions and full film budget require manual editing rather than an invalid auto-fix",
+      "passed": true
+    },
+    {
+      "name": "weighted pacing keeps the exact full-film frame budget and caption floors",
+      "passed": true
+    },
+    {
+      "name": "missing product captions stay missing instead of inventing unsupported information",
+      "passed": true
+    },
+    {
+      "name": "currency recognition does not confuse 200 with 2000 or unrelated numbers",
+      "passed": true
+    },
+    {
+      "name": "late price is contextual to the brief instead of treating every reveal as an error",
+      "passed": true
+    },
+    {
+      "name": "locale changes editorial explanations without changing proposed project data",
+      "passed": true
+    },
+    {
+      "name": "any newer authored or source edit invalidates the reviewed proposal",
+      "passed": true
+    },
+    {
+      "name": "tampered proposals cannot write copy, assets or arbitrary project fields",
+      "passed": true
+    },
+    {
+      "name": "orders are exact permutations and duplicate patches cannot overwrite a scene twice",
+      "passed": true
+    },
+    {
+      "name": "invalid motion, fractional frames and out-of-range durations are refused before mutation",
+      "passed": true
+    },
+    {
+      "name": "single-scene and empty projects avoid fabricated scene anchors",
+      "passed": true
+    },
+    {
+      "name": "a tighter opening reduces actual elapsed time without changing any caption or photo",
+      "passed": true
+    },
+    {
+      "name": "missing or empty photo placeholders do not count as actual image coverage or repeated photos",
+      "passed": true
+    }
+  ]
+}

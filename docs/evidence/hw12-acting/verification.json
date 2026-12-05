@@ -1,0 +1,17 @@
+{
+  "method": "Atlas and JSON downloaded using actual Character Studio controls; all declared frames inspected, then encoded as a small preview with a midnight-blue matte. Original transparent atlas bytes unchanged.",
+  "verifiedDate": "2026-12-05",
+  "clip": "enter",
+  "frames": 71,
+  "uniqueFrameHashes": 71,
+  "fps": 24,
+  "width": 192,
+  "height": 256,
+  "duration": 2.9583333333333335,
+  "fullDecodeExitCode": 0,
+  "sha256": {
+    "walk-enter.png": "7cb51cb062852db7652f72aa639741600f09930816469e1b33d76ed7b4031acc",
+    "walk-enter.json": "a2ff12a243053f4abbad142211bb10b240d7ae696e407c05beac2a42656344b2",
+    "walk-enter.mp4": "eadeb6345c405c7f75620f2b47629b35977c1c6728626adc9cecd2cac20c620e"
+  }
+}

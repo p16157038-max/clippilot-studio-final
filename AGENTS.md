@@ -27,7 +27,8 @@ ClipPilot is a source-grounded product-video editor. Preserve Traditional Chines
 
 - Maintain the studio visual system: aubergine/ink, ivory, champagne; readable type and accessible focus states.
 - Character expressions reflect actual states and never cover essential controls. Respect reduced motion.
-- Preserve original character sheets and their registration metadata. Describe the frame animation as 2D; optional browser speech must start from a user action and must not be described as an exported soundtrack.
+- Preserve the original HW12 小映 identity: one gold camera lens, two top viewfinders, ivory body, navy limbs and sage bandana. The current articulated Three.js model is a 3D reinterpretation; exported PNG atlases are raster frames from that rig. Historical human-character sheets remain historical, and must never be called the HW12 character.
+- Tie transient character actions to actual UI events, return them to a calm baseline, and stop offscreen playback. Respect reduced motion and never let the actor cover essential controls. Optional browser speech must start from a user action and must not be described as an exported soundtrack.
 - Include useful loading, empty, error and completion states for any new workflow.
 
 ## Verification

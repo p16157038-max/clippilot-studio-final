@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import math
+import shutil
 import subprocess
 import sys
 import time
@@ -26,7 +27,7 @@ from PIL import Image, ImageChops, ImageOps
 from backend import ai
 from backend.app import app
 from backend.domain import ProjectError, approved_sources, factual_issues, quantized_timeline, retrieve, snapshot_hash, srt_text, validate_project
-from backend.rendering import _character_overlays, _font, _font_runs, _scene_image, asset_bytes, character_frame_index, ffmpeg_executable, font_path, latin_font_path, motion_frame, render_snapshot
+from backend.rendering import _character_overlays, _font, _font_runs, _scene_image, asset_bytes, character_atlas_frame_index, character_frame_index, ffmpeg_executable, font_path, latin_font_path, motion_frame, render_snapshot
 
 
 @pytest.fixture
@@ -416,7 +417,7 @@ def test_pip_sprite_timing_and_exact_cell_crops(tmp_path, monkeypatch):
         assert layer.getpixel((0, 0))[3] == 0
 
 
-def test_actual_pip_registration_matches_original_sheet_and_stable_foot_anchor(monkeypatch):
+def test_actual_pip_registration_matches_original_sheet_and_stable_foot_anchor(tmp_path, monkeypatch):
     from backend import rendering
     folder = ROOT / "public/assets/character"
     metadata = json.loads((folder / "pip-animation-metadata.json").read_text(encoding="utf-8"))
@@ -428,6 +429,12 @@ def test_actual_pip_registration_matches_original_sheet_and_stable_foot_anchor(m
     for frame in idle["frames"]:
         assert frame["footAnchor"]["x"] + frame["translation"]["x"] == pytest.approx(metadata["registration"]["targetFootAnchorX"], abs=0.001)
         assert frame["footAnchor"]["baseline"] + frame["translation"]["y"] == metadata["registration"]["targetBaseline"]
+    # Exercise the preserved historical renderer without the newer HW12 default.
+    legacy_folder = tmp_path / "public/assets/character"
+    legacy_folder.mkdir(parents=True)
+    shutil.copy2(original, legacy_folder / original.name)
+    shutil.copy2(folder / "pip-animation-metadata.json", legacy_folder / "pip-animation-metadata.json")
+    monkeypatch.setattr(rendering, "ROOT", tmp_path)
     monkeypatch.delenv("CLIPPILOT_CHARACTER_ASSET", raising=False)
     layers = rendering._character_overlays((720, 1280))
     foot_centers = []
@@ -448,22 +455,79 @@ def test_actual_pip_registration_matches_original_sheet_and_stable_foot_anchor(m
     assert max(foot_centers) - min(foot_centers) < 2, foot_centers
 
 
-def test_real_mp4_animates_registered_pip_with_a_stationary_product(project, tmp_path, monkeypatch):
+def test_hw12_atlas_timing_and_exact_48_cell_crops(tmp_path, monkeypatch):
+    from backend import rendering
+    for seconds, index in ((0, 0), (1 / 24, 1), (47 / 24, 47), (2 - 1e-5, 47), (2, 0), (2 + 1 / 24, 1), (-1 / 24, 47), (float("nan"), 0)):
+        assert character_atlas_frame_index(seconds) == index
+    assert [character_atlas_frame_index(frame / 24) for frame in range(96)] == list(range(48)) * 2
+    folder = tmp_path / "public/assets/character"
+    folder.mkdir(parents=True)
+    atlas = Image.new("RGBA", (1536, 1536))
+    colors = [(index * 5, 255 - index * 4, 20 + index * 3, 255) for index in range(48)]
+    for index, color in enumerate(colors):
+        x, y = index % 8 * 192, index // 8 * 256
+        atlas.paste(color, (x, y, x + 192, y + 256))
+    atlas.save(folder / "xiaoying-motion-atlas.png")
+    # The atlas must win over both newer static and historical sprite assets.
+    Image.new("RGBA", (60, 90), "blue").save(folder / "xiaoying-director.png")
+    Image.new("RGBA", (180, 180), "red").save(folder / "pip-idle-sheet.png")
+    monkeypatch.setattr(rendering, "ROOT", tmp_path)
     monkeypatch.delenv("CLIPPILOT_CHARACTER_ASSET", raising=False)
+    layers = _character_overlays((180, 320))
+    assert len(layers) == 48
+    for layer, color in zip(layers, colors):
+        assert layer.size == (180, 320) and layer.getpixel((150, 150)) == color
+        assert layer.getpixel((0, 0))[3] == 0
+
+
+@pytest.mark.parametrize("dimensions", [(1535, 1536), (1536, 768)])
+def test_hw12_malformed_atlas_grid_is_blocked_instead_of_silently_falling_back(tmp_path, monkeypatch, dimensions):
+    from backend import rendering
+    folder = tmp_path / "public/assets/character"
+    folder.mkdir(parents=True)
+    Image.new("RGBA", dimensions, "red").save(folder / "xiaoying-motion-atlas.png")
+    Image.new("RGBA", (60, 90), "blue").save(folder / "xiaoying-director.png")
+    monkeypatch.setattr(rendering, "ROOT", tmp_path)
+    monkeypatch.delenv("CLIPPILOT_CHARACTER_ASSET", raising=False)
+    with pytest.raises(ProjectError, match="exact 8 by 6 grid"):
+        _character_overlays((180, 320))
+
+
+def test_hw12_static_identity_precedes_historical_sprite_without_atlas(tmp_path, monkeypatch):
+    from backend import rendering
+    folder = tmp_path / "public/assets/character"
+    folder.mkdir(parents=True)
+    Image.new("RGBA", (80, 80), "blue").save(folder / "xiaoying-director.png")
+    Image.new("RGBA", (180, 180), "red").save(folder / "pip-idle-sheet.png")
+    monkeypatch.setattr(rendering, "ROOT", tmp_path)
+    monkeypatch.delenv("CLIPPILOT_CHARACTER_ASSET", raising=False)
+    layers = _character_overlays((180, 320))
+    assert len(layers) == 1 and layers[0].getpixel((150, 150)) == (0, 0, 255, 255)
+
+
+def test_real_mp4_animates_hw12_mascot_atlas_with_a_stationary_product(project, tmp_path, monkeypatch):
+    monkeypatch.delenv("CLIPPILOT_CHARACTER_ASSET", raising=False)
+    atlas_path = ROOT / "public/assets/character/xiaoying-motion-atlas.png"
+    assert atlas_path.is_file(), "Actual Character Studio atlas must exist for final native verification"
+    with Image.open(atlas_path) as atlas:
+        assert atlas.size == (1536, 1536)
+        assert atlas.convert("RGBA").getchannel("A").getextrema() == (0, 255), "The generated mascot atlas must retain genuine transparency"
+    assert len(_character_overlays((180, 320))) == 48
     project["style"]["characterInVideo"] = True
     project["scenes"][0]["duration"] = 3
     project["scenes"][0]["motion"] = {"preset": "still", "intensity": 0, "fade": False}
-    executable, size, fps = ffmpeg_executable(), (180, 320), 8
-    assert executable and font_path() and latin_font_path(), "Real sprite export requires FFmpeg and bilingual fonts"
+    executable, size, fps = ffmpeg_executable(), (180, 320), 24
+    assert executable and font_path() and latin_font_path(), "Real HW12 atlas export requires FFmpeg and bilingual fonts"
     manifest = render_snapshot(project, tmp_path, size_override=size, fps=fps)
-    assert manifest["video"]["frames"] == 24
+    assert manifest["video"]["frames"] == 72
     decoded = subprocess.run([executable, "-v", "error", "-i", str(tmp_path / "film.mp4"), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=30)
     frame_bytes = size[0] * size[1] * 3
-    assert decoded.returncode == 0 and len(decoded.stdout) == frame_bytes * 24
+    assert decoded.returncode == 0 and len(decoded.stdout) == frame_bytes * 72
     neutral = Image.frombytes("RGB", size, decoded.stdout[:frame_bytes])
-    blink_index = next(index for index in range(24) if character_frame_index(index / 23 * 3) == 3)
-    blink = Image.frombytes("RGB", size, decoded.stdout[blink_index * frame_bytes:(blink_index + 1) * frame_bytes])
-    difference = ImageChops.difference(neutral.crop((125, 120, 180, 220)), blink.crop((125, 120, 180, 220)))
-    assert difference.getbbox() is not None
-    assert sum(difference.tobytes()) > 1000
+    differences = []
+    for index in (8, 16, 24, 32, 40):
+        animated = Image.frombytes("RGB", size, decoded.stdout[index * frame_bytes:(index + 1) * frame_bytes])
+        differences.append(sum(ImageChops.difference(neutral.crop((110, 120, 180, 220)), animated.crop((110, 120, 180, 220))).tobytes()))
+    assert max(differences) > 1000, differences
     assert json.loads((tmp_path / "project.json").read_text("utf-8"))["style"]["characterInVideo"] is True
+    assert hashlib.sha256((tmp_path / "film.mp4").read_bytes()).hexdigest() == manifest["files"]["film.mp4"]

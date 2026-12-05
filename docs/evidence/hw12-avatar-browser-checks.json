@@ -1,0 +1,41 @@
+{
+  "verifiedDate": "2026-12-05",
+  "timezone": "Asia/Taipei",
+  "environment": "Local in-app browser, http://127.0.0.1:5176/?view=director",
+  "method": "Visible application controls, rendered DOM status and files downloaded through application buttons; no direct mutation of hidden application state",
+  "checks": {
+    "actual_webgl_renderer_loaded": true,
+    "rendered_frame_counter_increases_during_active_preview": true,
+    "character_greeting_button_starts_greet_action": true,
+    "finding_selection_starts_scoped_point_right_action": true,
+    "latest_proposal_replaces_outdated_inspection_with_present": true,
+    "character_studio_walk_entrance_starts_enter_action": true,
+    "background_room_actor_pauses_while_character_studio_is_open": true,
+    "stop_button_returns_character_to_baseline": true,
+    "actual_walking_png_and_motion_json_downloaded": true,
+    "story_lens_changes_scene_order": true,
+    "story_lens_preserves_facts_wiki_assets_and_authored_scene_fields": true,
+    "original_project_backup_created_before_apply": true,
+    "review_stage_returns_into_view_before_approval": true,
+    "review_heading_receives_focus_after_apply": true,
+    "english_director_room_at_390px_has_no_page_horizontal_overflow": true,
+    "traditional_chinese_director_room_at_390px_has_no_page_horizontal_overflow": true,
+    "english_character_studio_exposes_thirteen_action_controls_on_mobile": true
+  },
+  "walkingSequence": {
+    "verification": "hw12-acting/verification.json",
+    "frames": 71,
+    "uniqueFrameHashes": 71,
+    "fps": 24,
+    "fullVideoDecodeExitCode": 0
+  },
+  "approvalViewport": {"top": 36, "bottom": 376, "viewportHeight": 1000, "lastStartedAction": "approve"},
+  "mobileViewport": {"requestedWidth": 390, "contentClientWidth": 375, "contentScrollWidth": 375},
+  "screenshot": "hw12-director-room.jpg",
+  "releaseVerification": "Public deployment and its smoke check are recorded separately in the delivery.json release record against the exact published source commit.",
+  "limits": [
+    "Observed rendering is not a measured fixed device frame rate.",
+    "Animation clips are authored procedural motion, not live model inference.",
+    "Provider quality, physical camera hardware and target-user study remain outside these checks."
+  ]
+}
