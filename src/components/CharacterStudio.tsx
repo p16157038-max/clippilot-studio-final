@@ -18,7 +18,7 @@ const gestures: { id: AvatarIntent; zh: string; en: string; whyZh: string; whyEn
   { id: 'confirming', zh: '確認', en: 'Acknowledging', whyZh: '修改完成後的短暫回應；工作區會回到陪伴狀態。', whyEn: 'A response to a completed edit; the workspace settles back afterwards.' },
   { id: 'error', zh: '提醒', en: 'Taking care', whyZh: '遇到未完成操作時收斂動作，提醒你先處理問題。', whyEn: 'Settles when something needs attention before you continue.' }
 ];
-const actionPurpose: Record<AvatarActionClip, { zh: string; en: string }> = {
+const actionPurpose: Partial<Record<AvatarActionClip, { zh: string; en: string }>> = {
   enter: { zh: '以步伐走入鏡頭、停穩，再準備和你一起工作。', en: 'Steps into the frame, settles, and gets ready to work with you.' },
   greet: { zh: '轉向使用者並揮手，建立會議開始時的第一個回應。', en: 'Turns towards you and waves at the start of the session.' },
   'look-left': { zh: '將鏡頭與身體轉向左側，回看原始版本。', en: 'Turns its lens and body left to revisit the original take.' },
@@ -48,9 +48,10 @@ const actionPurpose: Record<AvatarActionClip, { zh: string; en: string }> = {
   'turn-around': { zh: '以交替步伐完整轉身，從不同角度看同一個原創角色。', en: 'Turns with alternating steps so you can see the same original character from every side.' },
   'take-note': { zh: '查看分鏡板並以短筆觸記錄；你的專案文字仍由實際編輯操作保存。', en: 'Looks down and makes short writing gestures. Project text is saved through actual editing controls.' }
 };
-const actionIds = Object.keys(actionPurpose) as AvatarActionClip[];
+const actionIds = Object.keys(AVATAR_ACTION_CLIPS) as AvatarActionClip[];
 const actionGroups: { id: string; zh: string; en: string; clips: AvatarActionClip[] }[] = [
   { id: 'all', zh: '全部', en: 'All', clips: actionIds },
+  { id: 'body', zh: '全身演出', en: 'Full-body acting', clips: ['walk-left','walk-right','peek','dodge','recover','jump','wave-both','hand-heart','ready-listen','proud','yes','no','spotlight','catch-spark'] },
   { id: 'welcome', zh: '與你互動', en: 'Together', clips: ['enter','greet','bow','offer-hand','listen','high-five','goodbye'] },
   { id: 'work', zh: '創作工作', en: 'Creative work', clips: ['inspect','search','photo-scan','frame-shot','teach','take-note','caution'] },
   { id: 'choices', zh: '比較與決定', en: 'Choices', clips: ['look-left','look-right','point-left','point-right','present','idea','compare','balance'] },
@@ -139,7 +140,7 @@ export default function CharacterStudio() {
           const item = AVATAR_ACTION_CLIPS[id];
           return <button type="button" key={id} className={clip === id ? 'is-selected' : ''} aria-pressed={clip === id} disabled={busy} onClick={() => previewClip(id)}><Play size={12} /><span>{t(item.labelZh, item.labelEn)}</span><small>{item.duration.toFixed(1)}s</small></button>;
         })}</div></> : <><span className="cs-eyebrow">{t('每個狀態，都有任務', 'EVERY STATE HAS A PURPOSE')}</span><div className="cs-gestures">{gestures.map(item => <button type="button" key={item.id} className={intent === item.id ? 'is-selected' : ''} aria-pressed={intent === item.id} disabled={busy} onClick={() => { clearDirectorActions('character-studio'); setIntent(item.id); clearExport(); }}>{intent === item.id ? <Check size={15} /> : <span />}{t(item.zh, item.en)}</button>)}</div></>}
-        <div className="cs-selected-scene"><h3>{title}</h3><p className="cs-purpose">{mode === 'clips' ? t(actionPurpose[clip].zh, actionPurpose[clip].en) : t(current.whyZh, current.whyEn)}</p>{mode === 'clips' && <div className="cs-scene-controls"><button type="button" className="cs-play-action" disabled={busy} onClick={() => previewClip(clip)}><Play size={15} />{t('播放這段演出', 'Play this scene')}</button><button type="button" className="cs-stop-action" disabled={busy} onClick={stopRehearsal}><Square size={13} />{t('停止演出', 'Stop scene')}</button></div>}</div>
+        <div className="cs-selected-scene"><h3>{title}</h3><p className="cs-purpose">{mode === 'clips' ? t(actionPurpose[clip]?.zh || `${currentClip.labelZh}：由準備、主要動作到自然收尾的全身演出。`, actionPurpose[clip]?.en || `${currentClip.labelEn}: a full-body performance with preparation, action and a gentle settle.`) : t(current.whyZh, current.whyEn)}</p>{mode === 'clips' && <div className="cs-scene-controls"><button type="button" className="cs-play-action" disabled={busy} onClick={() => previewClip(clip)}><Play size={15} />{t('播放這段演出', 'Play this scene')}</button><button type="button" className="cs-stop-action" disabled={busy} onClick={stopRehearsal}><Square size={13} />{t('停止演出', 'Stop scene')}</button></div>}</div>
         <p className="cs-note">{t('這裡可以手動試演；工作區會將動作連到你的實際操作。演出後會回到自然狀態。減少動態效果時保留靜止姿態。', 'Try a performance here. In the workspace, gestures respond to your actual actions and settle afterwards. Reduced-motion preferences keep a still pose.')}</p>
         <div className="cs-export">
           <div><strong>{t('帶走這段角色動作', 'Keep this character motion')}</strong><small>{result ? t(`${result.metadata.frameCount} 格 · 24 fps · 透明 PNG 圖集＋規格 JSON`, `${result.metadata.frameCount} frames · 24 fps · transparent PNG atlas + JSON specification`) : mode === 'clips' ? t(`${currentClip.duration.toFixed(1)} 秒情境演出 · 24 fps · 透明 PNG 圖集＋規格 JSON`, `${currentClip.duration.toFixed(1)}s action scene · 24 fps · transparent PNG atlas + JSON specification`) : t('48 格循環 · 24 fps · 透明 PNG 圖集＋規格 JSON', '48-frame loop · 24 fps · transparent PNG atlas + JSON specification')}</small></div>

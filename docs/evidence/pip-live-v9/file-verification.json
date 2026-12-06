@@ -1,0 +1,50 @@
+{
+  "verifiedDate": "2026-12-06",
+  "method": "Original MP4 and JSON downloaded through application controls. Decode entire H.264 stream, count decoded grayscale frames, inspect distinct central actor regions per segment and hash original files.",
+  "video": {
+    "width": 720,
+    "height": 720,
+    "fps": 24,
+    "frames": 420,
+    "seconds": 17.5,
+    "fullDecodeExitCode": 0,
+    "distinctDecodedFrames": 420,
+    "segments": [
+      {
+        "title": "FOLLOW A CUE",
+        "frames": 96,
+        "distinctActorRegionFrames": 96
+      },
+      {
+        "title": "ATTENTION BEFORE ACTION",
+        "frames": 87,
+        "distinctActorRegionFrames": 87
+      },
+      {
+        "title": "ANTICIPATION & LANDING",
+        "frames": 68,
+        "distinctActorRegionFrames": 68
+      },
+      {
+        "title": "CATCH A LITTLE INSPIRATION",
+        "frames": 87,
+        "distinctActorRegionFrames": 87
+      },
+      {
+        "title": "A MOMENT MADE WITH CARE",
+        "frames": 82,
+        "distinctActorRegionFrames": 82
+      }
+    ],
+    "silent": true
+  },
+  "sha256": {
+    "PIP-Living-Atelier.mp4": "b2c8eef6776c12532151cb51754efed122642556a8a9ccae55c6ab303827ffba",
+    "PIP-Living-Atelier.json": "7146b08f48d87ced48e64c72bbd44e1d46392107ff2c9196ac767d7e2c6348cd"
+  },
+  "limits": [
+    "The reel is scripted from the actual rig and live controller; it is not a recording of user interaction.",
+    "Encoded 24fps does not measure live GPU frame rate.",
+    "Pixel change confirms animation in the delivered file; it does not measure perceived quality."
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "suite": "Original HW12 camera rig, continuous acting clips and resource lifecycle",
-  "passed": 19,
-  "total": 19,
+  "passed": 20,
+  "total": 20,
   "cycleSeconds": 2,
   "states": [
     "idle",
@@ -40,7 +40,21 @@
     "balance": 3,
     "stretch": 3.2,
     "turn-around": 3.6,
-    "take-note": 3.2
+    "take-note": 3.2,
+    "walk-left": 3.8,
+    "walk-right": 3.8,
+    "peek": 3,
+    "dodge": 2.6,
+    "recover": 3.2,
+    "jump": 2.8,
+    "wave-both": 3.4,
+    "hand-heart": 3.4,
+    "ready-listen": 3.6,
+    "proud": 2.9,
+    "yes": 2.4,
+    "no": 2.7,
+    "spotlight": 3.7,
+    "catch-spark": 3.6
   },
   "cases": [
     {
@@ -76,7 +90,7 @@
       "passed": true
     },
     {
-      "name": "twenty-eight bounded acting clips have distinct meaningful joint or travel performances",
+      "name": "forty-two bounded acting clips have distinct meaningful joint or travel performances",
       "passed": true
     },
     {
@@ -117,6 +131,10 @@
     },
     {
       "name": "a complete turn uses alternating footwork and covers the full orientation before settling",
+      "passed": true
+    },
+    {
+      "name": "enabling the live layer at rest preserves existing states and authored acting exactly",
       "passed": true
     }
   ],

@@ -98,8 +98,8 @@ check('the moving iris stays inside the tinted glass aperture instead of protrud
   rig.dispose();
 });
 const clips = Object.keys(AVATAR_ACTION_CLIPS);
-check('twenty-eight bounded acting clips have distinct meaningful joint or travel performances', () => {
-  assert.equal(clips.length, 28);
+check('forty-two bounded acting clips have distinct meaningful joint or travel performances', () => {
+  assert.equal(clips.length, 42);
   const rig = createHW12DirectorRig(), distinct = new Set();
   updateHW12DirectorRig(rig, .53, 'idle'); const baseline = snapshot(rig);
   for (const clip of clips) {
@@ -208,6 +208,16 @@ check('a complete turn uses alternating footwork and covers the full orientation
   assert.ok(samples.some(pose=>pose.leftFootY>.08) && samples.some(pose=>pose.rightFootY>.08));
   assert.ok(samples.every(pose=>Math.min(pose.leftFootY,pose.rightFootY)<1e-10));
   assert.ok(Object.values(samples.at(-1)).every(value=>value===0));
+});
+check('enabling the live layer at rest preserves existing states and authored acting exactly', () => {
+  const rig=createHW12DirectorRig();
+  const neutral=Object.fromEntries(['rootX','rootY','rootZ','yaw','tilt','headYaw','headNod','scarf','scarfYaw','slate','slatePitch','leftFootX','rightFootX','leftFootY','rightFootY','leftFootPitch','rightFootPitch','leftArm','rightArm','iris'].map(key=>[key,0]));
+  for(const state of states) for(const clip of [undefined,'jump','catch-spark']) {
+    const action=clip?{clip,elapsed:AVATAR_ACTION_CLIPS[clip].duration*.42}:undefined;
+    updateHW12DirectorRig(rig,.47,state,{x:.3,y:-.2},undefined,action); const original=snapshot(rig);
+    updateHW12DirectorRig(rig,.47,state,{x:.3,y:-.2},undefined,action,neutral); equalPose(original,snapshot(rig));
+  }
+  rig.dispose();
 });
 const result = { suite: 'Original HW12 camera rig, continuous acting clips and resource lifecycle', passed: cases.length, total: cases.length, cycleSeconds: HW12_AVATAR_CYCLE_SECONDS, states, actingClips: Object.fromEntries(clips.map(clip=>[clip,AVATAR_ACTION_CLIPS[clip].duration])), cases, scope: 'Pure Node scene graph, deterministic motion and pose tests; no GPU pixels, frame-rate, browser interaction, context restore or atlas generation claimed.' };
 await fs.writeFile('docs/evidence/avatar-rig-tests.json', JSON.stringify(result, null, 2) + '\n');

@@ -1,0 +1,41 @@
+{
+  "verifiedDate": "2026-12-06",
+  "environment": "Local application via in-app Chromium; original WebGL actor; actual controls and pointer/keyboard interaction",
+  "checks": {
+    "pipDeepLink": true,
+    "webglRenderer": true,
+    "rightMarkMovesRootPositive": true,
+    "leftMarkMovesRootNegative": true,
+    "footLiftObservedDuringTravel": true,
+    "pauseFreezesRenderedFrameCounter": true,
+    "resumeRestartsFrameCounter": true,
+    "resetReturnsRootToZero": true,
+    "sceneCanBeStopped": true,
+    "libraryShows42Performances": true,
+    "newJumpClipCanPlay": true,
+    "englishInterface": true,
+    "mobile390EnglishNoHorizontalOverflow": true,
+    "mobile390TraditionalChineseNoHorizontalOverflow": true,
+    "keyboardArrowSeek": true,
+    "keyboardSpaceNudge": true,
+    "pointerDragUpdatesTarget": true,
+    "showreelCompletedFromUi": true,
+    "mp4AndSpecificationDownloaded": true,
+    "noBrowserErrorsObserved": true
+  },
+  "observations": {
+    "rightRoot": 0.632,
+    "leftRoot": -0.66,
+    "pausedFramesBefore": 199,
+    "pausedFramesAfter": 199,
+    "resumedFrames": 220,
+    "resetRoot": 0,
+    "pointerTargetAfterDrag": 0.864
+  },
+  "limits": [
+    "No fixed live device frame-rate measurement",
+    "No human satisfaction or comparative animation quality study",
+    "Mouse drag checked; physical touch hardware not tested",
+    "Reduced-motion and visibility logic retained; no new OS preference interaction test"
+  ]
+}

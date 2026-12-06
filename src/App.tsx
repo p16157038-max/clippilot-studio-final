@@ -12,6 +12,7 @@ import CampaignDelivery from './components/CampaignDelivery';
 import CreativeLab from './components/CreativeLab';
 import DirectorSession from './components/DirectorSession';
 import ProductionDesk from './components/ProductionDesk';
+const PipExperience = lazy(() => import('./components/PipExperience'));
 import { BRAND_STARTERS_KEY, brandStarterFromProject, brandStarterDraft, parseBrandStarters, upsertBrandStarter, type BrandStarter } from './lib/brandStarters';
 const CharacterStudio = lazy(() => import('./components/CharacterStudio'));
 import AnimatedDirector from './components/AnimatedDirector';
@@ -24,7 +25,7 @@ import { emitDirectorAction } from './lib/avatar-events';
 const uid = () => crypto.randomUUID();
 const clone = <T,>(value: T): T => structuredClone(value);
 const totalTime = (project: Project) => project.scenes.reduce((sum, scene) => sum + Math.round(scene.duration * FPS), 0) / FPS;
-type Tab = 'production' | 'home' | 'studio' | 'wiki' | 'versions' | 'shotcoach' | 'campaign' | 'lab' | 'director';
+type Tab = 'pip' | 'production' | 'home' | 'studio' | 'wiki' | 'versions' | 'shotcoach' | 'campaign' | 'lab' | 'director';
 type Modal = '' | 'export' | 'brief' | 'settings' | 'new' | 'character';
 type Health = { providerConfigured: boolean; renderReady?: boolean; status?: string; model?: string };
 
@@ -82,7 +83,7 @@ function App() {
   const [project, setProject] = useState<Project>(starterProject);
   const [hydrated, setHydrated] = useState(false);
   const [saveState, setSaveState] = useState('正在載入');
-  const [tab, setTabState] = useState<Tab>(() => { try { const view = new URLSearchParams(window.location.search).get('view'); return ['home', 'production', 'studio', 'wiki', 'versions', 'shotcoach', 'campaign', 'lab', 'director'].includes(view || '') ? view as Tab : 'home'; } catch { return 'home'; } });
+  const [tab, setTabState] = useState<Tab>(() => { try { const view = new URLSearchParams(window.location.search).get('view'); return ['home', 'pip', 'production', 'studio', 'wiki', 'versions', 'shotcoach', 'campaign', 'lab', 'director'].includes(view || '') ? view as Tab : 'home'; } catch { return 'home'; } });
   const [selectedId, setSelectedId] = useState('scene-1');
   const [strategies, setStrategies] = useState<Strategy[]>(() => makeStrategies(starterProject()));
   const [generating, setGenerating] = useState(false);
@@ -136,7 +137,7 @@ function App() {
   useEffect(() => {
     const restoreView = () => {
       const view = new URLSearchParams(window.location.search).get('view') || 'home';
-      setTab(['home', 'production', 'studio', 'wiki', 'versions', 'shotcoach', 'campaign', 'lab', 'director'].includes(view) ? view as Tab : 'home');
+      setTab(['home', 'pip', 'production', 'studio', 'wiki', 'versions', 'shotcoach', 'campaign', 'lab', 'director'].includes(view) ? view as Tab : 'home');
       setPlaying(false);
     };
     window.addEventListener('popstate', restoreView);
@@ -350,18 +351,19 @@ function App() {
       </header>
 
       <main id="workspace" className={`main-${tab}`}>
-        {tab === 'home' && <StudioHome project={project} projects={projects} onResume={() => setTab('studio')} onNew={() => beginNewProject()} onOpen={next => void openLibraryProject(next)} onTemplate={strategy => { void chooseStrategy(strategy).then(() => setTab('studio')); }} brandStarters={brandStarters} onSaveBrand={saveBrandStarter} onUseBrand={beginNewProject} onProduction={() => setTab('production')} onCharacter={() => setModal('character')} onCoach={() => setTab('shotcoach')} onLab={() => setTab('lab')} onDirector={() => setTab('director')} active={!modal} directorState={directorSpeaking ? 'speaking' : chatBusy || generating || rendering ? 'thinking' : 'idle'} onTalk={() => setChatOpen(true)} />}
-        {!['home', 'production', 'shotcoach', 'campaign', 'lab', 'director'].includes(tab) && <div className="page-heading">
+        {tab === 'home' && <StudioHome project={project} projects={projects} onResume={() => setTab('studio')} onNew={() => beginNewProject()} onOpen={next => void openLibraryProject(next)} onTemplate={strategy => { void chooseStrategy(strategy).then(() => setTab('studio')); }} brandStarters={brandStarters} onSaveBrand={saveBrandStarter} onUseBrand={beginNewProject} onProduction={() => setTab('production')} onCharacter={() => setTab('pip')} onCoach={() => setTab('shotcoach')} onLab={() => setTab('lab')} onDirector={() => setTab('director')} active={!modal} directorState={directorSpeaking ? 'speaking' : chatBusy || generating || rendering ? 'thinking' : 'idle'} onTalk={() => setChatOpen(true)} />}
+        {!['home', 'pip', 'production', 'shotcoach', 'campaign', 'lab', 'director'].includes(tab) && <div className="page-heading">
           <div><div className="eyebrow"><span className="tiny-rule" />{t("你的創作工作室", "YOUR CREATIVE ATELIER")}</div><h1>{tab === 'studio' ? <>{t("讓商品，", "Let your product ")}<em>{t("成為主角。", "take the spotlight.")}</em></> : tab === 'wiki' ? <>{t("好故事，", "Good stories ")}<em>{t("從真實開始。", "start with facts.")}</em></> : tab === 'shotcoach' ? <>{t("先拍對，", "Get the shots")}<em>{t("才有好故事。", "that tell the story.")}</em></> : tab === 'campaign' ? <>{t("從一支片，", "From one film ")}<em>{t("到一組品牌內容。", "to a complete campaign.")}</em></> : <>{t("每一次靈感，", "Every spark ")}<em>{t("都值得留下。", "is worth keeping.")}</em></>}</h1><p>{tab === 'studio' ? t("從品牌知識到有故事的短片，讓每一幕都有自己的理由。", "Turn brand knowledge into a short film where every scene has a purpose.") : tab === 'wiki' ? t("整理可信的商品資訊，讓腳本創作有依據，也有界線。", "Organize trusted product facts to guide your script and keep claims grounded.") : tab === 'shotcoach' ? t("把分鏡變成能執行的拍攝計畫，先知道要拍什麼。", "Turn your scenes into a practical shot plan before you start filming.") : tab === 'campaign' ? t("把同一個故事，整理成適合不同版位的完整內容。", "Adapt one story into a complete set of content for different placements.") : t("保存完整創作狀態，比較差異，隨時找回你喜歡的版本。", "Save the full project, compare changes, and return to your favorite version.")}</p></div>
           <div className="heading-actions"><button className="btn btn-quiet" onClick={() => importInput.current?.click()}><FolderOpen size={17} />{t("開啟專案", "Open project")}</button><button className="btn btn-quiet" onClick={downloadProject}><Save size={17} />{t("儲存專案", "Save project")}</button><button className="btn btn-dark" onClick={() => setModal('export')}><Film size={17} />{t("製作影片", "Create video")}</button></div>
         </div>}
 
-        {!['home', 'production', 'lab', 'director'].includes(tab) && <div className="project-bar"><div className="project-ident"><span className="project-icon"><Clapperboard size={19} /></span><div><input aria-label={t("專案名稱", "Project name")} value={project.title} maxLength={80} onChange={event => updateProject({ title: event.target.value })} /><span><Check size={12} />{renderNotice(saveState)}</span></div></div><div className="project-meta"><span className="demo-badge"><Sparkles size={13} />{engine === 'live' ? t("模型腳本", "Model script") : t("示範引擎", "Demo engine")}</span><span>{project.scenes.length} {t("幕", "scenes")}</span><span>{duration.toFixed(1)} {t("秒", "sec")}</span><button className="text-button" onClick={() => setModal('brief')}>{t("創作簡報", "Creative brief")}<ChevronRight size={14} /></button></div></div>}
+        {!['home', 'pip', 'production', 'lab', 'director'].includes(tab) && <div className="project-bar"><div className="project-ident"><span className="project-icon"><Clapperboard size={19} /></span><div><input aria-label={t("專案名稱", "Project name")} value={project.title} maxLength={80} onChange={event => updateProject({ title: event.target.value })} /><span><Check size={12} />{renderNotice(saveState)}</span></div></div><div className="project-meta"><span className="demo-badge"><Sparkles size={13} />{engine === 'live' ? t("模型腳本", "Model script") : t("示範引擎", "Demo engine")}</span><span>{project.scenes.length} {t("幕", "scenes")}</span><span>{duration.toFixed(1)} {t("秒", "sec")}</span><button className="text-button" onClick={() => setModal('brief')}>{t("創作簡報", "Creative brief")}<ChevronRight size={14} /></button></div></div>}
 
-        {tab === 'production' && <ProductionDesk project={project} active={!modal} onNavigate={setTab} onSelectScene={sceneId => { selectScene(sceneId); setTab('studio'); }} onExport={() => setModal('export')} onSaveProject={downloadProject} onNewProject={() => beginNewProject()} onCharacterStudio={() => setModal('character')} />}
+        {tab === 'pip' && <Suspense fallback={<p className="field-hint">{t('準備 PIP 的互動舞台…','Preparing PIP’s live stage…')}</p>}><PipExperience project={project} active={!modal} onOpenLibrary={() => setModal('character')} onNavigate={setTab}/></Suspense>}
+        {tab === 'production' && <ProductionDesk project={project} active={!modal} onNavigate={setTab} onSelectScene={sceneId => { selectScene(sceneId); setTab('studio'); }} onExport={() => setModal('export')} onSaveProject={downloadProject} onNewProject={() => beginNewProject()} onCharacterStudio={() => setTab('pip')} />}
         {tab === 'shotcoach' && <ShotCoach project={project} onChange={next => { setProject(next); setExportBundle(null); }} onOpenEditor={sceneId => { setSelectedId(sceneId); setTab('studio'); }} />}
         {tab === 'campaign' && <CampaignDelivery project={project} />}
-        {hydrated && <div hidden={tab !== 'director'}><DirectorSession project={project} active={tab === 'director' && !modal} onApply={applyCreativeTake} onOpenLab={() => setTab('lab')} onCharacterStudio={() => setModal('character')} onOpenEditor={sceneId => { setSelectedId(sceneId); setTab('studio'); }} /></div>}
+        {hydrated && <div hidden={tab !== 'director'}><DirectorSession project={project} active={tab === 'director' && !modal} onApply={applyCreativeTake} onOpenLab={() => setTab('lab')} onCharacterStudio={() => setTab('pip')} onOpenEditor={sceneId => { setSelectedId(sceneId); setTab('studio'); }} /></div>}
         {hydrated && <div hidden={tab !== 'lab'}><CreativeLab project={project} active={tab === 'lab'} onApply={applyCreativeTake} onOpenEditor={sceneId => { setSelectedId(sceneId); setTab('studio'); }} /></div>}
 
         {tab === 'studio' && <>

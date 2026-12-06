@@ -1,0 +1,48 @@
+{
+  "suite": "Bounded live PIP locomotion and secondary response",
+  "passed": 10,
+  "total": 10,
+  "cases": [
+    {
+      "name": "spring walks toward a bounded user target and settles without overshoot",
+      "passed": true
+    },
+    {
+      "name": "the opposite direction changes actual body travel rather than only gaze",
+      "passed": true
+    },
+    {
+      "name": "walking alternates foot lifts while the other foot remains grounded",
+      "passed": true
+    },
+    {
+      "name": "feet return to their marks after arriving instead of remaining mid-step",
+      "passed": true
+    },
+    {
+      "name": "a tap has bounded recoil and delayed secondary scarf follow-through",
+      "passed": true
+    },
+    {
+      "name": "repeated vigorous input never produces unbounded travel or nonfinite poses",
+      "passed": true
+    },
+    {
+      "name": "invalid or long frame intervals cannot launch the character across the stage",
+      "passed": true
+    },
+    {
+      "name": "reset removes target momentum and secondary motion together",
+      "passed": true
+    },
+    {
+      "name": "snapshots and poses cannot mutate the live controller through external references",
+      "passed": true
+    },
+    {
+      "name": "vertical pointing controls attention while locomotion stays on the floor",
+      "passed": true
+    }
+  ],
+  "scope": "Pure controller checks; WebGL interaction and rendered appearance are verified separately."
+}

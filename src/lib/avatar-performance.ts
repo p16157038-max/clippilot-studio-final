@@ -27,7 +27,21 @@ export const AVATAR_ACTION_CLIPS = {
   balance: { duration: 3.0, priority: 1, labelZh: '衡量兩種取捨', labelEn: 'Weigh the choices' },
   stretch: { duration: 3.2, priority: 1, labelZh: '伸展再出發', labelEn: 'A small studio stretch' },
   'turn-around': { duration: 3.6, priority: 1, labelZh: '轉身看看', labelEn: 'A complete turn' },
-  'take-note': { duration: 3.2, priority: 1, labelZh: '記下創作重點', labelEn: 'Take a creative note' }
+  'take-note': { duration: 3.2, priority: 1, labelZh: '記下創作重點', labelEn: 'Take a creative note' },
+  'walk-left': { duration: 3.8, priority: 1, labelZh: '走向左側', labelEn: 'Walk to the left' },
+  'walk-right': { duration: 3.8, priority: 1, labelZh: '走向右側', labelEn: 'Walk to the right' },
+  peek: { duration: 3.0, priority: 1, labelZh: '探身看看', labelEn: 'A curious peek' },
+  dodge: { duration: 2.6, priority: 2, labelZh: '輕巧側讓', labelEn: 'Make a little room' },
+  recover: { duration: 3.2, priority: 1, labelZh: '穩住再出發', labelEn: 'Find your balance' },
+  jump: { duration: 2.8, priority: 2, labelZh: '蓄力輕躍', labelEn: 'A little leap' },
+  'wave-both': { duration: 3.4, priority: 1, labelZh: '雙手歡迎', labelEn: 'A wholehearted welcome' },
+  'hand-heart': { duration: 3.4, priority: 1, labelZh: '把心意交給你', labelEn: 'Made with care' },
+  'ready-listen': { duration: 3.6, priority: 1, labelZh: '準備聽你說', labelEn: 'Ready for your direction' },
+  proud: { duration: 2.9, priority: 2, labelZh: '為作品感到驕傲', labelEn: 'A proud little moment' },
+  yes: { duration: 2.4, priority: 2, labelZh: '肯定這個選擇', labelEn: 'Yes to this choice' },
+  no: { duration: 2.7, priority: 2, labelZh: '再想一個方向', labelEn: 'Let’s consider another way' },
+  spotlight: { duration: 3.7, priority: 1, labelZh: '讓作品成為主角', labelEn: 'Give the work its spotlight' },
+  'catch-spark': { duration: 3.6, priority: 2, labelZh: '接住一點靈感', labelEn: 'Catch a spark' }
 } as const;
 
 export type AvatarActionClip = keyof typeof AVATAR_ACTION_CLIPS;
@@ -53,6 +67,7 @@ function emptyPose(): AvatarActionPose {
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const ease = (value: number) => { const p = clamp(value); return p * p * p * (p * (p * 6 - 15) + 10); };
 const windowAt = (p: number, arrive = .20, leave = .73) => ease(p / arrive) * ease((1 - p) / (1 - leave));
+const beatAt = (p: number, center: number, width: number) => Math.exp(-(((p - center) / width) ** 2));
 
 /** Elapsed seconds are clamped; a completed clip contributes exactly zero, never a stuck pose. */
 export function sampleAvatarAction(clip: AvatarActionClip, elapsed: number): AvatarActionPose {
@@ -91,7 +106,11 @@ export function sampleAvatarAction(clip: AvatarActionClip, elapsed: number): Ava
     pose.rightElbow = -.30 * hold + Math.sin(p * Math.PI * 8 + .5) * .15 * hold;
     pose.tilt = -.045 * hold; pose.nod = -.035 * hold;
     pose.y = -.025 * anticipation + .025 * Math.sin(Math.PI * p) * hold;
-    pose.scarf = .055 * pulse * hold;
+    // The hand leads; head, opposite shoulder and scarf follow at different phases.
+    pose.x = -.045 * hold; pose.leftArm = -.09 * hold;
+    pose.headYaw = .06 * Math.sin(p * Math.PI) * hold;
+    pose.leftFootRoll = -.025 * hold; pose.rightFootRoll = -.015 * hold;
+    pose.scarf = .055 * Math.sin(p * Math.PI * 2 - .55) * hold;
     if (clip === 'goodbye') { pose.z = -.14 * hold; pose.x = .11 * hold; pose.leftArm = -.20 * hold; pose.nod += .06 * twice * hold; }
   } else if (clip === 'look-left' || clip === 'look-right') {
     const side = clip === 'look-left' ? -1 : 1;
@@ -132,12 +151,14 @@ export function sampleAvatarAction(clip: AvatarActionClip, elapsed: number): Ava
     pose.y = -.025 * anticipation + .018 * hold; pose.iris = .11 * hold;
   } else if (clip === 'celebrate') {
     const hop = Math.sin(clamp((p - .18) / .60) * Math.PI * 2);
-    pose.y = -.045 * anticipation + Math.max(0, hop) ** 2 * .15 * hold;
+    const landing = beatAt(p, .73, .075) * hold;
+    pose.y = -.045 * anticipation + Math.max(0, hop) ** 2 * .15 * hold - .045 * landing;
     pose.rightArm = 1.35 * hold; pose.leftArm = -1.15 * hold;
     pose.rightElbow = -.20 * hold; pose.leftElbow = -.14 * hold;
     pose.tilt = .07 * twice * hold; pose.nod = -.055 * hold;
     pose.leftFootPitch = .07 * hold; pose.rightFootPitch = -.07 * hold;
-    pose.scarf = .11 * pulse * hold; pose.iris = .14 * hold;
+    pose.scarf = .11 * Math.sin(p * Math.PI * 2 - .6) * hold + .065 * landing;
+    pose.slatePitch = -.07 * landing; pose.iris = .14 * hold;
   } else if (clip === 'caution') {
     pose.headYaw = .085 * twice * hold; pose.nod = .055 * hold; pose.tilt = .035 * hold;
     pose.rightArm = .66 * hold; pose.rightArmX = -.34 * hold; pose.rightElbow = -.21 * hold;
@@ -228,6 +249,139 @@ export function sampleAvatarAction(clip: AvatarActionClip, elapsed: number): Ava
     pose.rightArm = .62 * hold; pose.rightArmX = -.22 * hold;
     pose.rightElbow = -.79 * hold + .06 * write; pose.slatePitch = -.26 * hold;
     pose.focus = .12 * write; pose.iris = -.24 * hold; pose.y = -.035 * hold;
+  } else if (clip === 'walk-left' || clip === 'walk-right') {
+    const side = clip === 'walk-left' ? -1 : 1;
+    const outbound = ease((p - .05) / .36), returning = ease((p - .62) / .36);
+    const travel = outbound - returning;
+    const walk = windowAt(p, .13, .82), stride = p * Math.PI * 10;
+    const returnDirection = 1 - 2 * ease((p - .50) / .16);
+    pose.x = side * .64 * travel;
+    pose.yaw = side * .29 * returnDirection * walk;
+    pose.headYaw = side * .13 * travel;
+    pose.y = .028 * (1 - Math.cos(stride * 2)) * walk;
+    pose.tilt = -side * .035 * returnDirection * walk + .022 * Math.sin(stride) * walk;
+    pose.leftFootX = side * Math.sin(stride) * .15 * walk;
+    pose.rightFootX = -pose.leftFootX;
+    pose.leftFootY = Math.max(0, Math.sin(stride)) * .14 * walk;
+    pose.rightFootY = Math.max(0, -Math.sin(stride)) * .14 * walk;
+    pose.leftFootPitch = .11 * Math.sin(stride) * walk;
+    pose.rightFootPitch = -pose.leftFootPitch;
+    pose.leftArm = -.19 * Math.sin(stride) * walk;
+    pose.rightArm = -.19 * Math.sin(stride) * walk;
+    pose.scarf = -.065 * side * returnDirection * walk + .045 * Math.sin(stride - .7) * walk;
+    pose.slatePitch = .028 * Math.sin(stride - .4) * walk;
+  } else if (clip === 'peek') {
+    const lean = windowAt(p, .30, .66), glance = Math.sin(p * Math.PI * 3) * hold;
+    pose.x = .31 * lean; pose.tilt = -.19 * lean;
+    pose.headYaw = -.26 * lean + .045 * glance; pose.nod = -.045 * lean;
+    pose.leftArm = -.25 * lean; pose.rightArm = .38 * lean; pose.rightElbow = -.33 * lean;
+    pose.leftFootX = -.045 * lean; pose.rightFootRoll = -.07 * lean;
+    pose.focus = .21 * lean; pose.iris = .18 * lean;
+    pose.scarf = .09 * Math.sin(p * Math.PI * 2 - .6) * hold;
+  } else if (clip === 'dodge') {
+    const sidestep = windowAt(p, .25, .55), rebound = Math.sin(p * Math.PI * 4) * hold;
+    pose.x = -.47 * sidestep; pose.y = -.095 * sidestep;
+    pose.tilt = .19 * sidestep; pose.yaw = .19 * sidestep; pose.nod = .095 * sidestep;
+    pose.leftFootX = -.14 * sidestep; pose.leftFootY = .12 * beatAt(p, .22, .10) * hold;
+    pose.rightFootY = .105 * beatAt(p, .68, .10) * hold;
+    pose.rightArm = .67 * sidestep; pose.leftArm = -.57 * sidestep;
+    pose.leftElbow = -.18 * sidestep; pose.rightElbow = -.30 * sidestep;
+    pose.scarf = -.16 * sidestep + .05 * rebound; pose.iris = -.12 * sidestep;
+  } else if (clip === 'recover') {
+    const wobble = Math.sin(p * Math.PI * 5) * Math.exp(-p * 2.2) * hold;
+    const counter = Math.sin(p * Math.PI * 5 - .5) * Math.exp(-p * 2.2) * hold;
+    pose.tilt = .30 * wobble; pose.x = -.14 * wobble; pose.y = -.07 * Math.abs(wobble);
+    pose.leftArm = -.78 * Math.max(0, wobble) - .25 * hold;
+    pose.rightArm = .78 * Math.max(0, -wobble) + .25 * hold;
+    pose.leftElbow = -.24 * hold; pose.rightElbow = -.24 * hold;
+    pose.headYaw = -.16 * counter; pose.nod = .08 * Math.abs(wobble);
+    pose.leftFootRoll = -.09 * wobble; pose.rightFootRoll = -.09 * wobble;
+    pose.scarf = -.19 * counter; pose.slate = -.09 * counter;
+  } else if (clip === 'jump') {
+    const crouch = beatAt(p, .19, .09) * hold;
+    const flightProgress = clamp((p - .27) / .34);
+    const flight = Math.sin(flightProgress * Math.PI) ** 2;
+    const landing = beatAt(p, .66, .065) * hold;
+    pose.y = -.13 * crouch + .39 * flight - .105 * landing;
+    pose.leftArm = -.75 * flight - .23 * crouch;
+    pose.rightArm = .90 * flight + .23 * crouch;
+    pose.leftElbow = -.24 * flight; pose.rightElbow = -.28 * flight;
+    pose.nod = .10 * crouch - .08 * flight + .07 * landing;
+    pose.leftFootPitch = -.20 * flight + .06 * landing;
+    pose.rightFootPitch = -.20 * flight + .06 * landing;
+    pose.scarf = -.13 * flight + .16 * landing;
+    pose.slatePitch = -.10 * flight + .11 * landing; pose.iris = .13 * flight - .10 * landing;
+  } else if (clip === 'wave-both') {
+    const leftWave = Math.sin(p * Math.PI * 9), rightWave = Math.sin(p * Math.PI * 9 + .65);
+    pose.leftArm = (-1.63 - .15 * leftWave) * hold;
+    pose.rightArm = (1.72 + .15 * rightWave) * hold;
+    pose.leftElbow = (-.23 + .16 * rightWave) * hold;
+    pose.rightElbow = (-.28 + .16 * leftWave) * hold;
+    pose.y = -.035 * anticipation + .035 * Math.sin(p * Math.PI) * hold;
+    pose.tilt = .065 * Math.sin(p * Math.PI * 4) * hold; pose.nod = -.055 * hold;
+    pose.scarf = .075 * Math.sin(p * Math.PI * 4 - .5) * hold; pose.iris = .12 * hold;
+  } else if (clip === 'hand-heart') {
+    const gather = windowAt(p, .34, .55), offer = windowAt(p, .60, .84);
+    pose.leftArm = .61 * gather - .36 * offer;
+    pose.rightArm = -.61 * gather + .46 * offer;
+    pose.leftArmX = -.38 * gather - .20 * offer; pose.rightArmX = -.38 * gather - .22 * offer;
+    pose.leftElbow = -.56 * gather - .13 * offer; pose.rightElbow = -.56 * gather - .17 * offer;
+    pose.nod = .13 * gather - .045 * offer; pose.z = .08 * offer;
+    pose.y = -.04 * gather; pose.iris = .11 * hold; pose.slatePitch = .05 * gather;
+    pose.scarf = .035 * Math.sin(p * Math.PI * 2 - .4) * hold;
+  } else if (clip === 'ready-listen') {
+    const settle = windowAt(p, .31, .77);
+    pose.z = .19 * settle; pose.y = -.065 * settle; pose.tilt = -.055 * settle;
+    pose.leftArm = -.19 * settle; pose.rightArm = .25 * settle;
+    pose.leftArmX = -.21 * settle; pose.rightArmX = -.24 * settle;
+    pose.leftElbow = -.28 * settle; pose.rightElbow = -.28 * settle;
+    pose.leftFootX = -.045 * settle; pose.rightFootX = .045 * settle;
+    pose.nod = -.08 * settle + .035 * Math.sin(p * Math.PI * 4) * hold;
+    pose.headYaw = -.08 * settle; pose.iris = .21 * settle;
+    pose.scarf = -.035 * settle;
+  } else if (clip === 'proud') {
+    const lift = windowAt(p, .31, .70);
+    pose.y = -.035 * anticipation + .085 * lift;
+    pose.nod = -.145 * lift; pose.tilt = -.055 * lift; pose.yaw = .11 * lift;
+    pose.leftArm = -.28 * lift; pose.rightArm = .28 * lift;
+    pose.leftElbow = -.64 * lift; pose.rightElbow = -.64 * lift;
+    pose.slatePitch = .065 * lift; pose.iris = .16 * lift;
+    pose.scarf = .05 * Math.sin(p * Math.PI * 2 - .7) * hold;
+  } else if (clip === 'yes') {
+    const nods = Math.sin(clamp((p - .18) / .58) * Math.PI * 4) * hold;
+    pose.nod = .16 * nods; pose.y = -.045 * Math.max(0, nods);
+    pose.rightArm = .42 * hold; pose.rightElbow = -.35 * hold;
+    pose.scarf = -.085 * Math.sin(p * Math.PI * 4 - .45) * hold;
+    pose.iris = .17 * hold; pose.slatePitch = -.045 * nods;
+  } else if (clip === 'no') {
+    const shake = Math.sin(clamp((p - .17) / .60) * Math.PI * 4) * hold;
+    pose.headYaw = .27 * shake; pose.yaw = -.06 * shake;
+    pose.nod = .045 * hold; pose.tilt = .025 * shake;
+    pose.rightArm = .64 * hold; pose.rightArmX = -.27 * hold; pose.rightElbow = -.21 * hold;
+    pose.scarf = -.06 * Math.sin(p * Math.PI * 4 - .6) * hold;
+    pose.iris = -.12 * hold;
+  } else if (clip === 'spotlight') {
+    const aside = windowAt(p, .34, .65), step = Math.sin(p * Math.PI * 6) * hold;
+    pose.x = -.48 * aside; pose.yaw = .27 * aside; pose.headYaw = .13 * aside;
+    pose.rightArm = 1.05 * aside; pose.rightArmX = -.23 * aside; pose.rightElbow = -.33 * aside;
+    pose.leftArm = -.21 * aside; pose.tilt = -.08 * aside; pose.nod = -.045 * aside;
+    pose.leftFootY = .095 * Math.max(0, step); pose.rightFootY = .095 * Math.max(0, -step);
+    pose.leftFootX = -.07 * aside; pose.y = .015 * Math.abs(step);
+    pose.scarf = .065 * Math.sin(p * Math.PI * 4 - .8) * hold;
+    pose.iris = .11 * aside;
+  } else if (clip === 'catch-spark') {
+    const reach = windowAt(p, .30, .48), catchBeat = beatAt(p, .54, .09) * hold;
+    const cradle = windowAt(p, .58, .78);
+    pose.rightArm = 1.25 * reach + .44 * cradle;
+    pose.leftArm = -.39 * reach + .37 * cradle;
+    pose.rightElbow = -.31 * reach - .68 * cradle; pose.leftElbow = -.48 * cradle;
+    pose.rightArmX = -.30 * reach - .19 * cradle;
+    pose.leftArmX = -.30 * cradle;
+    pose.x = .19 * reach; pose.z = .12 * reach - .035 * catchBeat;
+    pose.y = -.035 * anticipation + .055 * reach - .045 * catchBeat;
+    pose.headYaw = .19 * reach; pose.nod = -.14 * reach + .19 * cradle;
+    pose.scarf = -.075 * reach + .13 * catchBeat; pose.iris = .19 * reach - .08 * catchBeat;
+    pose.focus = .16 * reach - .08 * cradle; pose.slatePitch = -.09 * cradle;
   }
   return pose;
 }

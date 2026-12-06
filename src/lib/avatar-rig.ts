@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { sampleAvatarAction, type AvatarPerformance } from './avatar-performance';
+import type { AvatarLivePose } from './avatar-dynamics';
 export { AVATAR_ACTION_CLIPS, sampleAvatarAction, type AvatarActionClip, type AvatarPerformance } from './avatar-performance';
 
 /** Original procedural reinterpretation of the user's HW12 camera mascot 小映. */
@@ -154,7 +155,7 @@ function poseAt(time: number, state: AvatarIntent, pointer: AvatarPointer): Pose
 }
 
 /** Same input time and intent always produce the same pose; usable for atlas/video rendering. */
-export function updateHW12DirectorRig(rig: HW12DirectorRig, timeSeconds: number, state: AvatarIntent = 'idle', pointer: AvatarPointer = { x: 0, y: 0 }, transition?: { from: AvatarIntent; progress: number }, performance?: AvatarPerformance): void {
+export function updateHW12DirectorRig(rig: HW12DirectorRig, timeSeconds: number, state: AvatarIntent = 'idle', pointer: AvatarPointer = { x: 0, y: 0 }, transition?: { from: AvatarIntent; progress: number }, performance?: AvatarPerformance, livePose?: AvatarLivePose): void {
   const time = Number.isFinite(timeSeconds) ? Math.max(0, timeSeconds) : 0;
   const point = { x: THREE.MathUtils.clamp(Number.isFinite(pointer.x) ? pointer.x : 0, -1, 1), y: THREE.MathUtils.clamp(Number.isFinite(pointer.y) ? pointer.y : 0, -1, 1) };
   const pose = poseAt(time, state, point);
@@ -172,6 +173,7 @@ export function updateHW12DirectorRig(rig: HW12DirectorRig, timeSeconds: number,
   rig.leftElbow.rotation.x = pose.leftElbow + action.leftElbow; rig.rightElbow.rotation.x = pose.rightElbow + action.rightElbow;
   rig.scarf.rotation.z = pose.scarf + action.scarf; rig.scarf.rotation.y = Math.sin(time * Math.PI) * .018;
   if (action.iris !== 0) pose.iris = THREE.MathUtils.clamp(pose.iris + action.iris, .04, 1);
+  if (livePose) pose.iris = THREE.MathUtils.clamp(pose.iris + livePose.iris, .04, 1);
   rig.lens.rotation.set(point.y * .055, point.x * .07, 0); rig.focusRing.rotation.z = pose.focus + action.focus;
   rig.iris.rotation.z = (1 - pose.iris) * .28;
   rig.irisBlades.forEach((blade, index) => { const angle = index / 7 * Math.PI * 2; const radius = pose.iris * .22; blade.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, index * .0005); blade.rotation.z = angle + (1 - pose.iris) * .72; });
@@ -180,11 +182,23 @@ export function updateHW12DirectorRig(rig: HW12DirectorRig, timeSeconds: number,
   rig.leftFoot.rotation.set(action.leftFootPitch, 0, -.035 + pose.bob * .15 + action.leftFootRoll);
   rig.rightFoot.rotation.set(action.rightFootPitch, 0, .035 - pose.bob * .15 + action.rightFootRoll);
   rig.slate.rotation.set(action.slatePitch, 0, pose.slate + Math.sin(time * Math.PI) * .006 + action.slate);
+  if (livePose) {
+    const support = 1 - action.blend * .75;
+    rig.root.position.add(new THREE.Vector3(livePose.rootX, livePose.rootY, livePose.rootZ));
+    rig.root.rotation.y += livePose.yaw; rig.root.rotation.z += livePose.tilt;
+    rig.head.rotation.y += livePose.headYaw; rig.head.rotation.x += livePose.headNod;
+    rig.scarf.rotation.z += livePose.scarf; rig.scarf.rotation.y += livePose.scarfYaw;
+    rig.slate.rotation.z += livePose.slate; rig.slate.rotation.x += livePose.slatePitch;
+    rig.leftFoot.position.x += livePose.leftFootX * support; rig.rightFoot.position.x += livePose.rightFootX * support;
+    rig.leftFoot.position.y += livePose.leftFootY * support - livePose.rootY; rig.rightFoot.position.y += livePose.rightFootY * support - livePose.rootY;
+    rig.leftFoot.rotation.x += livePose.leftFootPitch * support; rig.rightFoot.rotation.x += livePose.rightFootPitch * support;
+    rig.leftArm.rotation.z += livePose.leftArm * support; rig.rightArm.rotation.z += livePose.rightArm * support;
+  }
 }
 
 export interface HW12AvatarStage {
   rig: HW12DirectorRig;
-  render: (time: number, intent?: AvatarIntent, pointer?: AvatarPointer, transition?: { from: AvatarIntent; progress: number }, performance?: AvatarPerformance) => void;
+  render: (time: number, intent?: AvatarIntent, pointer?: AvatarPointer, transition?: { from: AvatarIntent; progress: number }, performance?: AvatarPerformance, livePose?: AvatarLivePose) => void;
   resize: (width: number, height: number) => void;
   setView: (yaw: number, pitch: number) => void;
   dispose: () => void;
@@ -196,7 +210,7 @@ export function boundedAvatarView(yaw: number, pitch: number): { yaw: number; pi
 }
 
 /** Shared transparent PBR stage for the live actor and deterministic export atlas. */
-export function createHW12AvatarStage(canvas: HTMLCanvasElement, width: number, height: number): HW12AvatarStage {
+export function createHW12AvatarStage(canvas: HTMLCanvasElement, width: number, height: number, framingScale = 1): HW12AvatarStage {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .94;
@@ -226,10 +240,12 @@ export function createHW12AvatarStage(canvas: HTMLCanvasElement, width: number, 
   let disposed = false;
   function resize(w: number, h: number) {
     const safeWidth = Math.max(1, Math.round(w)), safeHeight = Math.max(1, Math.round(h));
-    const aspect = safeWidth / safeHeight; const halfHeight = Math.max(2.15, 1.65 / aspect);
+    const aspect = safeWidth / safeHeight;
+    const frame = THREE.MathUtils.clamp(Number.isFinite(framingScale) ? framingScale : 1, 1, 1.5);
+    const halfHeight = Math.max(2.15 * frame, 1.65 / aspect);
     camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight; camera.updateProjectionMatrix();
     renderer.setSize(safeWidth, safeHeight, false);
   }
   resize(width, height);
-  return { rig, resize, setView, render(time, intent = 'idle', pointer = { x: 0, y: 0 }, transition, performance) { if (disposed) return; updateHW12DirectorRig(rig, time, intent, pointer, transition, performance); renderer.render(scene, camera); }, dispose() { if (disposed) return; disposed = true; rig.dispose(); shadowGeometry.dispose(); shadowMaterial.dispose(); shadowTexture.dispose(); environment.dispose(); renderer.dispose(); renderer.forceContextLoss(); } };
+  return { rig, resize, setView, render(time, intent = 'idle', pointer = { x: 0, y: 0 }, transition, performance, livePose) { if (disposed) return; updateHW12DirectorRig(rig, time, intent, pointer, transition, performance, livePose); if(livePose){shadow.position.x=rig.root.position.x;shadowMaterial.opacity=.55*Math.max(.45,1-Math.max(0,rig.root.position.y)*2);} renderer.render(scene, camera); }, dispose() { if (disposed) return; disposed = true; rig.dispose(); shadowGeometry.dispose(); shadowMaterial.dispose(); shadowTexture.dispose(); environment.dispose(); renderer.dispose(); renderer.forceContextLoss(); } };
 }

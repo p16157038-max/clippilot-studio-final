@@ -1,0 +1,41 @@
+{
+  "characterId": "xiaoying-hw12",
+  "width": 720,
+  "height": 720,
+  "fps": 24,
+  "frames": 420,
+  "duration": 17.5,
+  "method": "Deterministically rendered from the actual 3D rig and live dynamics controller; scripted cue sequence, not a user-session recording.",
+  "segments": [
+    {
+      "duration": 4,
+      "title": "FOLLOW A CUE",
+      "frames": 96
+    },
+    {
+      "clip": "ready-listen",
+      "duration": 3.6,
+      "title": "ATTENTION BEFORE ACTION",
+      "frames": 87
+    },
+    {
+      "clip": "jump",
+      "duration": 2.8,
+      "title": "ANTICIPATION & LANDING",
+      "frames": 68
+    },
+    {
+      "clip": "catch-spark",
+      "duration": 3.6,
+      "title": "CATCH A LITTLE INSPIRATION",
+      "frames": 87
+    },
+    {
+      "clip": "hand-heart",
+      "duration": 3.4,
+      "title": "A MOMENT MADE WITH CARE",
+      "frames": 82
+    }
+  ],
+  "generatedAt": "2026-12-06T06:26:13.941Z"
+}
