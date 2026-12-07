@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from .domain import ProjectError, canonical_bytes, quantized_timeline, snapshot_hash, srt_text, validate_project
 from .treatments import draw_treatment, treatment_plan
+from .creator_frames import draw_creator_frame, creator_frame_plan
 
 ROOT = Path(__file__).resolve().parents[1]
 Image.MAX_IMAGE_PIXELS = 30000000
@@ -370,13 +371,16 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
     assets = {}
     asset_hashes = {}
     wanted = {scene["assetId"] for scene in project["scenes"]}
+    wanted.update(scene["design"]["secondaryAssetId"] for scene in project["scenes"] if scene.get("design", {}).get("secondaryAssetId"))
     for asset in project["assets"]:
         if asset["id"] in wanted:
             assets[asset["id"]], asset_hashes[asset["id"]] = load_asset(asset["src"], public_root)
     treatment = project["style"].get("treatment")
-    overlays = [] if treatment else [_overlay(project, scene, size, i) for i, scene in enumerate(project["scenes"])]
+    overlays = [None if treatment or scene.get("design") else _overlay(project, scene, size, i) for i, scene in enumerate(project["scenes"])]
     character_box = treatment_plan(project, project["scenes"][0], w, h, 0)["character"] if treatment else None
-    characters = _character_overlays(size, character_box) if project["style"]["characterInVideo"] else []
+    characters = _character_overlays(size, character_box) if project["style"]["characterInVideo"] and any(not scene.get("design") for scene in project["scenes"]) else []
+    creator_scene = next((scene for scene in project["scenes"] if scene.get("design")), None)
+    creator_characters = _character_overlays(size, creator_frame_plan(project, creator_scene, w, h, 0)["character"]) if creator_scene and project["style"]["characterInVideo"] else []
     output.mkdir(parents=True, exist_ok=True)
     video = output / "film.mp4"
     # Match browser per-scene frame rounding exactly. SRT uses these same
@@ -394,22 +398,28 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
                 current += 1
             scene = project["scenes"][current]
             length = frame_ends[current] - frame_start
-            denominator = length - 1 if scene.get("motion") or not treatment else length
+            denominator = length - 1 if scene.get("motion") or (not treatment and not scene.get("design")) else length
             t = (frame_index - frame_start) / max(1, denominator)
-            if treatment:
+            if scene.get("design"):
+                secondary = assets.get(scene["design"].get("secondaryAssetId"))
+                image, opacity = draw_creator_frame(project, scene, assets[scene["assetId"]], size, t, secondary)
+            elif treatment:
                 image, opacity = draw_treatment(project, scene, assets[scene["assetId"]], size, t)
             else:
                 image, opacity = _scene_image(assets[scene["assetId"]], size, t, scene.get("motion"))
                 image.alpha_composite(overlays[current])
-            if characters:
+            active_characters = creator_characters if scene.get("design") else characters
+            if active_characters:
                 character_time = t * scene["duration"]
-                character_index = character_atlas_frame_index(character_time) if len(characters) == 48 else character_frame_index(character_time) if len(characters) == 6 else 0
-                if treatment and character_box:
+                character_index = character_atlas_frame_index(character_time) if len(active_characters) == 48 else character_frame_index(character_time) if len(active_characters) == 6 else 0
+                if scene.get("design"):
+                    image.alpha_composite(active_characters[character_index])
+                elif treatment and character_box:
                     current_box = treatment_plan(project, scene, w, h, t)["character"]
                     offset = (round(current_box["x"] - character_box["x"]), round(current_box["y"] - character_box["y"]))
-                    image.alpha_composite(characters[character_index], offset)
+                    image.alpha_composite(active_characters[character_index], offset)
                 else:
-                    image.alpha_composite(characters[character_index])
+                    image.alpha_composite(active_characters[character_index])
             if opacity < 1:
                 image = Image.blend(Image.new("RGBA", size, (0, 0, 0, 255)), image, opacity)
             assert process.stdin is not None
@@ -430,13 +440,25 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
         raise
     if progress:
         progress(97)
+    audio_mode=project['style'].get('soundtrack','none')
+    if audio_mode!='none':
+        from .soundtrack import write_soundtrack
+        audio_path=output/'soundtrack.wav'
+        write_soundtrack(project,audio_path)
+        mixed=output/'film-audio.mp4'
+        result=subprocess.run([executable,'-y','-v','error','-i',str(video),'-i',str(audio_path),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','96k','-t',str(total_frames/fps),'-movflags','+faststart',str(mixed)],capture_output=True,timeout=90)
+        if result.returncode!=0:
+            raise RuntimeError('Soundtrack mux failed: '+result.stderr.decode('utf-8',errors='replace')[-500:])
+        mixed.replace(video)
+        audio_path.unlink()
     (output / "subtitles.srt").write_text(srt_text(project, fps), encoding="utf-8")
     (output / "project.json").write_bytes(canonical_bytes(project))
     hashes = {name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in ("film.mp4", "subtitles.srt", "project.json")}
     manifest = {
         "schemaVersion": 1, "renderer": "pillow-ffmpeg", "createdAt": datetime.now(timezone.utc).isoformat(),
         "projectId": project["id"], "snapshotSha256": snapshot_hash(project), "files": hashes, "assetSha256": asset_hashes,
-        "video": {"width": w, "height": h, "fps": fps, "frames": total_frames, "duration": total_frames / fps, "codec": "H.264", "audio": "none"},
+        "video": {"width": w, "height": h, "fps": fps, "frames": total_frames, "duration": total_frames / fps, "codec": "H.264", "audio": "aac" if audio_mode!='none' else "none"},
+        "soundtrack": {"mode":audio_mode,"source":"original procedural instrumental","sampleRate":48000,"channels":1} if audio_mode!='none' else None,
         "subtitleDuration": total_frames / fps, "maximumQuantizationErrorPerSceneSeconds": 0.5 / fps, "timeline": timeline,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "renderer": "pillow-ffmpeg",
+  "createdAt": "2026-12-07T07:12:59.933876+00:00",
+  "projectId": "clippilot-qingqing",
+  "snapshotSha256": "08e87d097d77f6dcaa42fb67242a77be65ec15cb42fb99128e35994620aa08d7",
+  "files": {
+    "film.mp4": "51bfac8580f182b7a398a9709711cc1160e3013796527e592b7830338e625819",
+    "subtitles.srt": "d684b0d0cbe76a6a026a0df2cb78d5c23b116842be84e4894318b3a69ac59d99",
+    "project.json": "08e87d097d77f6dcaa42fb67242a77be65ec15cb42fb99128e35994620aa08d7"
+  },
+  "assetSha256": {
+    "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+    "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154",
+    "A03": "9bc45c66c208b965deb54bb082b07026954659304726018e314b460ea58a87af",
+    "A05": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+  },
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "frames": 288,
+    "duration": 12.0,
+    "codec": "H.264",
+    "audio": "aac"
+  },
+  "soundtrack": {
+    "mode": "ambient",
+    "source": "original procedural instrumental",
+    "sampleRate": 48000,
+    "channels": 1
+  },
+  "subtitleDuration": 12.0,
+  "maximumQuantizationErrorPerSceneSeconds": 0.020833333333333332,
+  "timeline": [
+    {
+      "sceneId": "creator-question-reveal-01",
+      "assetId": "A02",
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 0,
+      "endFrame": 55
+    },
+    {
+      "sceneId": "creator-question-reveal-02",
+      "assetId": "A03",
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 55,
+      "endFrame": 127
+    },
+    {
+      "sceneId": "creator-question-reveal-03",
+      "assetId": "A01",
+      "sourceIds": [
+        "F02",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 127,
+      "endFrame": 225
+    },
+    {
+      "sceneId": "creator-question-reveal-04",
+      "assetId": "A05",
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 225,
+      "endFrame": 288
+    }
+  ]
+}

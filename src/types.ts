@@ -1,9 +1,11 @@
 export interface Fact { id: string; label: string; value: string; source: string; approved: boolean }
 export interface WikiEntry { id: string; title: string; content: string; source: string; approved: boolean }
-export interface Asset { id: string; name: string; src: string; origin: string }
+export type AssetRole = 'hero'|'detail'|'context'|'process'|'before'|'after'|'alternative';
+export interface Asset { id: string; name: string; src: string; origin: string; role?: AssetRole }
 export type MotionPreset = 'push-in' | 'pull-out' | 'pan-left' | 'pan-right' | 'still';
 export interface SceneMotion { preset: MotionPreset; intensity: number; fade: boolean }
-export interface Scene { id: string; assetId: string; title: string; lineZh: string; lineVi: string; duration: number; sourceIds: string[]; motion?: SceneMotion }
+export interface SceneDesign { layout:'hero'|'detail'|'split'|'poster'|'quote'|'steps'|'comparison'|'end-card';animation:'fade'|'rise'|'typewriter'|'pop';transition:'cut'|'fade'|'wipe';role:'hook'|'problem'|'reveal'|'proof'|'process'|'choice'|'cta';secondaryAssetId?:string }
+export interface Scene { id: string; assetId: string; title: string; lineZh: string; lineVi: string; duration: number; sourceIds: string[]; motion?: SceneMotion;design?:SceneDesign }
 export type VideoTreatment = 'cinematic' | 'editorial' | 'kinetic';
 export interface Project {
   schemaVersion: 2;
@@ -18,7 +20,8 @@ export interface Project {
   assets: Asset[];
   scenes: Scene[];
   activeStrategyId: string;
-  style: { theme: 'atelier' | 'noir' | 'sage'; characterInVideo: boolean; treatment?: VideoTreatment };
+  style: { theme: 'atelier' | 'noir' | 'sage'; characterInVideo: boolean; treatment?: VideoTreatment;soundtrack?:'none'|'pulse'|'ambient' };
+  creator?: {formatId:string;hookId:string;objective:'awareness'|'consideration'|'action';platform:'reels'|'shorts'|'feed'};
   shoot?: { completedSceneIds: string[]; notes: Record<string, string> };
 }
 export interface Strategy { id: string; title: string; hook: string; description: string; angle: string; scenes: Scene[] }

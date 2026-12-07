@@ -1,0 +1,51 @@
+{
+  "suite": "Creator shot grammars and exact animation semantics",
+  "passed": 11,
+  "total": 11,
+  "cases": [
+    {
+      "name": "strict design contract accepts all supported combinations and rejects unknown fields or enums",
+      "passed": true
+    },
+    {
+      "name": "three ratios and four animations keep settled caption, brand and character within safe frame",
+      "passed": true
+    },
+    {
+      "name": "eight layouts have genuinely different photo geometry rather than palette-only variation",
+      "passed": true
+    },
+    {
+      "name": "fade, rise, typewriter and pop have distinct sampled behavior on identical copy",
+      "passed": true
+    },
+    {
+      "name": "typewriter displays a prefix before completion while preserving original authored text",
+      "passed": true
+    },
+    {
+      "name": "second-photo layouts actually render the supplied second source image",
+      "passed": true
+    },
+    {
+      "name": "detail without a second image visibly magnifies the original rather than pretending new footage",
+      "passed": true
+    },
+    {
+      "name": "cut, fade and wipe have different real entry states and terminate at full visibility",
+      "passed": true
+    },
+    {
+      "name": "scene camera fade remains a full composed-shot opacity result",
+      "passed": true
+    },
+    {
+      "name": "PIP character box cannot collide with authored captions or brand in any layout",
+      "passed": true
+    },
+    {
+      "name": "invalid dimensions fail rather than create nonfinite crop or export pixels",
+      "passed": true
+    }
+  ]
+}

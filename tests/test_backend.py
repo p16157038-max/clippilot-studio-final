@@ -619,3 +619,36 @@ def test_live_direction_context_uses_uploaded_photos_and_rejects_demo_reappearan
     data = json.loads(messages_seen[0][1]["content"].split("Data follows:\n", 1)[1])
     assert [row["id"] for row in data["assets"]] == ["A01"]
     assert project == before
+
+
+@pytest.mark.parametrize('field,value', [('soundtrack','song'),('role','auto'),('creator',None),('design',{'layout':'fake'})])
+def test_invalid_creator_optional_contract_is_rejected(project,field,value):
+    if field=='soundtrack':project['style'][field]=value
+    elif field=='role':project['assets'][0][field]=value
+    elif field=='creator':project[field]=value
+    else:project['scenes'][0][field]=value
+    with pytest.raises(ProjectError):validate_project(project)
+
+
+@pytest.mark.parametrize('mode',['ambient','pulse'])
+def test_real_creator_mp4_contains_audible_selected_aac_not_just_ui_preview(project,tmp_path,mode):
+    project['style']['soundtrack']=mode
+    project['scenes'][0]['duration']=2
+    project['scenes'][0]['design']={'layout':'poster','animation':'typewriter','transition':'wipe','role':'hook'}
+    manifest=render_snapshot(project,tmp_path,size_override=(180,320))
+    assert manifest['video']['audio']=='aac' and manifest['soundtrack']['mode']==mode
+    assert json.loads((tmp_path/'project.json').read_text('utf-8'))['style']['soundtrack']==mode
+    decoded=subprocess.run([ffmpeg_executable(),'-v','error','-i',str(tmp_path/'film.mp4'),'-map','0:a:0','-ac','1','-ar','48000','-f','f32le','-'],capture_output=True,timeout=30)
+    assert decoded.returncode==0 and abs(len(decoded.stdout)//4-2*48000)<=2048
+    import array
+    samples=array.array('f');samples.frombytes(decoded.stdout)
+    rms=math.sqrt(sum(x*x for x in samples)/len(samples))
+    assert .01<rms<.4 and max(abs(x) for x in samples)<1
+    assert hashlib.sha256((tmp_path/'film.mp4').read_bytes()).hexdigest()==manifest['files']['film.mp4']
+
+
+def test_secondary_photo_and_creator_metadata_survive_native_snapshot(project):
+    project['creator']={'formatId':'compare','hookId':'h1','objective':'consideration','platform':'feed'}
+    project['assets'][0]['role']='hero'
+    project['scenes'][0]['design']={'layout':'split','animation':'pop','transition':'cut','role':'proof','secondaryAssetId':'A01'}
+    assert validate_project(project,render=True)==project

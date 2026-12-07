@@ -1,5 +1,11 @@
 # 交付驗收狀態
 
+## v12 商品內容企劃與實際音軌：2026 年 12 月 7 日
+
+v12 完整重跑 **353 項**：前端十九組 261、後端 92，零失敗及零後端略過，正式建置通過。三個創作案使用同一組原圖與核准商品資料，分別為問題揭曉、影像重混及價格優先；檢查要求開場、結尾、語意場景序列、構圖序列及秒數分配均不同。三片均為 720×1280、24fps、12 秒，分別四／六／四幕，H.264 與實際 AAC 全部解碼，核對快照及雜湊，並驗證比較 ZIP。前端內容測試另使用非飲料商品、缺乏證據與原圖重複的案例。瀏覽器實際操作、瀏覽器 AAC 輸出、手機視覺及目標使用者創意評價尚未完成；下方原生及歷史瀏覽器證據各有範圍。[成片核對](evidence/creator-campaign-v12/verification.json)、[實際比較](evidence/creator-campaign-v12/different-content-cuts.mp4)、[測試彙總](evidence/creator-campaign-v12/test-summary.json)。
+
+[產品設計及限制](creator-product-v12.md)。以下 v11 及更早版本保留各自原有範圍。
+
 ## v11：實際成片差異與自有照片，2026 年 12 月 7 日
 
 本輪 v11 完整重跑 **288 項**：前端十五組 212、後端 76，零失敗、後端零略過；TypeScript 與正式建置通過。以完全相同的五張示範照片、文案、來源、場景順序及秒數，僅變更影片編排，透過專案原生渲染器產出三支 720×1280、24fps、240 格、10 秒 H.264 無音軌影片。三片完整解碼，各有 240 個相異圖格；專案與輸出紀錄雜湊一致，SRT 位元組相同。五十四筆跨語言配置樣本確認瀏覽器及原生版使用相同的畫面區域；字型繪製仍可能因執行環境不同。風格選擇器及三種不同的實際預覽已於瀏覽器看見，但其後瀏覽器存取停止，尚未完成本輪最終手機回歸及新風格的瀏覽器 MP4 下載驗證。[同輸入成片](evidence/film-treatments-v11/same-input-comparison.mp4)、[固定時間畫格](evidence/film-treatments-v11/same-input-comparison.jpg)、[核對](evidence/film-treatments-v11/verification.json)及[檢查彙總](evidence/film-treatments-v11/test-summary.json)分別保留其範圍；下列舊版紀錄不重複加總。

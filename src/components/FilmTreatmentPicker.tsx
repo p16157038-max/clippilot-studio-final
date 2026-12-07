@@ -27,6 +27,7 @@ export default function FilmTreatmentPicker({ project, scene, onChange }: {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(.45);
   const asset = project.assets.find(row => row.id === scene.assetId);
+  const previewScene={...scene};delete previewScene.design;
   useEffect(() => {
     if (!playing) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setPlaying(false); return; }
@@ -47,17 +48,17 @@ export default function FilmTreatmentPicker({ project, scene, onChange }: {
     <div className="ftp-scene"><Film size={15}/><span>{t('比較中的分鏡', 'Comparing scene')} · {scene.title}</span><span>{project.brief.aspect}</span></div>
     <div className="ftp-grid">
       {choices.map(choice => {
-        const selected = project.style.treatment === choice.id;
+        const selected = !scene.design&&project.style.treatment === choice.id;
         const label = filmTreatmentName(choice.id, locale);
         return <button key={choice.id || 'classic'} className={`ftp-card ${selected ? 'ftp-selected' : ''}`} aria-pressed={selected} aria-label={t(`套用影片風格：${label}`, `Apply film style: ${label}`)} onClick={() => onChange(choice.id)}>
           <span className={`ftp-image ftp-ratio-${project.brief.aspect.replace(':', '-')}`}>
-            {asset ? <FilmCanvas project={{ ...project, style: { ...project.style, treatment: choice.id } }} scene={scene} time={time}/> : <span className="ftp-empty">{t('先為這一幕選擇圖片，即可比較實際畫面。', 'Choose an image for this scene to compare the actual frames.')}</span>}
+            {asset ? <FilmCanvas project={{ ...project, style: { ...project.style, treatment: choice.id } }} scene={previewScene} time={time}/> : <span className="ftp-empty">{t('先為這一幕選擇圖片，即可比較實際畫面。', 'Choose an image for this scene to compare the actual frames.')}</span>}
           </span>
           <span className="ftp-card-title"><strong>{label}</strong>{selected && <span><Check size={14}/>{t('使用中', 'In use')}</span>}</span>
           <span className="ftp-card-description">{choice.description}</span>
         </button>;
       })}
     </div>
-    <div className="ftp-explainer"><strong>{t('故事方向決定「說什麼」，影片風格決定「如何呈現」。', 'Directions shape the story. Film styles shape its presentation.')}</strong><p>{t('此處只更換視覺編排與入場動畫，保留你寫好的文案、圖片、分鏡時長與來源。使用原始照片製作動態圖像，不會生成新的拍攝畫面。', 'This changes composition and entrance animation while preserving your copy, photos, scene lengths and sources. It creates motion graphics from your photos rather than generating new footage.')}</p></div>
+    <div className="ftp-explainer"><strong>{t('故事方向決定「說什麼」，影片風格決定「如何呈現」。', 'Directions shape the story. Film styles shape its presentation.')}</strong><p>{scene.design?t('這會把創作方案的逐幕編排改為整片統一風格；原稿會先備份。文案、圖片、時長及來源保留。若要保留不同場景的版型，請返回編輯器逐幕調整。','This replaces the creator plan’s scene compositions with one film-wide style, after a backup. Copy, photos, timing and sources stay intact. To keep varied scene layouts, return to the editor and adjust each scene.'):t('此處只更換視覺編排與入場動畫，保留你寫好的文案、圖片、分鏡時長與來源。使用原始照片製作動態圖像，不會生成新的拍攝畫面。', 'This changes composition and entrance animation while preserving your copy, photos, scene lengths and sources. It creates motion graphics from your photos rather than generating new footage.')}</p></div>
   </div>;
 }

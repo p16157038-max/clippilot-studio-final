@@ -1,0 +1,25 @@
+"""Strict optional creator metadata. Absence preserves all legacy projects."""
+from .domain import ProjectError
+
+def validate_creator_fields(project, asset_ids):
+    if 'soundtrack' in project['style'] and project['style']['soundtrack'] not in ('none','pulse','ambient'):
+        raise ProjectError('style.soundtrack is unsupported')
+    if 'creator' in project:
+        value=project['creator']
+        if not isinstance(value,dict) or set(value)!={'formatId','hookId','objective','platform'}:
+            raise ProjectError('creator metadata is invalid')
+        if any(not isinstance(value[key],str) or not 1<=len(value[key])<=100 for key in ('formatId','hookId')) or value['objective'] not in ('awareness','consideration','action') or value['platform'] not in ('reels','shorts','feed'):
+            raise ProjectError('creator metadata is invalid')
+    for asset in project['assets']:
+        if 'role' in asset and asset['role'] not in ('hero','detail','context','process','before','after','alternative'):
+            raise ProjectError('asset.role is unsupported')
+    for scene in project['scenes']:
+        if 'design' not in scene:
+            continue
+        value=scene['design']
+        if not isinstance(value,dict) or not {'layout','animation','transition','role'}<=set(value) or set(value)-{'layout','animation','transition','role','secondaryAssetId'}:
+            raise ProjectError('scene.design is invalid')
+        if value['layout'] not in ('hero','detail','split','poster','quote','steps','comparison','end-card') or value['animation'] not in ('fade','rise','typewriter','pop') or value['transition'] not in ('cut','fade','wipe') or value['role'] not in ('hook','problem','reveal','proof','process','choice','cta'):
+            raise ProjectError('scene.design is unsupported')
+        if 'secondaryAssetId' in value and (not isinstance(value['secondaryAssetId'],str) or value['secondaryAssetId'] not in asset_ids):
+            raise ProjectError('scene.design.secondaryAssetId is unknown')

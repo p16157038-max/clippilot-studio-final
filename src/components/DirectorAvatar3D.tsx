@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../lib/assetUrl';
 import { useEffect, useRef, useState } from 'react';
 import { createHW12AvatarStage, type AvatarIntent, type HW12AvatarStage } from '../lib/avatar-rig';
 import { createDirectorActionQueue, subscribeDirectorActions, type DirectorActionEvent } from '../lib/avatar-events';
@@ -188,7 +189,7 @@ export default function DirectorAvatar3D({ intent = 'idle', active = true, scope
   }, [active, visible, pageVisible, reducedMotion]);
 
   return <span ref={holder} className={'director-avatar-3d ' + (status === 'webgl' ? 'avatar-webgl-ready' : '')} data-avatar-renderer={status === 'webgl' ? 'webgl' : 'fallback'} data-avatar-paused={manualPaused?'true':'false'} data-avatar-state={intent} data-avatar-active={active && visible && pageVisible ? 'true' : 'false'} data-avatar-scope={scope} data-avatar-action="rest" data-avatar-action-progress="0" data-avatar-queued="0">
-    <img className="director-avatar-fallback" src={fallbackSrc} alt="" onLoad={() => onReadyRef.current?.()} />
+    <img className="director-avatar-fallback" src={publicAssetUrl(fallbackSrc)} alt="" onLoad={() => onReadyRef.current?.()} />
     <canvas ref={canvas} className="director-avatar-canvas" aria-hidden="true" />
   </span>;
 }

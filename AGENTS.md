@@ -13,12 +13,14 @@ ClipPilot is a source-grounded product-video editor. Preserve Traditional Chines
 - Generate/check/revise all three strategies with at most three provider requests. Do not retry indefinitely.
 - Manual edits, preview and video rendering do not call a model.
 - Label demonstration mode clearly; provider failures must preserve the current project.
+- Creator plans are local, deterministic content structures unless a model was actually called. Keep source claims distinct from creative hooks. Before/after, comparison and process formats require manually supplied original photos and approved supporting descriptions; never fabricate footage, testimonials or results.
 
 ## State and exports
 
 - Work from an immutable snapshot for each export. MP4, SRT, JSON and manifest must identify the same snapshot.
 - Validate scene IDs, asset IDs, approved source IDs, durations, prices and unsupported claims before export.
 - Restore entire saved versions, including Wiki, photos, brief, style and all scene data.
+- Preserve optional creator metadata, asset roles, scene design, secondary photos and soundtrack through import, versions, adaptations and export. Film-wide style replacement must explicitly remove per-scene compositions after backing up. Audio selected for export must be encoded into the MP4 or fail clearly; never silently replace it with a silent file.
 - Keep optional scene motion compatible with older projects. Preview, browser encoding and native rendering must use the same motion geometry and frame timing; validate imported motion before rendering.
 - Creative Lab stages an independent draft. Apply only after backing up the current project and rejecting stale input; selected-scene application must leave all other authored scenes unchanged.
 - Do not fetch arbitrary URLs or accept local filesystem paths through render APIs.

@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../lib/assetUrl';
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, Check, Image as ImageIcon, ImagePlus, Layers3, LoaderCircle, Search, Upload, X } from 'lucide-react';
@@ -32,7 +33,7 @@ function SourceImage({ asset }: { asset: Asset }) {
 
   return failed || !asset.src
     ? <span className="eml-image-fallback"><ImageIcon size={26} strokeWidth={1.3} aria-hidden="true"/><span>{t('圖片無法顯示', 'Image unavailable')}</span></span>
-    : <img src={asset.src} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)}/>;
+    : <img src={publicAssetUrl(asset.src)} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)}/>;
 }
 
 export default function EditorMediaLibrary({ assets, scenes, selectedSceneId, onAssign, onUpload, onUploadFiles, onOpenCoach, onArrangePhotos, customPhotoCount, arrangingPhotos }: EditorMediaLibraryProps) {

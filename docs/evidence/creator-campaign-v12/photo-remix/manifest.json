@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "renderer": "pillow-ffmpeg",
+  "createdAt": "2026-12-07T07:13:15.184694+00:00",
+  "projectId": "clippilot-qingqing",
+  "snapshotSha256": "11ed3f40f6a93d3804cb07d4e58ea0cb32ca3b5bb602e43b2a0e665a9a961a0c",
+  "files": {
+    "film.mp4": "a7ae7ed0bb64cd7653069743f332f2f1068f2ae8880d0d8e6fa0a1451fa11e52",
+    "subtitles.srt": "a3fea644953d87f6c920f039389ba59d6ddf711743e35dd897a353e90c02c907",
+    "project.json": "11ed3f40f6a93d3804cb07d4e58ea0cb32ca3b5bb602e43b2a0e665a9a961a0c"
+  },
+  "assetSha256": {
+    "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+    "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154",
+    "A04": "5aeb4c53bacd6ee86efa85076ada38a8d59db1c6e67498826122ccce9b179a3e",
+    "A05": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+  },
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "frames": 288,
+    "duration": 12.0,
+    "codec": "H.264",
+    "audio": "aac"
+  },
+  "soundtrack": {
+    "mode": "pulse",
+    "source": "original procedural instrumental",
+    "sampleRate": 48000,
+    "channels": 1
+  },
+  "subtitleDuration": 12.0,
+  "maximumQuantizationErrorPerSceneSeconds": 0.020833333333333332,
+  "timeline": [
+    {
+      "sceneId": "creator-photo-remix-01",
+      "assetId": "A01",
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 0,
+      "endFrame": 43
+    },
+    {
+      "sceneId": "creator-photo-remix-02",
+      "assetId": "A04",
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 43,
+      "endFrame": 87
+    },
+    {
+      "sceneId": "creator-photo-remix-03",
+      "assetId": "A02",
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 87,
+      "endFrame": 135
+    },
+    {
+      "sceneId": "creator-photo-remix-04",
+      "assetId": "A05",
+      "sourceIds": [
+        "F02",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 135,
+      "endFrame": 198
+    },
+    {
+      "sceneId": "creator-photo-remix-05",
+      "assetId": "A04",
+      "sourceIds": [
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 198,
+      "endFrame": 241
+    },
+    {
+      "sceneId": "creator-photo-remix-06",
+      "assetId": "A01",
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 241,
+      "endFrame": 288
+    }
+  ]
+}

@@ -6,14 +6,22 @@ ClipPilot 協助小型店家從商品事實和自有照片，完成可修改、�
 
 **期末專案 · 成功大學 P16157038 系統碩一 陳世豐**
 
+## v12：商品內容企劃與可比較成片
+
+[直接開啟 Creator 工作區](https://p16157038-max.github.io/clippilot-studio-final/?view=creator)。從目標、核准資料與自有照片，選擇十二種不同內容結構，查看三種 hook、拍攝缺口及逐幕目的，再輸出 2–3 個方案的影片、字幕、可回編專案、紀錄、拍攝計畫與貼文草稿。八種逐幕版型、四種文字動畫及三種進場可繼續修改；Ambient／Pulse 配樂成功編碼後實際進入 MP4。
+
+[三案實際影片](docs/evidence/creator-campaign-v12/different-content-cuts.mp4) · [內容設計與限制](docs/creator-product-v12.md)。本機規則企劃不是未經證實的模型生成；對照與教學有明確素材門檻。353 項檢查達成，原生 H.264/AAC 及 ZIP 已驗證；瀏覽器互動與 AAC 輸出仍待實測。
+
+GitHub Pages 是同一儲存庫的現行示範入口。原 Sites 網址仍保留舊版，因現有連線沒有編輯權限而未更新。兩個網站的瀏覽器本機資料彼此獨立；需移轉既有作品時，先由舊版下載 JSON，再於新版開啟。
+
 ## 成果入口
 
-- [公開工作室：直接體驗](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/) — 不需登入；可編輯、保存與輸出影片。
-- [分鏡工作區：素材、畫面與時間軸](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=studio) — 同畫面選圖、改稿、調整運鏡、時間定位及交付。
-- [製作工作台：找到下一步](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=production) — 查看來源、照片、字幕及交付檢查，直接前往要處理的場景。
-- [導演會議室：閱讀、比較與決定](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=director) — 檢視具體依據，再試用敘事提案。
-- [創意實驗室：比較鏡頭與節奏](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=lab) — 直接進入同一專案的 A/B 工作區。
-- [PIP 互動演出室：直接體驗角色](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=pip) — 指向走位、輕碰回應、可中止連續演出與角色短片。
+- [公開工作室：直接體驗](https://p16157038-max.github.io/clippilot-studio-final/) — 不需登入；可編輯、保存與輸出影片。
+- [分鏡工作區：素材、畫面與時間軸](https://p16157038-max.github.io/clippilot-studio-final/?view=studio) — 同畫面選圖、改稿、調整運鏡、時間定位及交付。
+- [製作工作台：找到下一步](https://p16157038-max.github.io/clippilot-studio-final/?view=production) — 查看來源、照片、字幕及交付檢查，直接前往要處理的場景。
+- [導演會議室：閱讀、比較與決定](https://p16157038-max.github.io/clippilot-studio-final/?view=director) — 檢視具體依據，再試用敘事提案。
+- [創意實驗室：比較鏡頭與節奏](https://p16157038-max.github.io/clippilot-studio-final/?view=lab) — 直接進入同一專案的 A/B 工作區。
+- [PIP 互動演出室：直接體驗角色](https://p16157038-max.github.io/clippilot-studio-final/?view=pip) — 指向走位、輕碰回應、可中止連續演出與角色短片。
 - [GitHub 原始碼](https://github.com/p16157038-max/clippilot-studio-final) · [自動檢查](https://github.com/p16157038-max/clippilot-studio-final/actions)
 - [繁體中文成果報告](docs/report-zh.md) · [越文對照](docs/report-vi.md) · [產品調研與設計決策](docs/product-benchmark.md) · [驗收證據](docs/acceptance.md)
 

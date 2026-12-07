@@ -1,0 +1,103 @@
+{
+  "suite": "Creator content structures, evidence gates, photo roles and exact draft timing",
+  "passed": 24,
+  "total": 24,
+  "cases": [
+    {
+      "name": "twelve formats contain different shot structures, layouts and opening questions",
+      "passed": true
+    },
+    {
+      "name": "the three comparison cuts open with different visual grammars and actual image pairing",
+      "passed": true
+    },
+    {
+      "name": "generation preserves the complete input project and is deterministic",
+      "passed": true
+    },
+    {
+      "name": "each concept and scene owns independent mutable source references",
+      "passed": true
+    },
+    {
+      "name": "short, fractional and maximum durations remain exact 24fps timelines",
+      "passed": true
+    },
+    {
+      "name": "different formats have different pacing rather than equal-length recolours",
+      "passed": true
+    },
+    {
+      "name": "closing actions match format intent instead of repeating one objective slogan",
+      "passed": true
+    },
+    {
+      "name": "standard sample yields ready proposals whose sources pass the export validator",
+      "passed": true
+    },
+    {
+      "name": "sensitive formats stay unready until specific originals and evidence are supplied",
+      "passed": true
+    },
+    {
+      "name": "all fully evidenced concepts remain valid exports without changing their cited originals",
+      "passed": true
+    },
+    {
+      "name": "role tags alone cannot make a before/after or comparison claim ready",
+      "passed": true
+    },
+    {
+      "name": "duplicate photo bytes cannot stand in for separate comparison originals or two process shots",
+      "passed": true
+    },
+    {
+      "name": "a two-step guide rejects duplicate step text and uses only tagged process photos",
+      "passed": true
+    },
+    {
+      "name": "before/after uses two actual tagged originals in its comparison frame",
+      "passed": true
+    },
+    {
+      "name": "custom photos replace demo candidates and a one-photo film remains honest",
+      "passed": true
+    },
+    {
+      "name": "missing photos produce a shot plan rather than an export-ready fake",
+      "passed": true
+    },
+    {
+      "name": "unapproved or unsourced facts never make price and tutorial concepts ready",
+      "passed": true
+    },
+    {
+      "name": "a conflicting amount inside a provided feature is flagged before application",
+      "passed": true
+    },
+    {
+      "name": "a non-drink product keeps exact supplied facts without inventing translations or lime copy",
+      "passed": true
+    },
+    {
+      "name": "hook changes preserve all other authored scenes, sources and project data",
+      "passed": true
+    },
+    {
+      "name": "all price-first hooks keep the approved price and its cited fact",
+      "passed": true
+    },
+    {
+      "name": "platform choice changes the staged aspect but never the input brief",
+      "passed": true
+    },
+    {
+      "name": "publish draft includes only authored captions and approved source references",
+      "passed": true
+    },
+    {
+      "name": "invalid creator inputs fail without mutating or silently repairing the project",
+      "passed": true
+    }
+  ]
+}

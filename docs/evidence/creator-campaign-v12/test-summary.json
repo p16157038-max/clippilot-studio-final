@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-07",
+  "frontendSuites": [
+    {
+      "suite": "core",
+      "passed": 27,
+      "total": 27
+    },
+    {
+      "suite": "camera",
+      "passed": 4,
+      "total": 4
+    },
+    {
+      "suite": "campaign",
+      "passed": 18,
+      "total": 18
+    },
+    {
+      "suite": "versions",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "suite": "motion",
+      "passed": 15,
+      "total": 15
+    },
+    {
+      "suite": "director-review",
+      "passed": 19,
+      "total": 19
+    },
+    {
+      "suite": "avatar-rig",
+      "passed": 20,
+      "total": 20
+    },
+    {
+      "suite": "avatar-events",
+      "passed": 11,
+      "total": 11
+    },
+    {
+      "suite": "avatar-dynamics",
+      "passed": 10,
+      "total": 10
+    },
+    {
+      "suite": "editor-transport",
+      "passed": 10,
+      "total": 10
+    },
+    {
+      "suite": "i18n",
+      "passed": 20,
+      "total": 20
+    },
+    {
+      "suite": "brand-starters",
+      "passed": 7,
+      "total": 7
+    },
+    {
+      "suite": "production",
+      "passed": 20,
+      "total": 20
+    },
+    {
+      "suite": "treatment-workflows",
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "suite": "treatments",
+      "passed": 13,
+      "total": 13
+    },
+    {
+      "suite": "creator",
+      "passed": 24,
+      "total": 24
+    },
+    {
+      "suite": "creator-frames",
+      "passed": 11,
+      "total": 11
+    },
+    {
+      "suite": "soundtrack",
+      "passed": 7,
+      "total": 7
+    },
+    {
+      "suite": "asset-url",
+      "passed": 7,
+      "total": 7
+    }
+  ],
+  "frontendPassed": 261,
+  "backendPassed": 92,
+  "backendSkipped": 0,
+  "browserFinalVerified": false,
+  "browserAacExportVerified": false,
+  "nativeCreatorCampaignsVerified": 3,
+  "totalPassed": 353
+}

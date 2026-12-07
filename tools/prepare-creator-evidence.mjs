@@ -1,0 +1,10 @@
+import {build} from 'esbuild';import fs from 'node:fs/promises';import path from 'node:path';import {pathToFileURL} from 'node:url';
+await fs.mkdir('.qa',{recursive:true});
+for(const name of['creator','engine'])await build({entryPoints:[`src/lib/${name}.ts`],outfile:`.qa/proof-${name}.mjs`,bundle:true,format:'esm',platform:'node'});
+const {buildCreatorConcepts,creatorPublishText}=await import(pathToFileURL(path.resolve('.qa/proof-creator.mjs')));
+const {starterProject}=await import(pathToFileURL(path.resolve('.qa/proof-engine.mjs')));
+const source=starterProject();source.brief.duration=12;source.assets.forEach((a,i)=>a.role=['hero','detail','detail','context','hero'][i]);source.style.characterInVideo=true;
+const ideas=buildCreatorConcepts(source,{objective:'awareness',platform:'reels'});
+const selected=['question-reveal','photo-remix','price-first'].map(id=>{const c=ideas.find(x=>x.id===id);if(!c?.ready)throw new Error(`Missing ${id}`);return {...c,postCopy:creatorPublishText(c)};});
+await fs.writeFile('.qa/creator-proof-input.json',JSON.stringify({source,selected,all:ideas.map(c=>({id:c.id,ready:c.ready,missing:c.missing,roles:c.project.scenes.map(s=>s.design?.role),layouts:c.project.scenes.map(s=>s.design?.layout),durations:c.project.scenes.map(s=>s.duration),hook:c.project.scenes[0].lineZh}))},null,2));
+console.log(`${ideas.length} ideas, ${ideas.filter(c=>c.ready).length} ready with provided evidence; three selected different cuts`);

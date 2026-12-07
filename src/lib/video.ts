@@ -4,6 +4,10 @@ import { localizeKnownMessage, type UiLocale } from './locale';
 import { characterFrameIndex, isSceneMotion, motionFrame, sceneFrameProgress } from './motion';
 import { HW12_CHARACTER, hw12CharacterFrameIndex } from './character';
 import { drawTreatment, isVideoTreatment } from './treatments';
+import {drawCreatorFrame,isSceneDesign} from './creatorFrames';
+import {isAssetRole,isCreatorSettings,isSoundtrack} from './creator-contract';
+import {AUDIO_RATE,synthesizeSoundtrack} from './soundtrack';
+import {publicAssetUrl} from './assetUrl';
 import animationMetadata from '../../public/assets/character/pip-animation-metadata.json';
 
 export const FPS = 24;
@@ -15,6 +19,9 @@ function validateProjectCore(project: Project): { errors: string[]; warnings: st
   const errors: string[] = [], warnings: string[] = [];
   if (!project || project.schemaVersion !== 2) return { errors: ['專案格式不支援，請匯入 ClipPilot v2 專案。'], warnings };
   if (project.style && 'treatment' in project.style && !isVideoTreatment(project.style.treatment)) errors.push('影片構圖風格不支援。');
+  if(project.style&&'soundtrack'in project.style&&!isSoundtrack(project.style.soundtrack))errors.push('配樂格式不正確。');
+  if('creator'in project&&!isCreatorSettings(project.creator))errors.push('創作企劃格式不正確。');
+  if(project.assets?.some(asset=>'role'in asset&&!isAssetRole(asset.role)))errors.push('圖片角色格式不正確。');
   if (!project.title?.trim() || !project.brand?.trim() || !project.product?.trim()) errors.push('請填寫專案名稱、品牌與商品。');
   if (!Number.isFinite(project.price) || project.price < 0 || project.price > 1000000) errors.push('商品售價必須是有效的非負金額。');
   if (!project.scenes?.length || project.scenes.length > 20) errors.push('請保留 1–20 個分鏡。');
@@ -35,6 +42,7 @@ function validateProjectCore(project: Project): { errors: string[]; warnings: st
     if (!Number.isFinite(scene.duration) || scene.duration < 1 || scene.duration > 20) errors.push(`${prefix} 秒數須介於 1–20 秒。`);
     else total += Math.round(scene.duration * FPS) / FPS;
     if ('motion' in scene && !isSceneMotion(scene.motion)) errors.push(`${prefix} 的鏡頭運動格式不正確。`);
+    if('design'in scene&&(!isSceneDesign(scene.design)||(scene.design?.secondaryAssetId&&!assetIds.has(scene.design.secondaryAssetId))))errors.push(`${prefix} 的創作編排或第二張圖片格式不正確。`);
     if (!scene.lineZh?.trim() && project.brief.language !== 'vi') errors.push(`${prefix} 尚未填寫中文字幕。`);
     if (!scene.lineVi?.trim() && project.brief.language !== 'zh') errors.push(`${prefix} 尚未填寫越南文字幕。`);
     if ((scene.lineZh?.length || 0) > 100 || (scene.lineVi?.length || 0) > 180) errors.push(`${prefix} 字幕過長，請拆分鏡頭以維持可讀性。`);
@@ -95,7 +103,7 @@ export function downloadBlob(blob: Blob, filename: string): void {
 async function imageFrom(src: string): Promise<HTMLImageElement> {
   if (!/^data:image\/(?:png|jpe?g|webp);base64,/i.test(src) && !/^\/assets\/(?:demo|character)\/[a-zA-Z0-9_.-]+\.(?:png|jpe?g|webp)$/i.test(src)) throw new Error('圖片來源不支援，請重新上傳原始 PNG、JPG 或 WebP。');
   const image = new Image(); image.decoding = 'async';
-  await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('圖片讀取失敗，請檢查素材。')); image.src = src; });
+  await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('圖片讀取失敗，請檢查素材。')); image.src = publicAssetUrl(src); });
   return image;
 }
 
@@ -166,9 +174,9 @@ function drawLegacyFrame(ctx: CanvasRenderingContext2D, project: Project, scene:
   if (frame.opacity < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - frame.opacity})`; ctx.fillRect(0, 0, width, height); }
 }
 
-export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene: Scene, image: HTMLImageElement, width: number, height: number, progress: number, character?: HTMLImageElement): void {
-  if (!project.style.treatment) { drawLegacyFrame(ctx,project,scene,image,width,height,progress,character); return; }
-  const plan=drawTreatment(ctx,project,scene,image,width,height,progress);
+export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene: Scene, image: HTMLImageElement, width: number, height: number, progress: number, character?: HTMLImageElement,secondary?:HTMLImageElement): void {
+  if (!scene.design&&!project.style.treatment) { drawLegacyFrame(ctx,project,scene,image,width,height,progress,character); return; }
+  const plan=scene.design?drawCreatorFrame(ctx,project,scene,image,width,height,progress,secondary):drawTreatment(ctx,project,scene,image,width,height,progress);
   if(character&&project.style.characterInVideo){
     const hw12=/\/xiaoying-motion-atlas\.png(?:[?#]|$)/.test(character.currentSrc||character.src||'');
     const columns=hw12?HW12_CHARACTER.columns:1,rows=hw12?HW12_CHARACTER.rows:1;
@@ -178,7 +186,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene
     const cw=cellWidth*scale,ch=cellHeight*scale;
     ctx.drawImage(character,index%columns*cellWidth,Math.floor(index/columns)*cellHeight,cellWidth,cellHeight,plan.character.x+(plan.character.width-cw)/2,plan.character.y+(plan.character.height-ch)/2,cw,ch);
   }
-  const frame=motionFrame(image.naturalWidth,image.naturalHeight,plan.image.width,plan.image.height,progress,scene.motion);
+  const frame=scene.design?{opacity:'opacity'in plan?plan.opacity:1}:motionFrame(image.naturalWidth,image.naturalHeight,'image'in plan?plan.image.width:width,'image'in plan?plan.image.height:height,progress,scene.motion);
   if(frame.opacity<1){ctx.fillStyle=`rgba(0,0,0,${1-frame.opacity})`;ctx.fillRect(0,0,width,height);}
 }
 
@@ -191,25 +199,31 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
   const config: VideoEncoderConfig = { codec: 'avc1.420028', width, height, bitrate: 4000000, framerate: FPS, latencyMode: 'quality', avc: { format: 'avc' } };
   const supported = await VideoEncoder.isConfigSupported(config);
   if (!supported.supported) return serverExport(snapshot, onProgress, signal);
+  const hasAudio=!!snapshot.style.soundtrack&&snapshot.style.soundtrack!=='none';
+  const audioConfig:AudioEncoderConfig={codec:'mp4a.40.2',sampleRate:AUDIO_RATE,numberOfChannels:1,bitrate:96000};
+  if(hasAudio&&(!('AudioEncoder'in window)||!('AudioData'in window)||!(await AudioEncoder.isConfigSupported(audioConfig)).supported)){
+    try{return await serverExport(snapshot,onProgress,signal);}catch(error){if(signal?.aborted)throw error;throw new Error('此瀏覽器無法編碼 AAC 配樂。請選擇「無配樂」後輸出，或使用附帶的本機服務。 / This browser cannot encode AAC music. Choose No soundtrack or use the included local service.');}
+  }
   onProgress?.(1, '讀取原始圖片');
   const images = new Map<string, HTMLImageElement>();
-  for (const asset of snapshot.assets.filter(a => snapshot.scenes.some(s => s.assetId === a.id))) images.set(asset.id, await imageFrom(asset.src));
+  for (const asset of snapshot.assets.filter(a => snapshot.scenes.some(s => s.assetId === a.id||s.design?.secondaryAssetId===a.id))) images.set(asset.id, await imageFrom(asset.src));
   const character = snapshot.style.characterInVideo ? await imageFrom(HW12_CHARACTER.atlas).catch(() => imageFrom(HW12_CHARACTER.fallback)) : undefined;
   await document.fonts.ready;
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { alpha: false }); if (!ctx) throw new Error('無法建立影片畫布。');
   const target = new ArrayBufferTarget();
-  const muxer = new Muxer({ target, video: { codec: 'avc', width, height, frameRate: FPS }, fastStart: 'in-memory' });
+  const muxer = new Muxer({ target, video: { codec: 'avc', width, height, frameRate: FPS },...(hasAudio?{audio:{codec:'aac' as const,numberOfChannels:1,sampleRate:AUDIO_RATE}}:{}),fastStart:'in-memory',firstTimestampBehavior:'offset' });
   let encoderError: Error | undefined;
   const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: error => { encoderError = error; } });
   const tracks = timeline(snapshot), total = tracks.at(-1)!.endFrame;
+  let audioEncoder:AudioEncoder|undefined;
   try {
     encoder.configure(config);
     for (const { scene, frames, startFrame } of tracks) {
       for (let f = 0; f < frames; f++) {
         if (signal?.aborted) throw new DOMException('已取消輸出，專案仍完整保留。', 'AbortError');
         if (encoderError) throw encoderError;
-        drawFrame(ctx, snapshot, scene, images.get(scene.assetId)!, width, height, sceneFrameProgress(scene, f), character);
+        drawFrame(ctx, snapshot, scene, images.get(scene.assetId)!, width, height, sceneFrameProgress(scene, f), character,scene.design?.secondaryAssetId?images.get(scene.design.secondaryAssetId):undefined);
         const frame = new VideoFrame(canvas, { timestamp: Math.round((startFrame + f) * 1000000 / FPS), duration: Math.round(1000000 / FPS) });
         encoder.encode(frame, { keyFrame: f === 0 || f % (FPS * 2) === 0 }); frame.close();
         if (encoder.encodeQueueSize > 8 || f % 8 === 0) { await encoder.flush(); await new Promise(resolve => setTimeout(resolve, 0)); }
@@ -218,11 +232,23 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
     }
     await encoder.flush();
     if (encoderError) throw encoderError;
+    if(hasAudio){
+      const samples=synthesizeSoundtrack(snapshot);let audioError:Error|undefined;
+      audioEncoder=new AudioEncoder({output:(chunk,meta)=>muxer.addAudioChunk(chunk,meta),error:error=>{audioError=error;}});audioEncoder.configure(audioConfig);
+      for(let offset=0;offset<samples.length;offset+=1024){
+        if(signal?.aborted)throw new DOMException('已取消輸出，專案仍完整保留。','AbortError');
+        const data=samples.slice(offset,Math.min(offset+1024,samples.length));
+        const audio=new AudioData({format:'f32',sampleRate:AUDIO_RATE,numberOfFrames:data.length,numberOfChannels:1,timestamp:Math.round(offset/AUDIO_RATE*1000000),data});
+        audioEncoder.encode(audio);audio.close();if(audioError)throw audioError;
+        if(audioEncoder.encodeQueueSize>24){await audioEncoder.flush();await new Promise(resolve=>setTimeout(resolve,0));}
+      }
+      await audioEncoder.flush();if(audioError)throw audioError;
+    }
     muxer.finalize();
-  } finally { if (encoder.state !== 'closed') encoder.close(); }
+  } finally { if (encoder.state !== 'closed') encoder.close();if(audioEncoder&&audioEncoder.state!=='closed')audioEncoder.close(); }
   const mp4 = new Blob([target.buffer], { type: 'video/mp4' }), srt = new Blob([buildSrt(snapshot)], { type: 'application/x-subrip;charset=utf-8' }), json = jsonBlob(snapshot);
   const hash = async (blob: Blob) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const manifest = jsonBlob({ schemaVersion: 1, projectId: snapshot.id, title: snapshot.title, createdAt: new Date().toISOString(), engine: 'WebCodecs AVC + mp4-muxer', audio: 'silent', width, height, fps: FPS, frames: total, duration: total / FPS, snapshotSha256: await hash(json), files: { 'film.mp4': await hash(mp4), 'subtitles.srt': await hash(srt), 'project.json': await hash(json) }, scenes: tracks.map(t => ({ id: t.scene.id, assetId: t.scene.assetId, sourceIds: t.scene.sourceIds, startFrame: t.startFrame, endFrame: t.endFrame })) });
+  const manifest = jsonBlob({ schemaVersion: 1, projectId: snapshot.id, title: snapshot.title, createdAt: new Date().toISOString(), engine: 'WebCodecs AVC + mp4-muxer', audio: hasAudio?{codec:'AAC',soundtrack:snapshot.style.soundtrack,sampleRate:AUDIO_RATE,channels:1,source:'original procedural instrumental'}:'silent', width, height, fps: FPS, frames: total, duration: total / FPS, snapshotSha256: await hash(json), files: { 'film.mp4': await hash(mp4), 'subtitles.srt': await hash(srt), 'project.json': await hash(json) }, scenes: tracks.map(t => ({ id: t.scene.id, assetId: t.scene.assetId, sourceIds: t.scene.sourceIds, startFrame: t.startFrame, endFrame: t.endFrame })) });
   const filename = `${snapshot.title.replace(/[<>:"/\\|?*\x00-\x1F]/g, '-').slice(0, 65) || 'ClipPilot'}-${snapshot.brief.aspect.replace(':', 'x')}`;
   onProgress?.(100, '影片、字幕與專案已從同一版本完成');
   return { mp4, srt, json, manifest, filename };

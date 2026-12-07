@@ -1,0 +1,66 @@
+{
+  "purpose": "Actual native rendering of distinct shot grammars; content concepts are evaluated separately",
+  "renderer": "Pillow + FFmpeg",
+  "nativeMovies": [
+    {
+      "layout": "hero",
+      "frames": 120,
+      "width": 360,
+      "height": 640,
+      "fps": 24,
+      "duration": 5,
+      "fullDecode": true,
+      "snapshotSha256": "8afc58649b0d1f7b8c08cd774ab88004a5934569136de82210c5b27e11a5fe68",
+      "files": {
+        "film.mp4": "c5cf9cf964d4732ed645ad97bb5bbdfcfbcb3d04650b926a9bf9ab1a2a4518eb",
+        "subtitles.srt": "d8168c1eb2848ecbbea63819ea2be0e290be463169d479a1e5f82653d42f1bd5",
+        "project.json": "8afc58649b0d1f7b8c08cd774ab88004a5934569136de82210c5b27e11a5fe68"
+      },
+      "assetSha256": {
+        "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6"
+      }
+    },
+    {
+      "layout": "detail",
+      "frames": 120,
+      "width": 360,
+      "height": 640,
+      "fps": 24,
+      "duration": 5,
+      "fullDecode": true,
+      "snapshotSha256": "3d0c6557cd4bb3d0ab23400522dd13df44b634d35a869c82c12ea73e0329f27f",
+      "files": {
+        "film.mp4": "9bc4625a878865e4624eef7cbacc73d3f15f5f794c6037d833f9d2795a6720f1",
+        "subtitles.srt": "d8168c1eb2848ecbbea63819ea2be0e290be463169d479a1e5f82653d42f1bd5",
+        "project.json": "3d0c6557cd4bb3d0ab23400522dd13df44b634d35a869c82c12ea73e0329f27f"
+      },
+      "assetSha256": {
+        "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6"
+      }
+    },
+    {
+      "layout": "comparison",
+      "frames": 120,
+      "width": 360,
+      "height": 640,
+      "fps": 24,
+      "duration": 5,
+      "fullDecode": true,
+      "snapshotSha256": "c480003bd5342c139043f73781219d46a86067a874b6c4165bdaa4a18a0df914",
+      "files": {
+        "film.mp4": "2ac1bbd7598db89bdd21cf1b659c5345708937ef21d7d7461f87b2e5345f9bed",
+        "subtitles.srt": "d8168c1eb2848ecbbea63819ea2be0e290be463169d479a1e5f82653d42f1bd5",
+        "project.json": "c480003bd5342c139043f73781219d46a86067a874b6c4165bdaa4a18a0df914"
+      },
+      "assetSha256": {
+        "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+        "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154"
+      }
+    }
+  ],
+  "geometryFixtures": 288,
+  "frontendFrameTests": 11,
+  "backendFrameTests": 9,
+  "browserFramesVerified": false,
+  "scope": "Shared boxes and animation timing match numeric fixtures. Native/browser glyph rasterization is environment dependent. No model called; no generated footage or audio is claimed by this script."
+}

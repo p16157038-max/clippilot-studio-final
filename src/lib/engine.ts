@@ -133,6 +133,8 @@ export function projectDiff(a: Project, b: Project, locale: UiLocale = 'zh-TW'):
   if (a.brief.aspect !== b.brief.aspect) changes.push(t(`畫面比例：${a.brief.aspect} ／ ${b.brief.aspect}`, `Aspect ratio: ${a.brief.aspect} / ${b.brief.aspect}`));
   if (a.style.theme !== b.style.theme) changes.push(t('視覺主題不同', 'Visual theme changed'));
   if (a.style.treatment !== b.style.treatment) changes.push(t('影片編排風格不同', 'Film visual treatment changed'));
+  if(a.style.soundtrack!==b.style.soundtrack)changes.push(t('影片配樂不同','Film soundtrack changed'));
+  if(JSON.stringify(a.creator)!==JSON.stringify(b.creator))changes.push(t('內容格式、開場或目標不同','Content format, hook or objective changed'));
   if (a.style.characterInVideo !== b.style.characterInVideo) changes.push(t('角色是否出鏡的設定不同', 'Character visibility in the film changed'));
   if (a.brief.audience !== b.brief.audience) changes.push(t('目標觀眾不同', 'Target audience changed'));
   if (a.brief.goal !== b.brief.goal) changes.push(t('影片目標不同', 'Film goal changed'));

@@ -1,0 +1,133 @@
+{
+  "storyboard": [
+    {
+      "role": "hook",
+      "intentZh": "用一個問題打開好奇心。",
+      "intentEn": "Open a curiosity gap with a question.",
+      "shootZh": "選擇可裁切的細節照片；這是編排，不是假裝辨識物件。",
+      "shootEn": "Choose a detail that can be cropped. This is a composition choice, not object recognition."
+    },
+    {
+      "role": "proof",
+      "intentZh": "只展示線索，暫時延後完整商品資訊。",
+      "intentEn": "Show a visual clue before giving the full product information.",
+      "shootZh": "補拍材質、紋理或商品局部；避免模糊到無法辨識。",
+      "shootEn": "Capture texture, material or a close detail; keep it recognisable."
+    },
+    {
+      "role": "reveal",
+      "intentZh": "以完整畫面回答開場。",
+      "intentEn": "Answer the opening with the full product.",
+      "shootZh": "用完整商品照作為揭曉，保持包裝和主體可見。",
+      "shootEn": "Use a full product image for the reveal and keep its identity visible."
+    },
+    {
+      "role": "cta",
+      "intentZh": "用一個清楚的下一步收尾，不新增優惠或購買承諾。",
+      "intentEn": "Finish with one clear next step without inventing an offer or purchase promise.",
+      "shootZh": "讓商品或品牌清楚入鏡，保留文字空間。",
+      "shootEn": "Keep the product or brand clear and leave room for the final line."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "creator-question-reveal-01",
+      "assetId": "A02",
+      "title": "01 · 開場問題",
+      "lineZh": "如果只看一個細節，你會注意到什麼？",
+      "lineVi": "Nếu chỉ nhìn một chi tiết, bạn sẽ chú ý điều gì?",
+      "duration": 2.2916666666666665,
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pull-out",
+        "intensity": 0.3,
+        "fade": false
+      },
+      "design": {
+        "layout": "quote",
+        "animation": "typewriter",
+        "transition": "cut",
+        "role": "hook"
+      }
+    },
+    {
+      "id": "creator-question-reveal-02",
+      "assetId": "A03",
+      "title": "02 · 核准資訊",
+      "lineZh": "靠近一點，再看一眼",
+      "lineVi": "Lại gần hơn, nhìn thêm một lần",
+      "duration": 3,
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "push-in",
+        "intensity": 0.3,
+        "fade": false
+      },
+      "design": {
+        "layout": "detail",
+        "animation": "fade",
+        "transition": "wipe",
+        "role": "proof"
+      }
+    },
+    {
+      "id": "creator-question-reveal-03",
+      "assetId": "A01",
+      "title": "03 · 主角揭曉",
+      "lineZh": "青檸氣泡飲",
+      "lineVi": "青檸氣泡飲",
+      "duration": 4.083333333333333,
+      "sourceIds": [
+        "F02",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pull-out",
+        "intensity": 0.3,
+        "fade": false
+      },
+      "design": {
+        "layout": "hero",
+        "animation": "rise",
+        "transition": "fade",
+        "role": "reveal"
+      }
+    },
+    {
+      "id": "creator-question-reveal-04",
+      "assetId": "A05",
+      "title": "04 · 下一步",
+      "lineZh": "你先注意到哪個細節？",
+      "lineVi": "Bạn đã chú ý chi tiết nào trước?",
+      "duration": 2.625,
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pan-left",
+        "intensity": 0.3,
+        "fade": false
+      },
+      "design": {
+        "layout": "end-card",
+        "animation": "rise",
+        "transition": "fade",
+        "role": "cta"
+      }
+    }
+  ]
+}

@@ -2,9 +2,9 @@
 
 NCKU · P16157038 · Thạc sĩ năm nhất ngành Hệ thống · 陳世豐
 
-Phiên bản báo cáo: v11, ngày 07/12/2026. Bản phát hành và kết quả kiểm chứng được đối chiếu theo commit trong kho mã và [hồ sơ nghiệm thu](acceptance.md).
+Phiên bản báo cáo: v12, ngày 07/12/2026. Bản phát hành và kết quả kiểm chứng được đối chiếu theo commit trong kho mã và [hồ sơ nghiệm thu](acceptance.md).
 
-Bản chạy công khai: [ClipPilot Studio](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site)
+Bản chạy công khai: [ClipPilot Studio](https://p16157038-max.github.io/clippilot-studio-final/?view=creator)
 
 Mã nguồn và hướng dẫn chạy: [GitHub · clippilot-studio-final](https://github.com/p16157038-max/clippilot-studio-final)
 
@@ -74,6 +74,14 @@ Nút “影片風格 / Choose film style” cạnh xem trước cho phép so sá
 
 “使用自己的照片排列分鏡 / Arrange my photos across scenes” xếp ảnh riêng lần lượt theo thứ tự tải, có lưu phiên bản trước và giải thích rõ khi cần lặp ảnh. Hướng mới ưu tiên ảnh riêng đã gán rồi các ảnh riêng còn lại; khi có ảnh riêng, ảnh mẫu bị loại khỏi danh sách đề xuất. Nhánh mô hình cũng giới hạn danh sách ảnh và từ chối kết quả còn dùng ảnh mẫu bị loại sau lần sửa được phép. Các thao tác này không được mô tả là hiểu nội dung ảnh hay sinh cảnh quay mới. [Thiết kế và minh chứng](creative-variation-v11.md).
 
+### 4.3 Từ lựa chọn bố cục sang công việc của người sáng tạo nội dung
+
+Việc tiếp tục xem thành phẩm cho thấy ba bố cục chưa tạo được lý do đủ mạnh để chọn ClipPilot. v12 đưa nhiệm vụ chính về lập nội dung sản phẩm: chọn mục tiêu truyền thông, dùng dữ kiện đã duyệt và ảnh gốc để đề xuất góc khai thác, chỉ ra mỗi cảnh cần nói gì, còn thiếu tư liệu nào và cách hoàn thành các bản dựng khác nhau. Định hướng được đối chiếu với tài liệu chính thức của CapCut, Canva và Descript; chưa phải lợi thế thị trường đã được nghiên cứu chứng minh. [Vấn đề và quyết định sản phẩm](creator-product-v12.md).
+
+Creator có mười hai cấu trúc nội dung với cách chia cảnh, thời gian, ba hook và lời kết theo mục đích riêng. Người dùng gán vai trò ảnh, xem đề xuất độc lập, chỉ dẫn quay và nguồn từng cảnh rồi áp dụng, chỉnh tiếp hoặc xuất để so sánh. Tám cách trình bày từng cảnh gồm toàn ảnh, chi tiết, hai ảnh, poster, câu hỏi, bước thực hiện, đối chiếu và kết thúc; cách chữ xuất hiện và vào khung cũng sửa được. Trước–sau, đối chiếu và hướng dẫn thao tác yêu cầu tư liệu cùng mô tả đã duyệt; thiếu dữ liệu phải hiển thị phần cần bổ sung, không bịa kết quả hoặc trải nghiệm khách hàng.
+
+Ambient và Pulse là nhạc được tổng hợp bằng công thức xác định tại máy, có điểm nhấn theo ranh giới cảnh. Khi chọn nhạc, MP4 phải có AAC thực; môi trường không hỗ trợ phải báo rõ để đổi cách xuất hoặc bỏ nhạc. ZIP so sánh chứa phim, phụ đề, dự án chỉnh tiếp, mã kiểm tra, kế hoạch quay và bài đăng nháp của từng phương án. Bộ lập nội dung này dùng quy tắc có thể giải thích; chưa hiểu tự do mọi ảnh, sinh cảnh quay thực hay thay thế trình dựng nhiều track.
+
 ## 5. Đạo diễn theo ngữ cảnh, đề xuất có thể so sánh và nhận diện nhân vật
 
 Bộ máy đạo diễn trước tiên đọc các căn cứ có sẵn trong dự án. Mật độ phụ đề tính theo thời lượng từng cảnh, số ký tự Trung và số từ Việt; ảnh lặp so nguồn ảnh thay vì chỉ so asset ID. Thời điểm sản phẩm/giá xuất hiện được xác định bằng tên đầy đủ và số tiền có đơn vị trong phụ đề. Tiêu đề cảnh và tên ảnh chỉ là dấu hiệu văn bản của chi tiết hoặc bối cảnh, không được mô tả thành khả năng hiểu nội dung ảnh. Vì vậy, gợi ý trở lại được cảnh, số liệu hoặc dòng chữ cụ thể, không dùng điểm thẩm mỹ hay dự báo lượt xem thiếu căn cứ.
@@ -110,13 +118,15 @@ Atelier còn dựng phim nhân vật từ cùng mô hình và bộ điều khi�
 
 ## 6. Nhiều bản giao từ một bản gốc
 
-Khi dựng một bản, Project được cố định thành snapshot; thời lượng từng cảnh chuyển thành số khung nguyên ở 24fps. MP4 và SRT dùng cùng ranh giới cộng dồn. Trình duyệt dùng Canvas, WebCodecs AVC và mp4-muxer; khi không hỗ trợ có đường Pillow/FFmpeg cục bộ. Cả hai đọc chuyển động, cường độ, mờ dần và tùy chọn nhân vật của từng cảnh. Ba kích thước là 720×1280, 720×720 và 1280×720. Tệp xuất hiện không có âm thanh; giọng đọc giao diện và thiết lập nhịp không thêm thuyết minh/nhạc vào video.
+Khi dựng một bản, Project được cố định thành snapshot; thời lượng từng cảnh chuyển thành số khung nguyên ở 24fps. MP4 và SRT dùng cùng ranh giới cộng dồn. Trình duyệt dùng Canvas, WebCodecs AVC và mp4-muxer; khi không hỗ trợ có đường Pillow/FFmpeg cục bộ. Cả hai đọc chuyển động, cường độ, mờ dần, thiết kế và tùy chọn nhân vật từng cảnh. Ba kích thước là 720×1280, 720×720 và 1280×720. v12 thêm AAC khi chọn nhạc gốc; không chọn thì giữ phim im lặng. Giọng đọc giao diện vẫn không phải voiceover xuất ra. Trình duyệt thiếu AAC phải báo để chọn không nhạc hoặc dùng bộ dựng tại máy, không tự bỏ âm thanh.
 
 Bộ nội dung không kéo giãn video đã hoàn thành. Bản dọc và ngang vẽ lại ảnh, phụ đề và thương hiệu theo bố cục mới; bản vuông chọn từ các cảnh đã biên tập để làm câu chuyện ngắn trọng tâm sản phẩm, giá và thương hiệu. Chữ, ID cảnh và nguồn được giữ; từng bản cho chỉnh thời lượng/bài đăng và vẫn kiểm tra giá/nguồn. Chuyển thể không tự thêm dữ kiện hoặc khuyến mại, không gọi mô hình.
 
 Mỗi bản có video, phụ đề, Project và manifest; bộ chung thêm bản gốc, quan hệ chuyển thể và bài đăng. ZIP lưu parent snapshot hash, output hash và hash tệp để đối chiếu gốc/đầu ra. Các bản được dựng lần lượt để kiểm soát bộ nhớ; khi hủy/lỗi giữ các bản đã xong. Hệ thống chỉ giao tệp, không tự đăng mạng xã hội; quy cách đăng thực tế cần kiểm tra riêng.
 
 ## 7. Kiểm chứng thực tế và kiến thức được áp dụng
+
+v12 chạy lại **353 kiểm tra**: 261 frontend trong 19 nhóm và 92 backend, không lỗi, backend không bỏ qua; bản dựng chính thức đạt. Ba phương án dùng cùng ảnh gốc và dữ kiện sản phẩm, gồm hỏi rồi reveal, remix ảnh và giá trước. Kiểm chứng yêu cầu khác mở đầu, lời kết, chuỗi vai trò, chuỗi bố cục và phân bổ thời gian. Mỗi phim 720×1280, 24fps, 12 giây, lần lượt bốn/sáu/bốn cảnh; H.264 và AAC thực được giải mã đầy đủ, snapshot và hash khớp, ZIP so sánh được kiểm tra. Kiểm tra nội dung còn dùng sản phẩm ngoài đồ uống, thiếu chứng cứ và ảnh trùng nguồn. Thao tác trình duyệt, AAC trong trình duyệt, hình ảnh điện thoại và đánh giá sáng tạo của người dùng mục tiêu chưa hoàn tất; bằng chứng nguyên sinh và các lần trình duyệt trước có phạm vi riêng. [Đối chiếu thành phẩm](evidence/creator-campaign-v12/verification.json), [video thực](evidence/creator-campaign-v12/different-content-cuts.mp4), [kiểm tra](evidence/creator-campaign-v12/test-summary.json).
 
 Lần v11 chạy lại **288 kiểm tra**: 212 frontend trong 15 nhóm và 76 backend, không lỗi, backend không bỏ qua; TypeScript và bản dựng chính thức đạt. Giữ nguyên năm ảnh mẫu, chữ, nguồn, thứ tự và thời lượng, chỉ đổi cách trình bày, bộ dựng nguyên sinh của dự án đã xuất ba phim H.264 không âm thanh, mỗi phim 720×1280, 24fps, 240 khung và 10 giây. Cả ba giải mã toàn bộ, mỗi phim có 240 khung khác nhau; mã kiểm tra và snapshot khớp, byte SRT giống nhau. Năm mươi tư mẫu cấu hình đối chiếu vùng bố trí giữa trình duyệt và bộ dựng nguyên sinh; font có thể được vẽ khác theo môi trường. Bộ chọn phong cách cùng ba bố cục xem trước thực đã được quan sát trong trình duyệt, nhưng quyền truy cập trình duyệt sau đó không còn, nên chưa hoàn tất kiểm tra điện thoại và tải MP4 bằng trình duyệt cho các phong cách mới. [Ba phim cùng đầu vào](evidence/film-treatments-v11/same-input-comparison.mp4), [khung hình thực](evidence/film-treatments-v11/same-input-comparison.jpg), [đối chiếu tệp](evidence/film-treatments-v11/verification.json) và [tổng hợp kiểm tra](evidence/film-treatments-v11/test-summary.json) lưu riêng phạm vi bằng chứng; các kết quả cũ dưới đây không được cộng lại.
 
@@ -174,7 +184,7 @@ Kết quả chứng minh đầu vào xác định hoàn thành quy trình kỹ t
 
 Đóng góp của dự án gồm ba lớp nối với nhau. Thứ nhất, Wiki, nguồn và đề xuất có giới hạn làm nội dung có căn cứ và có thể sửa. Thứ hai, bàn sản xuất tổ chức các công cụ thành nhiệm vụ có bước tiếp theo, kiểm tra ảnh từng cảnh và xác nhận gắn với nội dung hiện tại. Thứ ba, bộ khởi đầu thương hiệu, cẩm nang sản xuất và tệp cùng phiên bản cho phép mang công việc đi và tiếp tục ở hoạt động sau. 小映 dùng danh tính cố định, động tác theo nhiệm vụ và tương tác có thể dừng để phản hồi trạng thái, không có quyền tự ghi đè dữ kiện hay thay quyết định con người. Giá trị tích hợp là giữ nội dung, lý do, tiến độ, lựa chọn và thành phẩm trong cùng dự án; việc giảm thời gian hoàn thành lần đầu hoặc gánh nặng sửa vẫn cần nghiên cứu người dùng.
 
-Giới hạn gồm truy xuất từ vựng chưa bao quát đồng nghĩa, quy tắc chưa bao hết ngữ nghĩa và khác biệt mô hình, mã hóa, WebGL, giọng đọc. Vai trò cảnh được suy từ nhãn chữ, chưa hiểu ảnh; ngưỡng đọc/thứ tự không chứng minh phản ứng khán giả. Camera chỉ lấy ảnh, chưa dựng video nguồn hay tự đăng mạng xã hội; nhịp không phân tích/thêm nhạc, tệp xuất vẫn không có âm thanh. 小映 diễn bằng khớp lập trình, chưa có bắt chuyển động, hiểu cảm xúc người dùng, đồng bộ âm vị hoặc bảo đảm fps cố định. Mô hình trực tiếp và atlas video có phạm vi nghiệm thu riêng. Dịch vụ dành cho một người ở máy cục bộ, chưa có nhiều tài khoản/đồng bộ đám mây. API thật, camera vật lý và nghiên cứu người dùng còn cần kiểm chứng.
+Giới hạn gồm truy xuất từ vựng chưa bao quát đồng nghĩa, quy tắc chưa bao hết ngữ nghĩa và khác biệt mô hình, mã hóa, WebGL, giọng đọc. Vai trò cảnh được suy từ nhãn chữ, chưa hiểu ảnh; ngưỡng đọc/thứ tự không chứng minh phản ứng khán giả. Camera chỉ lấy ảnh, chưa dựng video nguồn hay tự đăng mạng xã hội; nhạc mới được tổng hợp theo công thức, chưa nhận nhạc riêng, voiceover hoặc phân tích bài nhạc. 小映 diễn bằng khớp lập trình, chưa có bắt chuyển động, hiểu cảm xúc người dùng, đồng bộ âm vị hoặc bảo đảm fps cố định. Mô hình trực tiếp và atlas video có phạm vi nghiệm thu riêng. Dịch vụ dành cho một người ở máy cục bộ, chưa có nhiều tài khoản/đồng bộ đám mây. API thật, camera vật lý và nghiên cứu người dùng còn cần kiểm chứng.
 
 Trước thương mại hóa cần xác minh người mới có hoàn thành được video đầu bằng sản phẩm riêng, có phân biệt lỗi bắt buộc với gợi ý hay không, và người nhận bàn giao có tiếp tục được từ cẩm nang. Nếu bổ sung mô hình trả phí hoặc dịch vụ đám mây nhiều người, dự án còn cần tài khoản và cách ly dữ liệu, giới hạn chi phí, lưu/xóa dữ liệu, giám sát và sao lưu. Đây là điều kiện kỹ thuật và nghiên cứu trước vận hành, chưa thể suy ra từ độ hoàn thiện giao diện.
 

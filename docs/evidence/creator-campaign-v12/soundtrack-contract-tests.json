@@ -1,0 +1,34 @@
+{
+  "passed": 7,
+  "total": 7,
+  "cases": [
+    {
+      "name": "legacy soundtrack selection stays absent and produces silence",
+      "passed": true
+    },
+    {
+      "name": "two original scores are bounded, audible, deterministic and genuinely different",
+      "passed": true
+    },
+    {
+      "name": "score accents follow quantized scene boundaries rather than just fixed template timing",
+      "passed": true
+    },
+    {
+      "name": "standalone WAV contains exactly the project duration and valid PCM header",
+      "passed": true
+    },
+    {
+      "name": "creative fields survive portable project import without dropping secondary photos",
+      "passed": true
+    },
+    {
+      "name": "malformed creator fields are rejected instead of disappearing during import",
+      "passed": true
+    },
+    {
+      "name": "invalid duration and sample rate cannot allocate unbounded audio",
+      "passed": true
+    }
+  ]
+}

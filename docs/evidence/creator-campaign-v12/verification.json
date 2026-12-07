@@ -1,0 +1,518 @@
+{
+  "sourcePreserved": true,
+  "differentHooks": true,
+  "differentClosings": true,
+  "differentSceneRoles": true,
+  "differentSceneLayouts": true,
+  "differentRhythms": true,
+  "allIdeas": [
+    {
+      "id": "question-reveal",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "proof",
+        "reveal",
+        "cta"
+      ],
+      "layouts": [
+        "quote",
+        "detail",
+        "hero",
+        "end-card"
+      ],
+      "durations": [
+        2.2916666666666665,
+        3,
+        4.083333333333333,
+        2.625
+      ],
+      "hook": "如果只看一個細節，你會注意到什麼？"
+    },
+    {
+      "id": "bold-hook",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "reveal",
+        "proof",
+        "proof",
+        "cta"
+      ],
+      "layouts": [
+        "poster",
+        "hero",
+        "split",
+        "quote",
+        "end-card"
+      ],
+      "durations": [
+        2,
+        2.375,
+        2.9166666666666665,
+        2.1666666666666665,
+        2.5416666666666665
+      ],
+      "hook": "先用一眼，認識今天的主角。"
+    },
+    {
+      "id": "brand-postcard",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "reveal",
+        "proof",
+        "cta"
+      ],
+      "layouts": [
+        "quote",
+        "poster",
+        "split",
+        "end-card"
+      ],
+      "durations": [
+        3.125,
+        2.6666666666666665,
+        3.5833333333333335,
+        2.625
+      ],
+      "hook": "這一張畫面，想留給誰？"
+    },
+    {
+      "id": "photo-remix",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "proof",
+        "proof",
+        "reveal",
+        "proof",
+        "cta"
+      ],
+      "layouts": [
+        "split",
+        "split",
+        "detail",
+        "hero",
+        "quote",
+        "end-card"
+      ],
+      "durations": [
+        1.7916666666666667,
+        1.8333333333333333,
+        2,
+        2.625,
+        1.7916666666666667,
+        1.9583333333333333
+      ],
+      "hook": "同一件商品，換幾個角度看看。"
+    },
+    {
+      "id": "one-photo-story",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "proof",
+        "reveal",
+        "cta"
+      ],
+      "layouts": [
+        "hero",
+        "detail",
+        "hero",
+        "end-card"
+      ],
+      "durations": [
+        2.6666666666666665,
+        3.3333333333333335,
+        3.75,
+        2.25
+      ],
+      "hook": "一張照片，能說清楚什麼？"
+    },
+    {
+      "id": "detail-study",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "proof",
+        "reveal",
+        "cta"
+      ],
+      "layouts": [
+        "detail",
+        "split",
+        "hero",
+        "end-card"
+      ],
+      "durations": [
+        2.875,
+        3.75,
+        3.125,
+        2.25
+      ],
+      "hook": "靠近一點，先看細節。"
+    },
+    {
+      "id": "everyday-pov",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "reveal",
+        "proof",
+        "cta"
+      ],
+      "layouts": [
+        "quote",
+        "split",
+        "detail",
+        "end-card"
+      ],
+      "durations": [
+        2.9166666666666665,
+        3.0416666666666665,
+        3.5416666666666665,
+        2.5
+      ],
+      "hook": "如果這是你的日常片刻？"
+    },
+    {
+      "id": "price-first",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "proof",
+        "choice",
+        "cta"
+      ],
+      "layouts": [
+        "poster",
+        "detail",
+        "split",
+        "end-card"
+      ],
+      "durations": [
+        3.0416666666666665,
+        3.4166666666666665,
+        2.9583333333333335,
+        2.5833333333333335
+      ],
+      "hook": "先看價格，再決定要不要繼續看。\n青檸氣泡飲 · NT$60"
+    },
+    {
+      "id": "decision-checklist",
+      "ready": true,
+      "missing": [],
+      "roles": [
+        "hook",
+        "reveal",
+        "proof",
+        "choice",
+        "cta"
+      ],
+      "layouts": [
+        "quote",
+        "steps",
+        "steps",
+        "steps",
+        "end-card"
+      ],
+      "durations": [
+        2.0833333333333335,
+        2.375,
+        2.9583333333333335,
+        2.4583333333333335,
+        2.125
+      ],
+      "hook": "選擇之前，你想先知道什麼？"
+    },
+    {
+      "id": "hands-on-guide",
+      "ready": false,
+      "missing": [
+        {
+          "role": "process",
+          "messageZh": "請將一張原始照片標記為「過程」。",
+          "messageEn": "Tag an original photo as “process”."
+        },
+        {
+          "role": "process-facts",
+          "messageZh": "需要至少兩筆不同的核准步驟資料，才能製作兩步教學。",
+          "messageEn": "Provide at least two distinct approved process steps for the two-step guide."
+        },
+        {
+          "role": "process-photos",
+          "messageZh": "兩步教學需要兩張不同的過程照片，分別對應兩個步驟。",
+          "messageEn": "The two-step guide needs two distinct process photos, one for each step."
+        }
+      ],
+      "roles": [
+        "hook",
+        "process",
+        "process",
+        "proof",
+        "cta"
+      ],
+      "layouts": [
+        "poster",
+        "steps",
+        "detail",
+        "split",
+        "end-card"
+      ],
+      "durations": [
+        1.8333333333333333,
+        2.875,
+        3.0833333333333335,
+        2.2083333333333335,
+        2
+      ],
+      "hook": "這件事，從哪一步開始？"
+    },
+    {
+      "id": "before-after",
+      "ready": false,
+      "missing": [
+        {
+          "role": "before",
+          "messageZh": "請將一張原始照片標記為「前」。",
+          "messageEn": "Tag an original photo as “before”."
+        },
+        {
+          "role": "after",
+          "messageZh": "請將一張原始照片標記為「後」。",
+          "messageEn": "Tag an original photo as “after”."
+        },
+        {
+          "role": "comparison-fact",
+          "messageZh": "加入一筆已核准的對照說明，避免只靠兩張圖宣稱效果或優劣。",
+          "messageEn": "Add an approved comparison description instead of inferring a result or winner from photos alone."
+        }
+      ],
+      "roles": [
+        "hook",
+        "problem",
+        "reveal",
+        "proof",
+        "cta"
+      ],
+      "layouts": [
+        "poster",
+        "hero",
+        "hero",
+        "comparison",
+        "end-card"
+      ],
+      "durations": [
+        2,
+        2.2916666666666665,
+        2.5416666666666665,
+        3.0416666666666665,
+        2.125
+      ],
+      "hook": "把前後放在一起，看看實際差別。"
+    },
+    {
+      "id": "side-by-side",
+      "ready": false,
+      "missing": [
+        {
+          "role": "alternative",
+          "messageZh": "請將一張原始照片標記為「比較對象」。",
+          "messageEn": "Tag an original photo as “alternative”."
+        },
+        {
+          "role": "comparison-fact",
+          "messageZh": "加入一筆已核准的對照說明，避免只靠兩張圖宣稱效果或優劣。",
+          "messageEn": "Add an approved comparison description instead of inferring a result or winner from photos alone."
+        }
+      ],
+      "roles": [
+        "hook",
+        "reveal",
+        "proof",
+        "choice",
+        "cta"
+      ],
+      "layouts": [
+        "comparison",
+        "split",
+        "comparison",
+        "quote",
+        "end-card"
+      ],
+      "durations": [
+        2.2083333333333335,
+        2.3333333333333335,
+        3.0416666666666665,
+        2.2916666666666665,
+        2.125
+      ],
+      "hook": "放在一起，你會先看哪裡？"
+    }
+  ],
+  "selected": [
+    {
+      "id": "question-reveal",
+      "title": "Question → reveal",
+      "hook": "如果只看一個細節，你會注意到什麼？",
+      "closing": "你先注意到哪個細節？",
+      "roles": [
+        "hook",
+        "proof",
+        "reveal",
+        "cta"
+      ],
+      "layouts": [
+        "quote",
+        "detail",
+        "hero",
+        "end-card"
+      ],
+      "animations": [
+        "typewriter",
+        "fade",
+        "rise",
+        "rise"
+      ],
+      "durations": [
+        2.2916666666666665,
+        3,
+        4.083333333333333,
+        2.625
+      ],
+      "video": {
+        "width": 720,
+        "height": 1280,
+        "fps": 24,
+        "frames": 288,
+        "duration": 12.0,
+        "codec": "H.264",
+        "audio": "aac"
+      },
+      "audioRms": 0.04005890321312184,
+      "audioDecodedSamples": 576000,
+      "fullyDecoded": true,
+      "hashes": {
+        "film.mp4": "51bfac8580f182b7a398a9709711cc1160e3013796527e592b7830338e625819",
+        "subtitles.srt": "d684b0d0cbe76a6a026a0df2cb78d5c23b116842be84e4894318b3a69ac59d99",
+        "project.json": "08e87d097d77f6dcaa42fb67242a77be65ec15cb42fb99128e35994620aa08d7"
+      },
+      "snapshotSha256": "08e87d097d77f6dcaa42fb67242a77be65ec15cb42fb99128e35994620aa08d7"
+    },
+    {
+      "id": "photo-remix",
+      "title": "Photo remix",
+      "hook": "同一件商品，換幾個角度看看。",
+      "closing": "哪個角度，讓你想再看一次？",
+      "roles": [
+        "hook",
+        "proof",
+        "proof",
+        "reveal",
+        "proof",
+        "cta"
+      ],
+      "layouts": [
+        "split",
+        "split",
+        "detail",
+        "hero",
+        "quote",
+        "end-card"
+      ],
+      "animations": [
+        "pop",
+        "pop",
+        "rise",
+        "fade",
+        "typewriter",
+        "rise"
+      ],
+      "durations": [
+        1.7916666666666667,
+        1.8333333333333333,
+        2,
+        2.625,
+        1.7916666666666667,
+        1.9583333333333333
+      ],
+      "video": {
+        "width": 720,
+        "height": 1280,
+        "fps": 24,
+        "frames": 288,
+        "duration": 12.0,
+        "codec": "H.264",
+        "audio": "aac"
+      },
+      "audioRms": 0.035946686049949446,
+      "audioDecodedSamples": 576000,
+      "fullyDecoded": true,
+      "hashes": {
+        "film.mp4": "a7ae7ed0bb64cd7653069743f332f2f1068f2ae8880d0d8e6fa0a1451fa11e52",
+        "subtitles.srt": "a3fea644953d87f6c920f039389ba59d6ddf711743e35dd897a353e90c02c907",
+        "project.json": "11ed3f40f6a93d3804cb07d4e58ea0cb32ca3b5bb602e43b2a0e665a9a961a0c"
+      },
+      "snapshotSha256": "11ed3f40f6a93d3804cb07d4e58ea0cb32ca3b5bb602e43b2a0e665a9a961a0c"
+    },
+    {
+      "id": "price-first",
+      "title": "Price first, then decide",
+      "hook": "先看價格，再決定要不要繼續看。\n青檸氣泡飲 · NT$60",
+      "closing": "記下售價，再認識青檸氣泡飲",
+      "roles": [
+        "hook",
+        "proof",
+        "choice",
+        "cta"
+      ],
+      "layouts": [
+        "poster",
+        "detail",
+        "split",
+        "end-card"
+      ],
+      "animations": [
+        "pop",
+        "rise",
+        "typewriter",
+        "rise"
+      ],
+      "durations": [
+        3.0416666666666665,
+        3.4166666666666665,
+        2.9583333333333335,
+        2.5833333333333335
+      ],
+      "video": {
+        "width": 720,
+        "height": 1280,
+        "fps": 24,
+        "frames": 288,
+        "duration": 12.0,
+        "codec": "H.264",
+        "audio": "aac"
+      },
+      "audioRms": 0.0356854358650707,
+      "audioDecodedSamples": 576000,
+      "fullyDecoded": true,
+      "hashes": {
+        "film.mp4": "251228dfb9daa70bec4474eaabb06f8c2a91765e800969779e53c4b80585fc79",
+        "subtitles.srt": "72c38780c0322e0ee217aff05e7db79f386a6e29caaa5fcd9a3bc3f477d574b2",
+        "project.json": "6acac82d01312671d1857b14a444ff715cd27b2fa183120e8564fd0f314beb64"
+      },
+      "snapshotSha256": "6acac82d01312671d1857b14a444ff715cd27b2fa183120e8564fd0f314beb64"
+    }
+  ],
+  "browserFinalVerification": false,
+  "scope": "Native full creator campaign output with actual AAC. Browser preview/multi-export interaction and target-user evaluation not completed. Original procedural instrumental, no voiceover or text-to-footage model."
+}

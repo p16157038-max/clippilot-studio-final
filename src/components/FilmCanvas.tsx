@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../lib/assetUrl';
 import { useEffect, useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import type { Project, Scene } from '../types';
@@ -15,7 +16,7 @@ function loadImage(src: string) {
     image.decoding = 'async';
     image.onload = () => resolve(image);
     image.onerror = () => { images.delete(src); reject(new Error('image-read')); };
-    image.src = src;
+    image.src = publicAssetUrl(src);
   });
   images.set(src, promise);
   return promise;
@@ -35,13 +36,15 @@ export default function FilmCanvas({ project, scene, time }: { project: Project;
       if (!asset) { setError(t("本幕尚未選擇圖片，請在影像素材中選擇。", "This scene has no image yet. Choose one from your image assets.")); setLoading(false); return; }
       try {
         const image = await loadImage(asset.src);
+        const secondaryAsset=project.assets.find(row=>row.id===scene.design?.secondaryAssetId);
+        const secondary=secondaryAsset?await loadImage(secondaryAsset.src):undefined;
         const character = project.style.characterInVideo ? await loadImage(HW12_CHARACTER.atlas).catch(() => loadImage(HW12_CHARACTER.fallback)) : undefined;
         await document.fonts.ready;
         if (stale || !canvas.current) return;
         const context = canvas.current.getContext('2d', { alpha: false });
         if (!context) throw new Error(t("瀏覽器無法建立預覽畫布。", "The browser could not create a preview canvas."));
         const progress = sceneProgressAtTime(project, scene.id, time);
-        drawFrame(context, project, scene, image, width, height, progress, character);
+        drawFrame(context, project, scene, image, width, height, progress, character,secondary);
         setError(''); setLoading(false);
       } catch (cause) { if (!stale) { setError(cause instanceof Error && cause.message === "image-read" ? t("無法讀取這張圖片，請在影像素材中更換。", "This image could not be loaded. Replace it in your image assets.") : cause instanceof Error ? cause.message : t("預覽讀取失敗。", "The preview could not be loaded.")); setLoading(false); } }
     }

@@ -1,0 +1,198 @@
+{
+  "storyboard": [
+    {
+      "role": "hook",
+      "intentZh": "以短句定義這是一組視覺重組。",
+      "intentEn": "Establish a visual remix with a short opening.",
+      "shootZh": "準備不同角度；只有一張照片時會明確循環裁切。",
+      "shootEn": "Prepare different angles; a single photo will be reused rather than faking extra footage."
+    },
+    {
+      "role": "proof",
+      "intentZh": "切換照片與文字比例，形成第一個反差。",
+      "intentEn": "Change the balance of photo and type for the first contrast.",
+      "shootZh": "使用與主視覺不同景別的照片。",
+      "shootEn": "Use a different shot scale from the hero image."
+    },
+    {
+      "role": "proof",
+      "intentZh": "用近景改變尺度，而非僅更換顏色。",
+      "intentEn": "Change scale with a close view rather than a recolour.",
+      "shootZh": "細節圖應仍能辨識商品關係。",
+      "shootEn": "Keep the relationship between the detail and product recognisable."
+    },
+    {
+      "role": "reveal",
+      "intentZh": "在快切後給完整商品一個較長停留。",
+      "intentEn": "Give the whole product a longer hold after quick cuts.",
+      "shootZh": "完整畫面保持主體，不再連續裁切。",
+      "shootEn": "Hold the full product without another abrupt crop."
+    },
+    {
+      "role": "proof",
+      "intentZh": "以品牌短停頓改變節奏。",
+      "intentEn": "Use a brief brand hold to break the rhythm.",
+      "shootZh": "背景可以簡化，確保品牌名稱可讀。",
+      "shootEn": "Simplify the background so the brand name can be read."
+    },
+    {
+      "role": "cta",
+      "intentZh": "用一個清楚的下一步收尾，不新增優惠或購買承諾。",
+      "intentEn": "Finish with one clear next step without inventing an offer or purchase promise.",
+      "shootZh": "讓商品或品牌清楚入鏡，保留文字空間。",
+      "shootEn": "Keep the product or brand clear and leave room for the final line."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "creator-photo-remix-01",
+      "assetId": "A01",
+      "title": "01 · 開場問題",
+      "lineZh": "同一件商品，換幾個角度看看。",
+      "lineVi": "Một sản phẩm, thử nhìn từ vài góc khác nhau.",
+      "duration": 1.7916666666666667,
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pull-out",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "split",
+        "animation": "pop",
+        "transition": "cut",
+        "role": "hook",
+        "secondaryAssetId": "A02"
+      }
+    },
+    {
+      "id": "creator-photo-remix-02",
+      "assetId": "A04",
+      "title": "02 · 核准資訊",
+      "lineZh": "換一個角度，看見主角",
+      "lineVi": "Đổi góc nhìn, ngắm nhân vật chính",
+      "duration": 1.8333333333333333,
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pan-left",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "split",
+        "animation": "pop",
+        "transition": "wipe",
+        "role": "proof",
+        "secondaryAssetId": "A01"
+      }
+    },
+    {
+      "id": "creator-photo-remix-03",
+      "assetId": "A02",
+      "title": "03 · 核准資訊",
+      "lineZh": "靠近一點，再看一眼",
+      "lineVi": "Lại gần hơn, nhìn thêm một lần",
+      "duration": 2,
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "push-in",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "detail",
+        "animation": "rise",
+        "transition": "cut",
+        "role": "proof"
+      }
+    },
+    {
+      "id": "creator-photo-remix-04",
+      "assetId": "A05",
+      "title": "04 · 主角揭曉",
+      "lineZh": "青檸氣泡飲",
+      "lineVi": "青檸氣泡飲",
+      "duration": 2.625,
+      "sourceIds": [
+        "F02",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pan-left",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "hero",
+        "animation": "fade",
+        "transition": "wipe",
+        "role": "reveal"
+      }
+    },
+    {
+      "id": "creator-photo-remix-05",
+      "assetId": "A04",
+      "title": "05 · 核准資訊",
+      "lineZh": "晴青飲所",
+      "lineVi": "晴青飲所",
+      "duration": 1.7916666666666667,
+      "sourceIds": [
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pull-out",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "quote",
+        "animation": "typewriter",
+        "transition": "cut",
+        "role": "proof"
+      }
+    },
+    {
+      "id": "creator-photo-remix-06",
+      "assetId": "A01",
+      "title": "06 · 下一步",
+      "lineZh": "哪個角度，讓你想再看一次？",
+      "lineVi": "Góc nhìn nào khiến bạn muốn xem lại?",
+      "duration": 1.9583333333333333,
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pan-left",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "end-card",
+        "animation": "rise",
+        "transition": "fade",
+        "role": "cta"
+      }
+    }
+  ]
+}

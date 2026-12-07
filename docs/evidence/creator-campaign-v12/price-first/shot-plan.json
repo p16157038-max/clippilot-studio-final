@@ -1,0 +1,136 @@
+{
+  "storyboard": [
+    {
+      "role": "hook",
+      "intentZh": "開場直接給售價，避免先看完整片才知道。",
+      "intentEn": "Lead with the price so viewers do not wait until the end.",
+      "shootZh": "使用可以與價格並排的完整商品圖。",
+      "shootEn": "Choose a full product image that leaves room for the price."
+    },
+    {
+      "role": "proof",
+      "intentZh": "補充已確認商品資訊，讓價格有判斷依據。",
+      "intentEn": "Add confirmed product information to support a decision.",
+      "shootZh": "提供實際細節，不能用文案補出不存在的規格。",
+      "shootEn": "Use a real detail instead of inventing a specification."
+    },
+    {
+      "role": "choice",
+      "intentZh": "把決定留給觀眾，不添加折扣壓力。",
+      "intentEn": "Leave the decision with the viewer without inventing a discount or urgency.",
+      "shootZh": "回到商品本身，留足閱讀空間。",
+      "shootEn": "Return to the product and allow enough space for reading."
+    },
+    {
+      "role": "cta",
+      "intentZh": "用一個清楚的下一步收尾，不新增優惠或購買承諾。",
+      "intentEn": "Finish with one clear next step without inventing an offer or purchase promise.",
+      "shootZh": "讓商品或品牌清楚入鏡，保留文字空間。",
+      "shootEn": "Keep the product or brand clear and leave room for the final line."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "creator-price-first-01",
+      "assetId": "A01",
+      "title": "01 · 開場問題",
+      "lineZh": "先看價格，再決定要不要繼續看。\n青檸氣泡飲 · NT$60",
+      "lineVi": "Xem giá trước, rồi quyết định muốn tìm hiểu gì tiếp.\n青檸氣泡飲 · NT$60",
+      "duration": 3.0416666666666665,
+      "sourceIds": [
+        "F03",
+        "F02",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pull-out",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "poster",
+        "animation": "pop",
+        "transition": "cut",
+        "role": "hook"
+      }
+    },
+    {
+      "id": "creator-price-first-02",
+      "assetId": "A02",
+      "title": "02 · 核准資訊",
+      "lineZh": "青檸與氣泡的清爽風味",
+      "lineVi": "Vị chanh và bọt khí tươi mát",
+      "duration": 3.4166666666666665,
+      "sourceIds": [
+        "F04",
+        "F02",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "push-in",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "detail",
+        "animation": "rise",
+        "transition": "wipe",
+        "role": "proof"
+      }
+    },
+    {
+      "id": "creator-price-first-03",
+      "assetId": "A05",
+      "title": "03 · 判斷與選擇",
+      "lineZh": "看清楚，再決定",
+      "lineVi": "Xem rõ rồi quyết định",
+      "duration": 2.9583333333333335,
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pull-out",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "split",
+        "animation": "typewriter",
+        "transition": "cut",
+        "role": "choice",
+        "secondaryAssetId": "A01"
+      }
+    },
+    {
+      "id": "creator-price-first-04",
+      "assetId": "A01",
+      "title": "04 · 下一步",
+      "lineZh": "記下售價，再認識青檸氣泡飲",
+      "lineVi": "Ghi nhận giá rồi tìm hiểu 青檸氣泡飲",
+      "duration": 2.5833333333333335,
+      "sourceIds": [
+        "F03",
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "motion": {
+        "preset": "pan-left",
+        "intensity": 0.7,
+        "fade": false
+      },
+      "design": {
+        "layout": "end-card",
+        "animation": "rise",
+        "transition": "fade",
+        "role": "cta"
+      }
+    }
+  ]
+}

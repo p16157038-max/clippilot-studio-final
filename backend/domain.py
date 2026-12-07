@@ -164,6 +164,8 @@ def validate_project(project: Any, *, render: bool = False) -> dict[str, Any]:
         raise ProjectError("invalid style settings")
     if "treatment" in style and style["treatment"] not in ("cinematic", "editorial", "kinetic"):
         raise ProjectError("style.treatment is unsupported")
+    from .creator_contract import validate_creator_fields
+    validate_creator_fields(frozen, asset_ids)
     if render:
         issues = factual_issues(frozen, scenes)
         if issues:

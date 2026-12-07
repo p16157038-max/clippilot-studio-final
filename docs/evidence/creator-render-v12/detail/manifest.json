@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "renderer": "pillow-ffmpeg",
+  "createdAt": "2026-12-07T07:02:24.777389+00:00",
+  "projectId": "clippilot-qingqing",
+  "snapshotSha256": "3d0c6557cd4bb3d0ab23400522dd13df44b634d35a869c82c12ea73e0329f27f",
+  "files": {
+    "film.mp4": "9bc4625a878865e4624eef7cbacc73d3f15f5f794c6037d833f9d2795a6720f1",
+    "subtitles.srt": "d8168c1eb2848ecbbea63819ea2be0e290be463169d479a1e5f82653d42f1bd5",
+    "project.json": "3d0c6557cd4bb3d0ab23400522dd13df44b634d35a869c82c12ea73e0329f27f"
+  },
+  "assetSha256": {
+    "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6"
+  },
+  "video": {
+    "width": 360,
+    "height": 640,
+    "fps": 24,
+    "frames": 120,
+    "duration": 5.0,
+    "codec": "H.264",
+    "audio": "none"
+  },
+  "soundtrack": null,
+  "subtitleDuration": 5.0,
+  "maximumQuantizationErrorPerSceneSeconds": 0.020833333333333332,
+  "timeline": [
+    {
+      "sceneId": "scene-1",
+      "assetId": "A01",
+      "sourceIds": [
+        "W01"
+      ],
+      "startFrame": 0,
+      "endFrame": 60
+    },
+    {
+      "sceneId": "scene-2",
+      "assetId": "A01",
+      "sourceIds": [
+        "F02"
+      ],
+      "startFrame": 60,
+      "endFrame": 120
+    }
+  ]
+}

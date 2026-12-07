@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "renderer": "pillow-ffmpeg",
+  "createdAt": "2026-12-07T07:13:30.580959+00:00",
+  "projectId": "clippilot-qingqing",
+  "snapshotSha256": "6acac82d01312671d1857b14a444ff715cd27b2fa183120e8564fd0f314beb64",
+  "files": {
+    "film.mp4": "251228dfb9daa70bec4474eaabb06f8c2a91765e800969779e53c4b80585fc79",
+    "subtitles.srt": "72c38780c0322e0ee217aff05e7db79f386a6e29caaa5fcd9a3bc3f477d574b2",
+    "project.json": "6acac82d01312671d1857b14a444ff715cd27b2fa183120e8564fd0f314beb64"
+  },
+  "assetSha256": {
+    "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+    "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154",
+    "A05": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+  },
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "frames": 288,
+    "duration": 12.0,
+    "codec": "H.264",
+    "audio": "aac"
+  },
+  "soundtrack": {
+    "mode": "pulse",
+    "source": "original procedural instrumental",
+    "sampleRate": 48000,
+    "channels": 1
+  },
+  "subtitleDuration": 12.0,
+  "maximumQuantizationErrorPerSceneSeconds": 0.020833333333333332,
+  "timeline": [
+    {
+      "sceneId": "creator-price-first-01",
+      "assetId": "A01",
+      "sourceIds": [
+        "F03",
+        "F02",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 0,
+      "endFrame": 73
+    },
+    {
+      "sceneId": "creator-price-first-02",
+      "assetId": "A02",
+      "sourceIds": [
+        "F04",
+        "F02",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 73,
+      "endFrame": 155
+    },
+    {
+      "sceneId": "creator-price-first-03",
+      "assetId": "A05",
+      "sourceIds": [
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 155,
+      "endFrame": 226
+    },
+    {
+      "sceneId": "creator-price-first-04",
+      "assetId": "A01",
+      "sourceIds": [
+        "F03",
+        "F02",
+        "F01",
+        "W01",
+        "W02"
+      ],
+      "startFrame": 226,
+      "endFrame": 288
+    }
+  ]
+}

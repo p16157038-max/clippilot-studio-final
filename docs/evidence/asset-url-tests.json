@@ -1,0 +1,35 @@
+{
+  "suite": "Public asset loading on root and repository subpaths",
+  "passed": 7,
+  "total": 7,
+  "cases": [
+    {
+      "name": "root deployment and Node fallback retain canonical public paths",
+      "passed": true
+    },
+    {
+      "name": "repository subpath resolves both product photos and character atlases",
+      "passed": true
+    },
+    {
+      "name": "repeated resolution never double-prefixes or mutates the original source",
+      "passed": true
+    },
+    {
+      "name": "uploaded data, blob, remote and relative sources are left intact",
+      "passed": true
+    },
+    {
+      "name": "only asset paths are rebased; API, anchor and unrelated paths remain unchanged",
+      "passed": true
+    },
+    {
+      "name": "trailing slash normalization preserves asset query and fragment strings",
+      "passed": true
+    },
+    {
+      "name": "an unexpected remote or query-bearing base cannot redirect canonical sources",
+      "passed": true
+    }
+  ]
+}
