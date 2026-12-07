@@ -5,14 +5,14 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 await fs.mkdir('.qa',{recursive:true});
 await build({entryPoints:['src/lib/creatorFrames.ts'],outfile:'.qa/creator-frames.mjs',bundle:true,platform:'node',format:'esm'});
-const {creatorFramePlan,creatorPhotoFrame,wrapCreatorText,drawCreatorFrame,isSceneDesign,CREATOR_LAYOUTS,CREATOR_ANIMATIONS,CREATOR_TRANSITIONS}=await import(pathToFileURL(path.resolve('.qa/creator-frames.mjs')));
+const {creatorFramePlan,creatorPhotoFrame,wrapCreatorText,drawCreatorFrame,isSceneDesign,CREATOR_LAYOUTS,CREATOR_ANIMATIONS,CREATOR_TRANSITIONS,CAMPAIGN_LOOKS}=await import(pathToFileURL(path.resolve('.qa/creator-frames.mjs')));
 await build({entryPoints:['src/lib/storage.ts'],outfile:'.qa/creator-fit-storage.mjs',bundle:true,platform:'node',format:'esm'});
 const {parseProject}=await import(pathToFileURL(path.resolve('.qa/creator-fit-storage.mjs')));
 const project={schemaVersion:2,id:'creator-frames-fixture',title:'Creator shots',brand:'晴青飲所',product:'青檸氣泡飲',price:60,brief:{audience:'People',goal:'Show a product',tone:'Clear',language:'both',duration:8,aspect:'9:16'},facts:[],wiki:[],assets:[],scenes:[],activeStrategyId:'fixture',style:{theme:'atelier',characterInVideo:true}};
 const scene={id:'S01',assetId:'A01',title:'觀察細節',lineZh:'先看細節，再做選擇',lineVi:'Ngắm chi tiết, rồi lựa chọn',duration:2,sourceIds:[],design:{layout:'hero',animation:'rise',transition:'cut',role:'hook'}};
 project.scenes=[scene,{...scene,id:'S02',design:{...scene.design,role:'process'}}];
 const cases=[];function check(name,fn){fn();cases.push({name,passed:true});}
-function context(){return {calls:[],globalAlpha:1,fillStyle:'',font:'',measureText:text=>({width:Array.from(text).length*14}),createLinearGradient:()=>({addColorStop(){}}),fillRect(...a){this.calls.push(['rect',this.fillStyle,...a]);},drawImage(...a){this.calls.push(['image',...a]);},fillText(...a){this.calls.push(['text',this.globalAlpha,...a]);},strokeRect(...a){this.calls.push(['border',...a]);},save(){},restore(){this.globalAlpha=1;},beginPath(){},rect(){},clip(){}};}
+function context(){return {calls:[],globalAlpha:1,fillStyle:'',font:'',measureText:text=>({width:Array.from(text).length*14}),createLinearGradient:()=>({addColorStop(){}}),fillRect(...a){this.calls.push(['rect',this.fillStyle,...a]);},drawImage(...a){this.calls.push(['image',...a]);},fillText(...a){this.calls.push(['text',this.globalAlpha,...a]);},strokeRect(...a){this.calls.push(['border',...a]);},ellipse(...a){this.calls.push(['ellipse',this.fillStyle,...a]);},fill(){},save(){},restore(){this.globalAlpha=1;},beginPath(){},rect(){},clip(){}};}
 const image={naturalWidth:1000,naturalHeight:1500},secondImage={naturalWidth:1500,naturalHeight:1000};
 const fixtureText=await fs.readFile('examples/qingqing-project.json','utf8');
 const fixtures=[];
@@ -90,9 +90,36 @@ check('Vietnamese and Latin words stay whole, CJK and oversized tokens still wra
   assert.ok(rows.every(row=>Array.from(row).length*14<=width));textWrapFixtures.push({content,width,rows});
  }
 });
+const campaignFixtures=[];
+check('six campaign looks have six distinct photo/caption compositions in every aspect ratio',()=>{
+ for(const[w,h]of[[720,1280],[720,720],[1280,720]]){
+  const signatures=CAMPAIGN_LOOKS.map(look=>{const p={...project,style:{...project.style,campaignLook:look}},plan=creatorFramePlan(p,scene,w,h,.5);assert.equal(plan.campaign.look,look);return JSON.stringify([plan.photo,plan.caption,plan.captionSize]);});
+  assert.equal(new Set(signatures).size,6);
+ }
+});
+check('campaign cards, captions and graphics remain in-frame at entry and settled motion with both originals',()=>{
+ for(const look of CAMPAIGN_LOOKS)for(const[w,h]of[[720,1280],[720,720],[1280,720]])for(const progress of[0,.35,.75])for(const second of[false,true]){
+  const p={...project,style:{...project.style,campaignLook:look}},row={...scene,design:{...scene.design,layout:progress===0?'poster':progress===.35?'end-card':'hero',photoFit:'contain',...(second?{secondaryAssetId:'A02'}:{})}},plan=creatorFramePlan(p,row,w,h,progress);
+  campaignFixtures.push({look,width:w,height:h,scene:row,progress,plan});
+  for(const key of['photo','second','caption','secondary','brand','character']){const b=plan[key];assert.ok(Object.values(b).every(Number.isFinite));assert.ok(b.x>=0&&b.y>=0&&b.x+b.width<=w+1e-6&&b.y+b.height<=h+1e-6,`${look}/${key}/${w}/${progress}`);}
+  const c=context();drawCreatorFrame(c,p,row,image,w,h,progress,second?secondImage:undefined);const photos=c.calls.filter(row=>row[0]==='image');assert.equal(photos.length,(second?2:1)+(look==='midnight-cinema'?1:0));
+  const foreground=photos.slice(look==='midnight-cinema'?1:0);
+  for(const[n,box]of[plan.photo,plan.second].filter(b=>b.width>0).entries()){const call=foreground[n];assert.ok(call[2]>=box.x-1e-6&&call[3]>=box.y-1e-6&&call[2]+call[4]<=box.x+box.width+1e-6&&call[3]+call[5]<=box.y+box.height+1e-6);}
+ }
+});
+check('campaign photo cards and decorative graphics continue moving after the initial entrance',()=>{
+ for(const look of CAMPAIGN_LOOKS){const p={...project,style:{...project.style,campaignLook:look}},a=creatorFramePlan(p,scene,720,1280,.4),b=creatorFramePlan(p,scene,720,1280,.8);assert.notDeepEqual(a.photo,b.photo);assert.notDeepEqual(a.campaign.graphics,b.campaign.graphics);}
+});
+check('campaign hooks, reveals and end cards have distinct staging rather than one fixed scene template',()=>{
+ for(const look of CAMPAIGN_LOOKS)for(const[w,h]of[[720,1280],[720,720],[1280,720]]){
+  const p={...project,style:{...project.style,campaignLook:look}},plans=['poster','hero','end-card'].map(layout=>creatorFramePlan(p,{...scene,design:{...scene.design,layout}},w,h,.5));
+  const signatures=plans.map(plan=>JSON.stringify([plan.photo,plan.caption]));assert.ok(new Set(signatures).size>=2,look);
+ }
+});
 await fs.mkdir('docs/evidence',{recursive:true});
 await fs.writeFile('docs/evidence/creator-frame-geometry.json',JSON.stringify({project,fixtures},null,2));
 await fs.writeFile('docs/evidence/creator-photo-fit-geometry.json',JSON.stringify({fixtures:photoFitFixtures},null,2));
 await fs.writeFile('docs/evidence/creator-text-wrap.json',JSON.stringify({unitWidth:14,fixtures:textWrapFixtures},null,2));
+await fs.writeFile('docs/evidence/campaign-look-geometry.json',JSON.stringify({project,fixtures:campaignFixtures},null,2));
 await fs.writeFile('docs/evidence/creator-frame-tests.json',JSON.stringify({suite:'Creator shot grammars and exact animation semantics',passed:cases.length,total:cases.length,cases},null,2));
 console.log(`${cases.length}/${cases.length} creator frame checks passed`);

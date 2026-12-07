@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 if (ROOT/'backend/.vendor').is_dir():sys.path.insert(0,str(ROOT/'backend/.vendor'))
 from PIL import Image,ImageChops,ImageDraw
-from backend.creator_frames import creator_frame_plan,creator_photo_frame,wrap_creator_text,draw_creator_frame,_photo,_text
+from backend.creator_frames import creator_frame_plan,creator_photo_frame,wrap_creator_text,draw_creator_frame,_photo,_text,CAMPAIGN_LOOKS
 from backend.rendering import render_snapshot,ffmpeg_executable
 from backend.domain import validate_project,ProjectError
 
@@ -50,6 +50,49 @@ def test_browser_native_text_wrap_matches_latin_cjk_newline_and_oversized_sample
     assert len(data['fixtures'])==16
     for row in data['fixtures']:
         assert wrap_creator_text(row['content'],row['width'],lambda text:len(text)*data['unitWidth'])==row['rows']
+
+
+def test_browser_native_campaign_looks_match_all_108_geometry_and_motion_samples():
+    source=json.loads((ROOT/'docs/evidence/campaign-look-geometry.json').read_text('utf-8'))
+    assert len(source['fixtures'])==108
+    def compare(actual,expected):
+        if isinstance(expected,dict):
+            assert actual.keys()==expected.keys()
+            for key,value in expected.items():compare(actual[key],value)
+        elif isinstance(expected,list):
+            assert len(actual)==len(expected)
+            for a,b in zip(actual,expected):compare(a,b)
+        elif isinstance(expected,(int,float)) and not isinstance(expected,bool):assert actual==pytest.approx(expected,abs=1e-7)
+        else:assert actual==expected
+    for row in source['fixtures']:
+        project=deepcopy(source['project']);project['style']['campaignLook']=row['look']
+        compare(creator_frame_plan(project,row['scene'],row['width'],row['height'],row['progress']),row['plan'])
+
+
+@pytest.mark.parametrize('look',CAMPAIGN_LOOKS)
+def test_campaign_looks_render_distinct_pixels_and_continue_photo_motion_after_entry(look):
+    project=sample();project['style']['campaignLook']=look;scene=project['scenes'][0];scene['duration']=5
+    scene['design']['photoFit']='contain';scene['motion']={'preset':'still','intensity':0,'fade':False}
+    original=Image.new('RGB',(240,320),'#eeeccc');draw=ImageDraw.Draw(original)
+    for x in range(0,240,20):draw.rectangle((x,0,x+8,319),fill='#992233' if x%40 else '#23664a')
+    a,_=draw_creator_frame(project,scene,original,(270,480),.3);b,_=draw_creator_frame(project,scene,original,(270,480),.7)
+    difference=ImageChops.difference(a.crop((0,0,270,440)),b.crop((0,0,270,440))).convert('RGB')
+    assert sum(value>12 for value in difference.tobytes())>270*440*.003
+    other=deepcopy(project);other['style'].pop('campaignLook');old,_=draw_creator_frame(other,scene,original,(270,480),.3)
+    assert hashlib.sha256(a.tobytes()).hexdigest()!=hashlib.sha256(old.tobytes()).hexdigest()
+
+
+@pytest.mark.parametrize('look',CAMPAIGN_LOOKS)
+def test_real_campaign_mp4_decodes_all_frames_and_keeps_look_and_original_hashes(look,tmp_path):
+    project=sample();project['style']['campaignLook']=look;project['style']['characterInVideo']=False
+    for scene in project['scenes']:scene['design']['photoFit']='contain'
+    manifest=render_snapshot(project,tmp_path,size_override=(180,320))
+    assert manifest['video']['frames']==120
+    snapshot=json.loads((tmp_path/'project.json').read_text('utf-8'));assert snapshot==project
+    assert snapshot['style']['campaignLook']==look and all(row['design']['photoFit']=='contain' for row in snapshot['scenes'])
+    decoded=subprocess.run([ffmpeg_executable(),'-v','error','-i',str(tmp_path/'film.mp4'),'-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,timeout=30)
+    assert decoded.returncode==0 and len(decoded.stdout)==180*320*3*120
+    assert manifest['assetSha256'] and hashlib.sha256((tmp_path/'film.mp4').read_bytes()).hexdigest()==manifest['files']['film.mp4']
 
 
 def test_native_draw_uses_whole_vietnamese_words_and_shrinks_to_bounded_box(monkeypatch):

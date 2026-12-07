@@ -7,6 +7,10 @@ export interface SceneMotion { preset: MotionPreset; intensity: number; fade: bo
 export interface SceneDesign { layout:'hero'|'detail'|'split'|'poster'|'quote'|'steps'|'comparison'|'end-card';animation:'fade'|'rise'|'typewriter'|'pop';transition:'cut'|'fade'|'wipe';role:'hook'|'problem'|'reveal'|'proof'|'process'|'choice'|'cta';secondaryAssetId?:string;photoFit?:'cover'|'contain' }
 export interface Scene { id: string; assetId: string; title: string; lineZh: string; lineVi: string; duration: number; sourceIds: string[]; motion?: SceneMotion;design?:SceneDesign }
 export type VideoTreatment = 'cinematic' | 'editorial' | 'kinetic';
+export type CampaignLook = 'festive-pop'|'midnight-cinema'|'botanical-editorial'|'playful-stickers'|'graphic-punch'|'catalog-focus';
+export type SoundtrackMode = 'none'|'pulse'|'ambient'|'holiday-bells'|'cinematic-rise'|'botanical-lofi'|'playful-plucks'|'bold-beat';
+export interface MarketingBrief { category:'food'|'botanical'|'general';idea:string;message:string;audienceTension:string;action:string }
+export interface ImportedAudioTrack {name:string;src:string;volume:number;offset:number;loop:boolean}
 export interface Project {
   schemaVersion: 2;
   id: string;
@@ -20,7 +24,9 @@ export interface Project {
   assets: Asset[];
   scenes: Scene[];
   activeStrategyId: string;
-  style: { theme: 'atelier' | 'noir' | 'sage'; characterInVideo: boolean; treatment?: VideoTreatment;soundtrack?:'none'|'pulse'|'ambient' };
+  style: { theme: 'atelier' | 'noir' | 'sage'; characterInVideo: boolean; treatment?: VideoTreatment;soundtrack?:SoundtrackMode;campaignLook?:CampaignLook };
+  marketing?: MarketingBrief;
+  audioTrack?: ImportedAudioTrack;
   creator?: {formatId:string;hookId:string;objective:'awareness'|'consideration'|'action';platform:'reels'|'shorts'|'feed'};
   shoot?: { completedSceneIds: string[]; notes: Record<string, string> };
 }

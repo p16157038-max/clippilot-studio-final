@@ -2,8 +2,18 @@
 from .domain import ProjectError
 
 def validate_creator_fields(project, asset_ids):
-    if 'soundtrack' in project['style'] and project['style']['soundtrack'] not in ('none','pulse','ambient'):
+    if 'audioTrack' in project:
+        from .imported_audio import is_imported_audio
+        if not is_imported_audio(project['audioTrack']):
+            raise ProjectError('Imported audio is invalid')
+    if 'soundtrack' in project['style'] and project['style']['soundtrack'] not in ('none','pulse','ambient','holiday-bells','cinematic-rise','botanical-lofi','playful-plucks','bold-beat'):
         raise ProjectError('style.soundtrack is unsupported')
+    if 'campaignLook' in project['style'] and project['style']['campaignLook'] not in ('festive-pop','midnight-cinema','botanical-editorial','playful-stickers','graphic-punch','catalog-focus'):
+        raise ProjectError('style.campaignLook is unsupported')
+    if 'marketing' in project:
+        brief=project['marketing']
+        if not isinstance(brief,dict) or set(brief)!={'category','idea','message','audienceTension','action'} or brief['category'] not in ('food','botanical','general') or any(not isinstance(brief[k],str) or len(brief[k])>500 for k in ('idea','message','audienceTension','action')):
+            raise ProjectError('marketing brief is invalid')
     if 'creator' in project:
         value=project['creator']
         if not isinstance(value,dict) or set(value)!={'formatId','hookId','objective','platform'}:

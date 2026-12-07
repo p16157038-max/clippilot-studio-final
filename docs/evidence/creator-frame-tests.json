@@ -1,7 +1,7 @@
 {
   "suite": "Creator shot grammars and exact animation semantics",
-  "passed": 15,
-  "total": 15,
+  "passed": 19,
+  "total": 19,
   "cases": [
     {
       "name": "strict design contract accepts all supported combinations and rejects unknown fields or enums",
@@ -61,6 +61,22 @@
     },
     {
       "name": "Vietnamese and Latin words stay whole, CJK and oversized tokens still wrap, explicit lines remain",
+      "passed": true
+    },
+    {
+      "name": "six campaign looks have six distinct photo/caption compositions in every aspect ratio",
+      "passed": true
+    },
+    {
+      "name": "campaign cards, captions and graphics remain in-frame at entry and settled motion with both originals",
+      "passed": true
+    },
+    {
+      "name": "campaign photo cards and decorative graphics continue moving after the initial entrance",
+      "passed": true
+    },
+    {
+      "name": "campaign hooks, reveals and end cards have distinct staging rather than one fixed scene template",
       "passed": true
     }
   ]

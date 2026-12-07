@@ -5,8 +5,9 @@ import { characterFrameIndex, isSceneMotion, motionFrame, sceneFrameProgress } f
 import { HW12_CHARACTER, hw12CharacterFrameIndex } from './character';
 import { drawTreatment, isVideoTreatment } from './treatments';
 import {drawCreatorFrame,isSceneDesign} from './creatorFrames';
-import {isAssetRole,isCreatorSettings,isSoundtrack} from './creator-contract';
+import {isAssetRole,isCreatorSettings,isSoundtrack,isCampaignLook,isMarketingBrief} from './creator-contract';
 import {AUDIO_RATE,synthesizeSoundtrack} from './soundtrack';
+import {isImportedAudio,importedAudioSamples,audioTrackBytes} from './importedAudio';
 import {publicAssetUrl} from './assetUrl';
 import {requireRenderService} from './renderService';
 import animationMetadata from '../../public/assets/character/pip-animation-metadata.json';
@@ -21,6 +22,9 @@ function validateProjectCore(project: Project): { errors: string[]; warnings: st
   if (!project || project.schemaVersion !== 2) return { errors: ['專案格式不支援，請匯入 ClipPilot v2 專案。'], warnings };
   if (project.style && 'treatment' in project.style && !isVideoTreatment(project.style.treatment)) errors.push('影片構圖風格不支援。');
   if(project.style&&'soundtrack'in project.style&&!isSoundtrack(project.style.soundtrack))errors.push('配樂格式不正確。');
+  if(project.style&&'campaignLook'in project.style&&!isCampaignLook(project.style.campaignLook))errors.push('Campaign visual direction is invalid.');
+  if('audioTrack'in project&&!isImportedAudio(project.audioTrack))errors.push('Imported audio is invalid.');
+  if('marketing'in project&&!isMarketingBrief(project.marketing))errors.push('Campaign creative brief is invalid.');
   if('creator'in project&&!isCreatorSettings(project.creator))errors.push('創作企劃格式不正確。');
   if(project.assets?.some(asset=>'role'in asset&&!isAssetRole(asset.role)))errors.push('圖片角色格式不正確。');
   if (!project.title?.trim() || !project.brand?.trim() || !project.product?.trim()) errors.push('請填寫專案名稱、品牌與商品。');
@@ -200,7 +204,7 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
   const config: VideoEncoderConfig = { codec: 'avc1.420028', width, height, bitrate: 4000000, framerate: FPS, latencyMode: 'quality', avc: { format: 'avc' } };
   const supported = await VideoEncoder.isConfigSupported(config);
   if (!supported.supported) return serverExport(snapshot, onProgress, signal);
-  const hasAudio=!!snapshot.style.soundtrack&&snapshot.style.soundtrack!=='none';
+  const hasAudio=!!snapshot.audioTrack||(!!snapshot.style.soundtrack&&snapshot.style.soundtrack!=='none');
   const audioConfig:AudioEncoderConfig={codec:'mp4a.40.2',sampleRate:AUDIO_RATE,numberOfChannels:1,bitrate:96000};
   if(hasAudio&&(!('AudioEncoder'in window)||!('AudioData'in window)||!(await AudioEncoder.isConfigSupported(audioConfig)).supported)){
     try{return await serverExport(snapshot,onProgress,signal);}catch(error){if(signal?.aborted)throw error;throw new Error('此瀏覽器無法編碼 AAC 配樂。請選擇「無配樂」後輸出，或使用附帶的本機服務。 / This browser cannot encode AAC music. Choose No soundtrack or use the included local service.');}
@@ -234,7 +238,7 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
     await encoder.flush();
     if (encoderError) throw encoderError;
     if(hasAudio){
-      const samples=synthesizeSoundtrack(snapshot);let audioError:Error|undefined;
+      const samples=snapshot.audioTrack?await importedAudioSamples(snapshot):synthesizeSoundtrack(snapshot);let audioError:Error|undefined;
       audioEncoder=new AudioEncoder({output:(chunk,meta)=>muxer.addAudioChunk(chunk,meta),error:error=>{audioError=error;}});audioEncoder.configure(audioConfig);
       for(let offset=0;offset<samples.length;offset+=1024){
         if(signal?.aborted)throw new DOMException('已取消輸出，專案仍完整保留。','AbortError');
@@ -249,7 +253,7 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
   } finally { if (encoder.state !== 'closed') encoder.close();if(audioEncoder&&audioEncoder.state!=='closed')audioEncoder.close(); }
   const mp4 = new Blob([target.buffer], { type: 'video/mp4' }), srt = new Blob([buildSrt(snapshot)], { type: 'application/x-subrip;charset=utf-8' }), json = jsonBlob(snapshot);
   const hash = async (blob: Blob) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const manifest = jsonBlob({ schemaVersion: 1, projectId: snapshot.id, title: snapshot.title, createdAt: new Date().toISOString(), engine: 'WebCodecs AVC + mp4-muxer', audio: hasAudio?{codec:'AAC',soundtrack:snapshot.style.soundtrack,sampleRate:AUDIO_RATE,channels:1,source:'original procedural instrumental'}:'silent', width, height, fps: FPS, frames: total, duration: total / FPS, snapshotSha256: await hash(json), files: { 'film.mp4': await hash(mp4), 'subtitles.srt': await hash(srt), 'project.json': await hash(json) }, scenes: tracks.map(t => ({ id: t.scene.id, assetId: t.scene.assetId, sourceIds: t.scene.sourceIds, startFrame: t.startFrame, endFrame: t.endFrame })) });
+  const manifest = jsonBlob({ schemaVersion: 1, projectId: snapshot.id, title: snapshot.title, createdAt: new Date().toISOString(), engine: 'WebCodecs AVC + mp4-muxer', audio: hasAudio?{codec:'AAC',soundtrack:snapshot.audioTrack?'imported':snapshot.style.soundtrack,sampleRate:AUDIO_RATE,channels:1,source:snapshot.audioTrack?'user-provided audio':'original procedural instrumental',...(snapshot.audioTrack?{originalSha256:await hash(new Blob([new Uint8Array(audioTrackBytes(snapshot.audioTrack))]))}:{})}:'silent', width, height, fps: FPS, frames: total, duration: total / FPS, snapshotSha256: await hash(json), files: { 'film.mp4': await hash(mp4), 'subtitles.srt': await hash(srt), 'project.json': await hash(json) }, scenes: tracks.map(t => ({ id: t.scene.id, assetId: t.scene.assetId, sourceIds: t.scene.sourceIds, startFrame: t.startFrame, endFrame: t.endFrame })) });
   const filename = `${snapshot.title.replace(/[<>:"/\\|?*\x00-\x1F]/g, '-').slice(0, 65) || 'ClipPilot'}-${snapshot.brief.aspect.replace(':', 'x')}`;
   onProgress?.(100, '影片、字幕與專案已從同一版本完成');
   return { mp4, srt, json, manifest, filename };

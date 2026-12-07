@@ -441,10 +441,15 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
     if progress:
         progress(97)
     audio_mode=project['style'].get('soundtrack','none')
-    if audio_mode!='none':
-        from .soundtrack import write_soundtrack
+    has_audio=bool(project.get('audioTrack')) or audio_mode!='none'
+    if has_audio:
         audio_path=output/'soundtrack.wav'
-        write_soundtrack(project,audio_path)
+        if project.get('audioTrack'):
+            from .imported_audio import render_imported_audio
+            render_imported_audio(project,audio_path,executable)
+        else:
+            from .soundtrack import write_soundtrack
+            write_soundtrack(project,audio_path)
         mixed=output/'film-audio.mp4'
         result=subprocess.run([executable,'-y','-v','error','-i',str(video),'-i',str(audio_path),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','96k','-t',str(total_frames/fps),'-movflags','+faststart',str(mixed)],capture_output=True,timeout=90)
         if result.returncode!=0:
@@ -457,8 +462,8 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
     manifest = {
         "schemaVersion": 1, "renderer": "pillow-ffmpeg", "createdAt": datetime.now(timezone.utc).isoformat(),
         "projectId": project["id"], "snapshotSha256": snapshot_hash(project), "files": hashes, "assetSha256": asset_hashes,
-        "video": {"width": w, "height": h, "fps": fps, "frames": total_frames, "duration": total_frames / fps, "codec": "H.264", "audio": "aac" if audio_mode!='none' else "none"},
-        "soundtrack": {"mode":audio_mode,"source":"original procedural instrumental","sampleRate":48000,"channels":1} if audio_mode!='none' else None,
+        "video": {"width": w, "height": h, "fps": fps, "frames": total_frames, "duration": total_frames / fps, "codec": "H.264", "audio": "aac" if has_audio else "none"},
+        "soundtrack": {"mode":'imported' if project.get('audioTrack') else audio_mode,"source":'user-provided audio' if project.get('audioTrack') else 'original procedural instrumental',"sampleRate":48000,"channels":1,**({"originalSha256":hashlib.sha256(base64.b64decode(project['audioTrack']['src'].split(',',1)[1],validate=True)).hexdigest()} if project.get('audioTrack') else {})} if has_audio else None,
         "subtitleDuration": total_frames / fps, "maximumQuantizationErrorPerSceneSeconds": 0.5 / fps, "timeline": timeline,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

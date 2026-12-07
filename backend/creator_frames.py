@@ -3,9 +3,10 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 SPEC=json.loads((Path(__file__).resolve().parents[1]/'src/lib/creator-frame-spec.json').read_text('utf-8'))
+CAMPAIGN_LOOKS=('festive-pop','midnight-cinema','botanical-editorial','playful-stickers','graphic-punch','catalog-focus')
 
 def clamp(value):
     return max(0.0,min(1.0,value if math.isfinite(value) else 0.0))
@@ -35,12 +36,86 @@ def creator_frame_plan(project,scene,width,height,progress):
         for box in (caption,secondary):
             cx=box['x']+box['width']/2;cy=box['y']+box['height']/2;box['width']*=scale;box['height']*=scale;box['x']=cx-box['width']/2;box['y']=cy-box['height']/2
     opacity=min(clamp(seconds/.22),clamp((scene['duration']-seconds)/.22)) if design['transition']=='fade' else 1
-    return {'layout':design['layout'],'photo':photo,'second':second,'caption':caption,'secondary':secondary,
+    plan={'layout':design['layout'],'photo':photo,'second':second,'caption':caption,'secondary':secondary,
         'brand':{'x':width*.065,'y':height*.057,'width':width*.66,'height':height*.045},'character':{'x':width*.80,'y':height*.03,'width':width*.13,'height':height*.10},
         'background':ivory if spec['light'] else ink,'foreground':ink if spec['light'] else ivory,'accent':accent,'index':index,
         'captionSize':min(width,height)*spec['font'],'secondarySize':min(width,height)*.026,'brandSize':min(width,height)*.027,
         'textOpacity':entry if animation in ('fade','rise') else 1,'textFraction':clamp(seconds/.9) if animation=='typewriter' else 1,
         'opacity':opacity,'wipe':clamp(seconds/.4) if design['transition']=='wipe' else 1,'entry':entry,'progress':p,'light':spec['light']}
+    look=project['style'].get('campaignLook')
+    return campaign_frame_plan(plan,scene,look,width,height,seconds) if look in CAMPAIGN_LOOKS else plan
+
+
+def campaign_frame_plan(plan,scene,look,w,h,seconds):
+    """Six composition grammars; moving cards and graphics never manufacture source footage."""
+    ratio=0 if h>w*1.1 else 2 if w>h*1.1 else 1;s=min(w,h);i=plan['index']
+    palettes={
+        'festive-pop':('#b80820','#fff6df','#ffd43b','#fff6df','#6b0615',.092,800),
+        'midnight-cinema':('#071323','#f4eee2','#d6b46f','#142238','#000711',.064,500),
+        'botanical-editorial':('#e9eadf','#193a2b','#78936d','#fafaf1','#bcc5b5',.065,500),
+        'playful-stickers':('#d8eee2','#183b34','#f2bc55','#fffdf2','#85b5a6',.082,800),
+        'graphic-punch':('#ffdb38','#191918','#d82534','#fff9df','#c39e12',.108,800),
+        'catalog-focus':('#f4f6f2','#19312a','#b0bca8','#ffffff','#d1d9d0',.057,500)}
+    geometry={
+        'festive-pop':[[[.07,.17,.86,.43],[.07,.67,.86,.16],[.07,.855,.86,.07]],[[.06,.17,.88,.44],[.07,.68,.86,.13],[.07,.85,.86,.07]],[[.045,.16,.60,.73],[.69,.25,.26,.35],[.69,.68,.26,.18]]],
+        'midnight-cinema':[[[.045,.16,.91,.45],[.08,.70,.84,.14],[.08,.86,.84,.065]],[[.045,.16,.91,.49],[.075,.74,.85,.11],[.075,.87,.85,.055]],[[.055,.14,.89,.57],[.075,.77,.85,.09],[.075,.88,.85,.055]]],
+        'botanical-editorial':[[[.10,.16,.80,.45],[.10,.71,.80,.13],[.10,.86,.80,.07]],[[.08,.15,.50,.69],[.64,.28,.29,.34],[.64,.69,.29,.17]],[[.08,.16,.50,.70],[.64,.27,.29,.38],[.64,.72,.29,.13]]],
+        'playful-stickers':[[[.10,.17,.80,.43],[.09,.68,.82,.16],[.09,.86,.82,.07]],[[.13,.22,.74,.43],[.10,.72,.80,.12],[.10,.87,.80,.06]],[[.46,.16,.48,.72],[.055,.29,.35,.35],[.055,.72,.35,.13]]],
+        'graphic-punch':[[[.07,.40,.86,.37],[.07,.17,.86,.15],[.07,.835,.86,.10]],[[.06,.41,.88,.35],[.06,.17,.88,.17],[.06,.835,.88,.10]],[[.055,.39,.89,.39],[.055,.16,.89,.16],[.055,.84,.89,.09]]],
+        'catalog-focus':[[[.065,.18,.87,.42],[.08,.70,.84,.13],[.08,.86,.84,.07]],[[.055,.16,.53,.68],[.65,.31,.29,.25],[.65,.68,.29,.15]],[[.055,.16,.47,.71],[.60,.33,.34,.29],[.60,.70,.34,.16]]]}
+    def rect(v):return {'x':v[0]*w,'y':v[1]*h,'width':v[2]*w,'height':v[3]*h}
+    bg,fg,accent,paper,shadow,font,weight=palettes[look];g=geometry[look][ratio]
+    photo=rect(g[0]);second={'x':0,'y':0,'width':0,'height':0};caption=rect(g[1]);secondary=rect(g[2])
+    if scene.get('design',{}).get('layout') in ('poster','quote') and look!='graphic-punch':
+        if ratio==2:photo=rect([.44,.16,.51,.71]);caption=rect([.055,.29,.32,.34]);secondary=rect([.055,.72,.32,.14])
+        else:photo=rect([.08,.405,.84,.36]);caption=rect([.08,.17,.84,.16]);secondary=rect([.08,.84,.84,.09])
+    if scene.get('design',{}).get('layout')=='end-card':
+        if ratio==2:photo=rect([.08,.17,.42,.68]);caption=rect([.59,.32,.34,.26]);secondary=rect([.59,.70,.34,.15])
+        elif ratio==0:photo=rect([.18,.16,.64,.39]);caption=rect([.10,.67,.80,.16]);secondary=rect([.10,.85,.80,.07])
+        else:photo=rect([.29,.15,.42,.45]);caption=rect([.10,.71,.80,.12]);secondary=rect([.10,.86,.80,.06])
+    if scene.get('design',{}).get('secondaryAssetId'):
+        gap=photo['width']*.055;half=(photo['width']-gap)/2;second={**photo,'x':photo['x']+half+gap,'width':half};photo['width']=half
+        if look=='playful-stickers':second['y']+=h*.035
+        if look=='botanical-editorial':second['y']-=h*.025
+    drift=.012 if look in ('festive-pop','playful-stickers') else .004 if look=='midnight-cinema' else .006
+    for n,box in enumerate((photo,second)):
+        if box['width']<=0:continue
+        settle=.90+.10*plan['entry'];pulse=.962+.008*math.sin(seconds*1.25+i+n);scale=settle*pulse
+        bw,bh=box['width'],box['height'];box['x']+=bw*(1-scale)/2+bw*drift*math.sin(seconds*.95+i+n);box['y']+=bh*(1-scale)/2+bh*drift*math.cos(seconds*1.1+i+n);box['width']*=scale;box['height']*=scale
+    reveal=1-(1-clamp((seconds-.08)/.62))**3
+    if scene.get('design',{}).get('animation')=='rise':caption['y']+=h*.035*(1-reveal);secondary['y']+=h*.02*(1-reveal)
+    if scene.get('design',{}).get('animation')=='pop':
+        for box in (caption,secondary):
+            scale=.86+.14*reveal;box['x']+=box['width']*(1-scale)/2;box['y']+=box['height']*(1-scale)/2;box['width']*=scale;box['height']*=scale
+    graphics=[]
+    def graphic(kind,x,y,width,height,color,opacity=1):graphics.append({'kind':kind,'x':x*w,'y':y*h,'width':width*w,'height':height*h,'color':color,'opacity':opacity})
+    if look=='festive-pop':
+        graphic('rect',0,0,.025,1,accent);graphic('rect',.975,0,.025,1,accent)
+        for n in range(14):
+            y=.13+((n/14+seconds*.025)%1)*.78;x=.952 if n%2 else .036;graphic('rect' if n%3 else 'ellipse',x,y,.009,.012+(n%3)*.006,accent if n%2 else paper,.65)
+        graphic('rect',.07,.11,.22+.055*math.sin(seconds*1.3),.006,accent)
+    elif look=='midnight-cinema':
+        graphic('rect',.055,.115,.89,.002,accent,.5);graphic('rect',.055,.728,.89,.002,accent,.5)
+        graphic('rect',.055+((seconds*.045)%.65),.113,.15,.006,accent,.9)
+        for n in range(10):
+            for x in (.015,.975):graphic('rect',x,.14+n*.074,.010,.025,paper,.7)
+    elif look=='botanical-editorial':
+        graphic('rect',.035,.13,.001,.79,accent,.6);graphic('rect',.965,.13,.001,.79,accent,.6)
+        for n in range(5):graphic('ellipse',.91+math.sin(seconds*.5+n)*.003,.17+n*.045,.025,.012,accent,.26);graphic('rect',.924,.17+n*.045,.001,.04,accent,.35)
+        graphic('rect',.08,.935,.18+.025*math.sin(seconds*.6),.002,fg,.5)
+    elif look=='playful-stickers':
+        graphic('ellipse',.025,.125,.14,.07,accent,.8);graphic('rect',.82,.915,.13,.018,fg,.9)
+        for n in range(5):graphic('ellipse',.04+n*.025,.92+math.sin(seconds*1.8+n)*.007,.012,.012,accent if n%2 else fg,.65)
+        graphic('rect',.83,.135+math.sin(seconds*.9)*.008,.09,.025,'#ee8d79',.9)
+    elif look=='graphic-punch':
+        graphic('rect',0,.115,.025,.25,fg);graphic('rect',.975,.115,.025,.25,fg);graphic('rect',.055,.355,.89,.009,fg)
+        for n in range(6):graphic('rect',.055+n*.036,.96-(.012+.012*(1+math.sin(seconds*4+n)))/2,.022,.012+.012*(1+math.sin(seconds*4+n)),fg if n%2 else accent)
+    else:
+        for n in range(7):graphic('rect',.04+n*.153,.13,.0008,.79,accent,.15);graphic('rect',.04,.13+n*.13,.92,.0008,accent,.15)
+        graphic('rect',.06,.935,.88,.002,accent,.7);graphic('rect',.06,.932,.08+.04*(1+math.sin(seconds*.7)),.006,fg,.65)
+    return {**plan,'photo':photo,'second':second,'caption':caption,'secondary':secondary,'background':bg,'foreground':fg,'accent':accent,'light':look not in ('festive-pop','midnight-cinema'),'captionSize':s*font,'secondarySize':s*(.024 if look=='catalog-focus' else .028),
+        'textOpacity':min(plan['textOpacity'],reveal),'textFraction':min(plan['textFraction'],clamp((seconds-.08)/.75)) if look=='graphic-punch' else plan['textFraction'],
+        'campaign':{'look':look,'paper':paper,'shadow':shadow,'weight':weight,'mat':s*(.008 if look=='catalog-focus' else .018 if look=='playful-stickers' else .006),'graphics':graphics}}
 
 def box_bounds(box):return tuple(round(v) for v in (box['x'],box['y'],box['x']+box['width'],box['y']+box['height']))
 
@@ -115,9 +190,55 @@ def _photo(canvas,original,box,scene,progress,extra_zoom=1):
     if bounds[2]>bounds[0] and bounds[3]>bounds[1]:canvas.alpha_composite(layer.crop(bounds),(bounds[0],bounds[1]))
     return frame['opacity']
 
+
+_backdrop_cache={}
+def _campaign_backdrop(original,size):
+    key=(id(original),size)
+    cached=_backdrop_cache.get(key)
+    if cached is not None and cached[0] is original:return cached[1]
+    from PIL import ImageOps
+    small=(max(1,size[0]//3),max(1,size[1]//3))
+    background=ImageOps.fit(original,small).filter(ImageFilter.GaussianBlur(min(small)*.035)).resize(size,Image.Resampling.BILINEAR).convert('RGBA')
+    background=Image.blend(Image.new('RGBA',size,'#071323'),background,.55)
+    if len(_backdrop_cache)>=12:_backdrop_cache.pop(next(iter(_backdrop_cache)))
+    _backdrop_cache[key]=(original,background)
+    return background
+
+def draw_campaign_frame(project,scene,original,size,progress,plan,secondary_image=None):
+    from .treatments import _rectangle
+    w,h=size;s=min(size);campaign=plan['campaign'];canvas=Image.new('RGBA',size,plan['background'])
+    if campaign['look']=='midnight-cinema':
+        canvas=_campaign_backdrop(original,size).copy()
+        gradient=Image.new('RGBA',(1,h));pixels=[]
+        for y in range(h):
+            t=y/max(1,h-1);a=.72+(.40-.72)*t/.45 if t<.45 else .40+(.96-.40)*(t-.45)/.55
+            pixels.append((7,19,35,round(a*255)))
+        gradient.putdata(pixels);canvas.alpha_composite(gradient.resize(size))
+    layer=Image.new('RGBA',size);draw=ImageDraw.Draw(layer)
+    for g in campaign['graphics']:
+        color=g['color'].lstrip('#');rgba=tuple(int(color[n:n+2],16) for n in (0,2,4))+(round(255*g['opacity']),)
+        if g['kind']=='ellipse':draw.ellipse(box_bounds(g),fill=rgba)
+        else:draw.rectangle(box_bounds(g),fill=rgba)
+    canvas.alpha_composite(layer);photo_opacity=1
+    for box,image in ((plan['photo'],original),(plan['second'],secondary_image or original)):
+        if box['width']<=0:continue
+        m=campaign['mat'];x,y,bw,bh=(box[key] for key in ('x','y','width','height'))
+        if campaign['look'] in ('playful-stickers','catalog-focus'):
+            _rectangle(canvas,(x-m+s*.009,y-m+s*.012,x+bw+m+s*.009,y+bh+m+s*.012),campaign['shadow'])
+            _rectangle(canvas,(x-m,y-m,x+bw+m,y+bh+m),campaign['paper'])
+        opacity=_photo(canvas,image,box,scene,progress);photo_opacity=min(photo_opacity,opacity)
+    _text(canvas,project['brand'],plan['brand'],plan['brandSize'],plan['foreground'],600)
+    primary=scene['lineVi'] if project['brief']['language']=='vi' else scene['lineZh']
+    _text(canvas,primary,plan['caption'],plan['captionSize'],plan['foreground'],campaign['weight'],plan['textOpacity'],plan['textFraction'])
+    if project['brief']['language']=='both':_text(canvas,scene['lineVi'],plan['secondary'],plan['secondarySize'],plan['foreground'],400,plan['textOpacity'],plan['textFraction'])
+    if plan['wipe']<1:
+        covered=Image.new('RGBA',size,plan['background']);visible=round(w*plan['wipe']);covered.alpha_composite(canvas.crop((0,0,visible,h)),(0,0));canvas=covered
+    return canvas,min(plan['opacity'],photo_opacity)
+
 def draw_creator_frame(project,scene,original,size,progress,secondary_image=None):
     from .treatments import _rectangle
     w,h=size;s=min(size);plan=creator_frame_plan(project,scene,w,h,progress)
+    if plan.get('campaign'):return draw_campaign_frame(project,scene,original,size,progress,plan,secondary_image)
     canvas=Image.new('RGBA',size,plan['background'])
     layout=plan['layout']
     if layout in ('poster','steps','end-card'):_rectangle(canvas,(0,h*.12,w*.025,h*.88),plan['accent'])
