@@ -1,0 +1,5 @@
+# Downloaded evidence must retain identical bytes for cross-platform SHA checks.
+docs/evidence/workspace-v10/film.mp4 -text
+docs/evidence/workspace-v10/project.json -text
+docs/evidence/workspace-v10/subtitles.srt -text
+docs/evidence/workspace-v10/manifest.json -text
