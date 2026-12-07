@@ -1,0 +1,25 @@
+{
+  "verifiedDate": "2026-12-07",
+  "frontendSuites": {
+    "core": 27,
+    "camera": 4,
+    "campaign": 18,
+    "versions": 5,
+    "motion": 15,
+    "directorReview": 19,
+    "avatarRig": 20,
+    "avatarEvents": 11,
+    "i18n": 20,
+    "brandStarters": 7,
+    "production": 20,
+    "avatarDynamics": 10,
+    "editorTransport": 10
+  },
+  "frontendPassed": 186,
+  "backendPassed": 59,
+  "backendSkipped": 0,
+  "totalPassed": 245,
+  "failed": 0,
+  "build": "TypeScript and Vite production build passed",
+  "scope": "Current suites rerun; browser and actual file verification listed separately. Model calls and camera lifecycle tests use controlled substitutes."
+}

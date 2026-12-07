@@ -1,0 +1,56 @@
+{
+  "verifiedDate": "2026-12-07",
+  "environment": "Actual local in-app Chromium controls; desktop 1280x720 and mobile 390x844",
+  "checks": {
+    "sceneEditorDeepLink": true,
+    "mediaCanvasInspectorTimelineVisibleTogetherDesktop": true,
+    "seekToCutChoosesNextScene": true,
+    "seekingDoesNotStartPlayback": true,
+    "oneFrameKeyboardStep": true,
+    "pauseKeepsPreviewInspectorAndSelectedSceneTogether": true,
+    "moveButtonsResyncTimeToSelectedScene": true,
+    "duplicateSceneAddsAndSelectsCopy": true,
+    "deleteSceneKeepsValidSelectionAndTime": true,
+    "filenameSearch": true,
+    "usedUnusedCountsAndEmptyResult": true,
+    "clickAssignsCurrentScene": true,
+    "pointerDragImageAssignsCurrentScene": true,
+    "pointerDragReordersSceneAndResyncsTime": true,
+    "actualEnlargedPreviewDialog": true,
+    "briefAndDirectionsOpenWithoutMutation": true,
+    "groupedToolLabelsPresent": true,
+    "freshProjectStartsWithoutOldImages": true,
+    "fiveImageUploadAndAssignment": true,
+    "cameraMotionEditable": true,
+    "currentPipIncludedInFilm": true,
+    "exportCompletedAndFourFilesDownloaded": true,
+    "actualExportedVideoCanPlayInApp": true,
+    "english390NoPageOverflow": true,
+    "traditionalChinese390NoPageOverflow": true,
+    "languageAndPanelChangesPreserveAuthoredProject": true,
+    "noBrowserErrorsObserved": true
+  },
+  "observations": {
+    "pausedPlayheadSeconds": 13.291666666666666,
+    "pausedScene": "商品資訊",
+    "pausedInspector": "商品資訊",
+    "reorderNewStartSeconds": 8,
+    "oneFrameStepFrom8": 8.041666666666666,
+    "exportPlaybackInAppSeconds": 8.6629,
+    "mobileViewportWidth": 390,
+    "mobilePageScrollWidth": 375,
+    "videoReadyState": 4,
+    "videoDimensions": [
+      720,
+      720
+    ],
+    "videoDurationSeconds": 20
+  },
+  "limits": [
+    "No target-user or efficiency study",
+    "Physical touch hardware not tested",
+    "Not all browser/device combinations tested",
+    "External file drag uses existing FileList path; file picker upload verified",
+    "Drag cancellation logic exists but no separate browser Escape/pointercancel test was performed"
+  ]
+}

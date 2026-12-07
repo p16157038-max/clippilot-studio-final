@@ -9,6 +9,7 @@ ClipPilot 協助小型店家從商品事實和自有照片，完成可修改、�
 ## 成果入口
 
 - [公開工作室：直接體驗](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/) — 不需登入；可編輯、保存與輸出影片。
+- [分鏡工作區：素材、畫面與時間軸](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=studio) — 同畫面選圖、改稿、調整運鏡、時間定位及交付。
 - [製作工作台：找到下一步](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=production) — 查看來源、照片、字幕及交付檢查，直接前往要處理的場景。
 - [導演會議室：閱讀、比較與決定](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=director) — 檢視具體依據，再試用敘事提案。
 - [創意實驗室：比較鏡頭與節奏](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site/?view=lab) — 直接進入同一專案的 A/B 工作區。
@@ -83,6 +84,7 @@ python backend/run.py
 
 ```powershell
 node tools/test-core.mjs
+node tools/test-editor-transport.mjs
 node tools/test-camera.mjs
 node tools/test-campaign.mjs
 node tools/test-versions.mjs
@@ -98,7 +100,9 @@ python -m pytest tests/test_backend.py
 npm run build
 ```
 
-v9 完整本機重跑為 **235 項通過**：前端十二組 176 項、後端 59 項，零失敗與後端零跳過；TypeScript 和正式建置通過。PIP 新演出短片由實際操作介面下載，**720×720、24fps、420 格、17.5 秒**，完整解碼且各段角色區域逐格相異。見 [v9 核對](docs/evidence/pip-live-v9/file-verification.json)、[操作紀錄](docs/evidence/pip-live-v9/browser-checks.json)及[檢查彙總](docs/evidence/pip-live-v9/test-summary.json)。
+v10 完整重跑為 **245 項通過**：前端十三組 186 項、後端 59 項，零失敗、後端零略過；TypeScript 與正式建置通過。從空白新商品實際上傳五張 AI 概念測試圖，逐幕指定、設定運鏡及開啟小映後，下載 **720×720、24fps、480 格、20 秒** MP4／SRT／JSON／紀錄；全片解碼、四檔雜湊、快照及圖片原始位元組核對通過。見 [v10 檔案核對](docs/evidence/workspace-v10/file-verification.json)、[實際操作](docs/evidence/workspace-v10/browser-checks.json)、[自動檢查](docs/evidence/workspace-v10/test-summary.json)及[工作流程調研](docs/workflow-benchmark-v10.md)。
+
+v9 的 **235 項通過**保留為前版基準：前端十二組 176 項、後端 59 項，零失敗與後端零跳過；TypeScript 和正式建置通過。PIP 新演出短片由實際操作介面下載，**720×720、24fps、420 格、17.5 秒**，完整解碼且各段角色區域逐格相異。見 [v9 核對](docs/evidence/pip-live-v9/file-verification.json)、[操作紀錄](docs/evidence/pip-live-v9/browser-checks.json)及[檢查彙總](docs/evidence/pip-live-v9/test-summary.json)。
 
 v8 的 224 項結果保留為歷史基準。實際操作下載的轉身圖集有 88 個相異圖格，其影片已完整解碼；品牌隔離與五張內嵌圖片手冊也已核對。見[本輪結果](docs/evidence/product-v8/test-summary.json)與[驗收狀態](docs/acceptance.md)。發布 CI 依同一 commit 另核對。
 
@@ -154,3 +158,9 @@ ChatGPT／Codex 協助需求分析、程式、文件、測試及原創視覺資�
 獨立演出室將使用者輸入與角色全身連動：目標位置經阻尼轉為腳步與身體位移，依移動距離安排左右支撐／擺動腳；停止後步幅收回，領巾與導演板保留短暫延遲。輕碰以有界回彈回應。這是程式化的動態層，不是完整物理模擬或動作捕捉。新增十四段走位、側讓、恢復平衡、輕躍、雙手歡迎、心意與靈感等演出，共四十二段；保留預備、動作、收尾的結構。
 
 三場排練可隨時停止；指向操作接回控制，暫停凍結畫面，復位清除速度。演出室讀取目前作品缺圖狀況，引導回拍攝或故事比較。方形演出短片從同一模型與控制器編排生成，與錄製使用者操作、商品影片的角落圖集及瀏覽器朗讀分開。實際 [17.5 秒影片](docs/evidence/pip-live-v9/PIP-Living-Atelier.mp4)可供檢視。未以編碼 fps 宣稱裝置即時效能，亦未以動作數量宣稱優於其他作品。
+
+## v10：把編輯工作放回畫面中心
+
+本輪以 Adobe Express、Canva、Descript 及 CapCut 的官方影片操作文件，比較素材、預覽、屬性、時間軸與交付的對應關係。這是公開文件研究，沒有登入競品或試用付費工具；[來源與決策表](docs/workflow-benchmark-v10.md)將競品觀察、ClipPilot 的設計推論及已驗證範圍分列。
+
+分鏡工作區改為左素材、中預覽、右調整、下時間軸；品牌簡報及故事方向由明確面板開啟。素材可依檔名及使用狀態搜尋，顯示使用幕數與來源；支援點選和指標拖曳套用。時間定位不自動播放，暫停保留目前鏡頭；移幕、複製及刪幕後重新對齊選取和時間。放大控制開啟真正的可播放畫布，匯出後可先播放這次產生的 MP4，再下載同版四檔。這些改動改善操作連續性，沒有新增生成影片模型、音軌或雲端帳戶。

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "projectId": "project-47c6e730-f2d0-4877-aa03-d9887ca64400",
+  "title": "青檸氣泡飲 · Brand film",
+  "createdAt": "2026-12-07T06:02:17.341Z",
+  "engine": "WebCodecs AVC + mp4-muxer",
+  "audio": "silent",
+  "width": 720,
+  "height": 720,
+  "fps": 24,
+  "frames": 480,
+  "duration": 20,
+  "snapshotSha256": "9d556157ea5e0fd6fea14bfd268b0994d3b849aeb82b883ff3d8c52f83fbf3d3",
+  "files": {
+    "film.mp4": "9c92181f5fcae6661f1cd27b05239844074429f78403d395080311d1fe9e1ef5",
+    "subtitles.srt": "49a31f08d17ebd9fcd3b5a7adcdc6557e33e59a1eb7b46b7f66e8938533dc614",
+    "project.json": "9d556157ea5e0fd6fea14bfd268b0994d3b849aeb82b883ff3d8c52f83fbf3d3"
+  },
+  "scenes": [
+    {
+      "id": "scene-1",
+      "assetId": "asset-aa0205ff-10e0-48ca-a135-dc07bc324677",
+      "sourceIds": [
+        "W01"
+      ],
+      "startFrame": 0,
+      "endFrame": 96
+    },
+    {
+      "id": "scene-2",
+      "assetId": "asset-7d0809eb-ddbd-4cbc-b7e2-fac339de3ced",
+      "sourceIds": [
+        "F02"
+      ],
+      "startFrame": 96,
+      "endFrame": 192
+    },
+    {
+      "id": "scene-3",
+      "assetId": "asset-09c57d87-0693-4ece-a971-0ef2b8a19a7b",
+      "sourceIds": [
+        "F02",
+        "W01"
+      ],
+      "startFrame": 192,
+      "endFrame": 288
+    },
+    {
+      "id": "scene-4",
+      "assetId": "asset-5802070b-a2e1-456b-b682-5458b975de34",
+      "sourceIds": [
+        "F02",
+        "F03"
+      ],
+      "startFrame": 288,
+      "endFrame": 384
+    },
+    {
+      "id": "scene-5",
+      "assetId": "asset-805987f7-ed11-495c-aa01-ad99e8d0fdbd",
+      "sourceIds": [
+        "F01",
+        "W01"
+      ],
+      "startFrame": 384,
+      "endFrame": 480
+    }
+  ]
+}

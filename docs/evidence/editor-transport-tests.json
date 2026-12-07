@@ -1,0 +1,47 @@
+{
+  "suite": "Editor transport frame positioning and selection continuity",
+  "passed": 10,
+  "total": 10,
+  "cases": [
+    {
+      "name": "pause preserves the current frame and visible shot instead of the earlier selection",
+      "passed": true
+    },
+    {
+      "name": "scrubbing to a cut selects the next shot and a frame before it remains in the previous shot",
+      "passed": true
+    },
+    {
+      "name": "seeking the film endpoint remains in the final shot and is stable when paused",
+      "passed": true
+    },
+    {
+      "name": "non-finite and out-of-range times always resolve to a bounded usable position",
+      "passed": true
+    },
+    {
+      "name": "fractional durations quantize per shot to the same cuts as export instead of rounding their sum",
+      "passed": true
+    },
+    {
+      "name": "subframe scrubs resolve to the displayed frame and exact frame timestamps survive roundoff",
+      "passed": true
+    },
+    {
+      "name": "a reordered scene remains selected by id and receives its new start time",
+      "passed": true
+    },
+    {
+      "name": "deleting the selected scene falls forward at its prior index, or back from the removed last shot",
+      "passed": true
+    },
+    {
+      "name": "empty timelines and missing ids are safe without inventing a scene",
+      "passed": true
+    },
+    {
+      "name": "temporary invalid durations remain navigable without mutating authored scene data",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "verifiedDate": "2026-12-07",
+  "method": "Created fresh project through actual UI, uploaded five existing AI-generated test fixtures, assigned each scene, enabled current PIP and changed final-scene camera motion. Downloaded all four files using application controls. Decode entire H.264 and verify bytes, snapshot hashes, frame boundaries and input preservation.",
+  "video": {
+    "width": 720,
+    "height": 720,
+    "fps": 24,
+    "frames": 480,
+    "seconds": 20,
+    "fullDecodeExitCode": 0,
+    "distinctDecodedFrames": 476,
+    "audio": "silent",
+    "characterEnabled": true
+  },
+  "freshProject": {
+    "brand": "晨光飲所 · QA",
+    "product": "青檸氣泡飲",
+    "price": 68,
+    "assets": 5,
+    "distinctAssignedImages": 5,
+    "photosWereAIConceptTestFixtures": true,
+    "importedOriginalBytesPreserved": [
+      {
+        "file": "01-product.png",
+        "originalBytesPreserved": true,
+        "sha256": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6"
+      },
+      {
+        "file": "02-lime.png",
+        "originalBytesPreserved": true,
+        "sha256": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154"
+      },
+      {
+        "file": "03-detail.png",
+        "originalBytesPreserved": true,
+        "sha256": "9bc45c66c208b965deb54bb082b07026954659304726018e314b460ea58a87af"
+      },
+      {
+        "file": "04-lifestyle.png",
+        "originalBytesPreserved": true,
+        "sha256": "5aeb4c53bacd6ee86efa85076ada38a8d59db1c6e67498826122ccce9b179a3e"
+      },
+      {
+        "file": "05-brand.png",
+        "originalBytesPreserved": true,
+        "sha256": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+      }
+    ]
+  },
+  "uiOnlyChangesPreserveExportSnapshot": true,
+  "srtCues": 5,
+  "snapshotSha256": "9d556157ea5e0fd6fea14bfd268b0994d3b849aeb82b883ff3d8c52f83fbf3d3",
+  "sha256": {
+    "film.mp4": "9c92181f5fcae6661f1cd27b05239844074429f78403d395080311d1fe9e1ef5",
+    "subtitles.srt": "49a31f08d17ebd9fcd3b5a7adcdc6557e33e59a1eb7b46b7f66e8938533dc614",
+    "project.json": "9d556157ea5e0fd6fea14bfd268b0994d3b849aeb82b883ff3d8c52f83fbf3d3",
+    "manifest.json": "69fb04375f4e832eccc9c1eccfa688f35a9d540d98ea15151e64e1b3a38d7baf"
+  },
+  "limits": [
+    "This is a real photo-based MP4 with current PIP; not AI-generated camera footage.",
+    "The uploaded image fixtures are existing AI concept images, not new photographs or runtime image generation.",
+    "No real model provider, physical camera or user-study outcome verified."
+  ]
+}
