@@ -531,3 +531,91 @@ def test_real_mp4_animates_hw12_mascot_atlas_with_a_stationary_product(project, 
     assert max(differences) > 1000, differences
     assert json.loads((tmp_path / "project.json").read_text("utf-8"))["style"]["characterInVideo"] is True
     assert hashlib.sha256((tmp_path / "film.mp4").read_bytes()).hexdigest() == manifest["files"]["film.mp4"]
+
+
+@pytest.mark.parametrize("treatment", ["cinematic", "editorial", "kinetic"])
+def test_visual_treatment_round_trips_without_rewriting_authored_scenes(project, treatment):
+    original_scenes = deepcopy(project["scenes"])
+    project["style"]["treatment"] = treatment
+    validated = validate_project(project, render=True)
+    assert validated["style"]["treatment"] == treatment
+    assert validated["scenes"] == original_scenes
+    assert validated is not project
+
+
+@pytest.mark.parametrize("treatment", [None, "", "unknown", 1, True, [], {}])
+def test_invalid_visual_treatment_is_rejected(project, treatment):
+    project["style"]["treatment"] = treatment
+    with pytest.raises(ProjectError, match="style.treatment"):
+        validate_project(project)
+
+
+def test_legacy_visual_treatment_remains_absent(project):
+    validated = validate_project(project)
+    assert "treatment" not in validated["style"]
+
+
+def test_browser_native_treatment_geometry_uses_identical_shared_boxes():
+    from backend.treatments import treatment_plan
+    fixtures = json.loads((ROOT / "docs/evidence/treatment-geometry-fixtures.json").read_text("utf-8"))
+    assert len(fixtures) == 54
+    for row in fixtures:
+        actual = treatment_plan(row["project"], row["scene"], row["width"], row["height"], row["progress"])
+        for key in ("image", "caption", "secondary", "brand", "character"):
+            assert actual[key] == pytest.approx(row["plan"][key], abs=1e-7)
+        for key in ("reveal", "progress", "captionSize", "secondarySize", "brandSize"):
+            assert actual[key] == pytest.approx(row["plan"][key], abs=1e-7)
+
+
+@pytest.mark.parametrize("treatment", ["cinematic", "editorial", "kinetic"])
+def test_real_new_treatment_mp4_preserves_snapshot_and_decodes(project, treatment, tmp_path):
+    from backend.treatments import draw_treatment
+    project["style"].update({"treatment": treatment, "characterInVideo": True})
+    project["scenes"][0]["duration"] = 1
+    size = (180, 320)
+    output = tmp_path / treatment
+    manifest = render_snapshot(project, output, size_override=size)
+    assert manifest["video"]["frames"] == 24
+    assert json.loads((output / "project.json").read_text("utf-8")) == project
+    assert hashlib.sha256((output / "film.mp4").read_bytes()).hexdigest() == manifest["files"]["film.mp4"]
+    decoded = subprocess.run([ffmpeg_executable(), "-v", "error", "-i", str(output / "film.mp4"), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=30)
+    assert decoded.returncode == 0 and len(decoded.stdout) == 180 * 320 * 3 * 24
+    original = Image.new("RGB", (200, 300), "red")
+    frame, opacity = draw_treatment(project, project["scenes"][0], original, size, .4)
+    assert frame.size == size and opacity == 1
+
+
+def test_same_input_new_treatments_have_distinct_pixels(project):
+    from backend.treatments import draw_treatment
+    original = Image.new("RGB", (200, 300), "#e24a2d")
+    frames = []
+    for treatment in ("cinematic", "editorial", "kinetic"):
+        project["style"]["treatment"] = treatment
+        frame, _ = draw_treatment(project, project["scenes"][0], original, (180, 320), .5)
+        frames.append(frame.convert("RGB"))
+    for i, j in ((0, 1), (0, 2), (1, 2)):
+        difference = ImageChops.difference(frames[i], frames[j])
+        assert sum(value > 15 for value in difference.tobytes()) > 180 * 320
+
+
+def test_live_direction_context_uses_uploaded_photos_and_rejects_demo_reappearance(project, monkeypatch):
+    monkeypatch.setenv("CLIPPILOT_API_KEY", "fake-test-key")
+    project["assets"].append({"id": "DEMO", "name": "Bundled sample", "src": "/assets/demo/01-product.png", "origin": "demo"})
+    before = deepcopy(project)
+    messages_seen = []
+    async def fake(messages):
+        messages_seen.append(messages)
+        if len(messages_seen) == 2:
+            return {"issues": []}, {}
+        strategies = make_strategies(project)
+        for strategy in strategies:
+            for scene in strategy["scenes"]:
+                scene["assetId"] = "DEMO"
+        return {"strategies": strategies}, {}
+    monkeypatch.setattr(ai, "complete", fake)
+    with pytest.raises(ai.ProviderFailure, match="candidate photos"):
+        asyncio.run(ai.direct(project))
+    assert len(messages_seen) == 3
+    data = json.loads(messages_seen[0][1]["content"].split("Data follows:\n", 1)[1])
+    assert [row["id"] for row in data["assets"]] == ["A01"]
+    assert project == before

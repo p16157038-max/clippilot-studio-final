@@ -34,6 +34,11 @@
 .eml-upload, .eml-empty-upload { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 43px; padding: 9px 12px; border: 1px solid #e9d2b4; border-radius: 7px; background: var(--eml-gold); color: #302436; font-size: 14px !important; font-weight: 600 !important; transition: background-color .16s ease; }
 .eml-upload:hover, .eml-empty-upload:hover { background: #efd9b9; }
 .eml-drop-hint { margin: 8px 0 0; color: var(--eml-muted); text-align: center; font-size: 14px; line-height: 1.6; }
+.eml-arrange { margin-top: 12px; }
+.eml-arrange > button { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 9px 10px; min-height: 41px; border: 1px solid #bca17d70; border-radius: 6px; color: var(--eml-gold); background: #d2b18510; font-size: 14px !important; line-height: 1.45; }
+.eml-arrange > button:hover:not(:disabled) { background: #d2b18525; border-color: #d2b185; }
+.eml-arrange > button:disabled { color: #a08da9; border-color: #74617c45; opacity: .7; }
+.eml-arrange > p { font-size: 13px; line-height: 1.55; color: var(--eml-muted); margin: 8px 0 0; }
 .eml-scene-context { flex-shrink: 0; min-width: 0; margin: 0 18px; padding: 14px 0; border-top: 1px solid var(--eml-line); border-bottom: 1px solid var(--eml-line); }
 .eml-context-label { display: block; color: var(--eml-gold); font-size: 14px; line-height: 1.5; }
 .eml-scene-context > strong { display: block; overflow: hidden; margin-top: 4px; color: var(--eml-ivory); font-size: 16px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }

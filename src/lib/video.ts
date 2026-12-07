@@ -3,6 +3,7 @@ import type { Project, Scene } from '../types';
 import { localizeKnownMessage, type UiLocale } from './locale';
 import { characterFrameIndex, isSceneMotion, motionFrame, sceneFrameProgress } from './motion';
 import { HW12_CHARACTER, hw12CharacterFrameIndex } from './character';
+import { drawTreatment, isVideoTreatment } from './treatments';
 import animationMetadata from '../../public/assets/character/pip-animation-metadata.json';
 
 export const FPS = 24;
@@ -13,6 +14,7 @@ const idleRegistration = animationMetadata.sheets.find(sheet => sheet.file === '
 function validateProjectCore(project: Project): { errors: string[]; warnings: string[] } {
   const errors: string[] = [], warnings: string[] = [];
   if (!project || project.schemaVersion !== 2) return { errors: ['專案格式不支援，請匯入 ClipPilot v2 專案。'], warnings };
+  if (project.style && 'treatment' in project.style && !isVideoTreatment(project.style.treatment)) errors.push('影片構圖風格不支援。');
   if (!project.title?.trim() || !project.brand?.trim() || !project.product?.trim()) errors.push('請填寫專案名稱、品牌與商品。');
   if (!Number.isFinite(project.price) || project.price < 0 || project.price > 1000000) errors.push('商品售價必須是有效的非負金額。');
   if (!project.scenes?.length || project.scenes.length > 20) errors.push('請保留 1–20 個分鏡。');
@@ -108,7 +110,7 @@ function lines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): s
   return output;
 }
 
-export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene: Scene, image: HTMLImageElement, width: number, height: number, progress: number, character?: HTMLImageElement): void {
+function drawLegacyFrame(ctx: CanvasRenderingContext2D, project: Project, scene: Scene, image: HTMLImageElement, width: number, height: number, progress: number, character?: HTMLImageElement): void {
   const portrait = height > width, theme = project.style.theme;
   const base = theme === 'sage' ? '#122d27' : theme === 'noir' ? '#121116' : '#271d2c';
   const accent = theme === 'sage' ? '#d7e3c3' : '#e0c79c';
@@ -162,6 +164,22 @@ export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene
   }
   // Fade the complete composed shot to black, including captions and character.
   if (frame.opacity < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - frame.opacity})`; ctx.fillRect(0, 0, width, height); }
+}
+
+export function drawFrame(ctx: CanvasRenderingContext2D, project: Project, scene: Scene, image: HTMLImageElement, width: number, height: number, progress: number, character?: HTMLImageElement): void {
+  if (!project.style.treatment) { drawLegacyFrame(ctx,project,scene,image,width,height,progress,character); return; }
+  const plan=drawTreatment(ctx,project,scene,image,width,height,progress);
+  if(character&&project.style.characterInVideo){
+    const hw12=/\/xiaoying-motion-atlas\.png(?:[?#]|$)/.test(character.currentSrc||character.src||'');
+    const columns=hw12?HW12_CHARACTER.columns:1,rows=hw12?HW12_CHARACTER.rows:1;
+    const cellWidth=character.naturalWidth/columns,cellHeight=character.naturalHeight/rows;
+    const index=hw12?hw12CharacterFrameIndex(progress*scene.duration):0;
+    const scale=Math.min(plan.character.width/cellWidth,plan.character.height/cellHeight);
+    const cw=cellWidth*scale,ch=cellHeight*scale;
+    ctx.drawImage(character,index%columns*cellWidth,Math.floor(index/columns)*cellHeight,cellWidth,cellHeight,plan.character.x+(plan.character.width-cw)/2,plan.character.y+(plan.character.height-ch)/2,cw,ch);
+  }
+  const frame=motionFrame(image.naturalWidth,image.naturalHeight,plan.image.width,plan.image.height,progress,scene.motion);
+  if(frame.opacity<1){ctx.fillStyle=`rgba(0,0,0,${1-frame.opacity})`;ctx.fillRect(0,0,width,height);}
 }
 
 async function exportVideoCore(project: Project, onProgress?: (percent: number, label?: string) => void, signal?: AbortSignal): Promise<{ mp4: Blob; srt: Blob; json: Blob; manifest: Blob; filename: string }> {

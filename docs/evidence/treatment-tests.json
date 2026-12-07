@@ -1,0 +1,59 @@
+{
+  "suite": "Real film treatment geometry, contracts and composition",
+  "passed": 13,
+  "total": 13,
+  "cases": [
+    {
+      "name": "cinematic survives import and leaves all authored inputs unchanged",
+      "passed": true
+    },
+    {
+      "name": "editorial survives import and leaves all authored inputs unchanged",
+      "passed": true
+    },
+    {
+      "name": "kinetic survives import and leaves all authored inputs unchanged",
+      "passed": true
+    },
+    {
+      "name": "unknown and malformed present treatments are blocked on import and export",
+      "passed": true
+    },
+    {
+      "name": "legacy projects retain an absent treatment and original full-frame geometry",
+      "passed": true
+    },
+    {
+      "name": "every aspect has bounded, readable photo and caption regions after entry",
+      "passed": true
+    },
+    {
+      "name": "same image and copy produce three materially different image rectangles",
+      "passed": true
+    },
+    {
+      "name": "new visual treatments preserve exact authored captions and SRT timing",
+      "passed": true
+    },
+    {
+      "name": "kinetic and editorial animate the photo entrance even with a still camera",
+      "passed": true
+    },
+    {
+      "name": "landscape editorial alternates image and text without modifying scene order",
+      "passed": true
+    },
+    {
+      "name": "complete-shot fades cover new text, image and PIP in every treatment",
+      "passed": true
+    },
+    {
+      "name": "new PIP placement is contained and does not obscure the caption box",
+      "passed": true
+    },
+    {
+      "name": "rendering never mutates source project, scene or image",
+      "passed": true
+    }
+  ]
+}

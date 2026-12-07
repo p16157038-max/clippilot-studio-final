@@ -1,0 +1,118 @@
+{
+  "purpose": "Same photos, captions, facts, scene order and timing; only style.treatment differs",
+  "sameAuthoredInputs": true,
+  "identicalSrt": true,
+  "nativeOutputs": [
+    {
+      "treatment": "cinematic",
+      "renderer": "pillow-ffmpeg",
+      "video": {
+        "width": 720,
+        "height": 1280,
+        "fps": 24,
+        "frames": 240,
+        "duration": 10.0,
+        "codec": "H.264",
+        "audio": "none"
+      },
+      "fullyDecoded": true,
+      "uniqueDecodedFrames": 240,
+      "snapshotSha256": "d8210586e430900cc97570ed3b330d40f9f41212824012dd671fb897cda373e0",
+      "files": {
+        "film.mp4": "b85231ec5efc870441c545775d6077639e3c16d9dcb06fc000dec2d1ce7d2c24",
+        "subtitles.srt": "e24ab99850e0d39f8eb19c7d08ef589ef724d09fdffb14d1c5224696c5085cd1",
+        "project.json": "d8210586e430900cc97570ed3b330d40f9f41212824012dd671fb897cda373e0"
+      },
+      "assetSha256": {
+        "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+        "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154",
+        "A03": "9bc45c66c208b965deb54bb082b07026954659304726018e314b460ea58a87af",
+        "A05": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+      }
+    },
+    {
+      "treatment": "editorial",
+      "renderer": "pillow-ffmpeg",
+      "video": {
+        "width": 720,
+        "height": 1280,
+        "fps": 24,
+        "frames": 240,
+        "duration": 10.0,
+        "codec": "H.264",
+        "audio": "none"
+      },
+      "fullyDecoded": true,
+      "uniqueDecodedFrames": 240,
+      "snapshotSha256": "315c92f69d369ca50e64b312166edd12d52d6301ab2c908548fbb33bd14d01f8",
+      "files": {
+        "film.mp4": "d02b263d3f38bbcd4be9c69f96bfb250eb3df758b6586303c8eca83a80f5fa81",
+        "subtitles.srt": "e24ab99850e0d39f8eb19c7d08ef589ef724d09fdffb14d1c5224696c5085cd1",
+        "project.json": "315c92f69d369ca50e64b312166edd12d52d6301ab2c908548fbb33bd14d01f8"
+      },
+      "assetSha256": {
+        "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+        "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154",
+        "A03": "9bc45c66c208b965deb54bb082b07026954659304726018e314b460ea58a87af",
+        "A05": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+      }
+    },
+    {
+      "treatment": "kinetic",
+      "renderer": "pillow-ffmpeg",
+      "video": {
+        "width": 720,
+        "height": 1280,
+        "fps": 24,
+        "frames": 240,
+        "duration": 10.0,
+        "codec": "H.264",
+        "audio": "none"
+      },
+      "fullyDecoded": true,
+      "uniqueDecodedFrames": 240,
+      "snapshotSha256": "a87952d53204b77f63a0f7df7181faabb4f4c28c07e0f86dda355d8ff3466107",
+      "files": {
+        "film.mp4": "ea5f0bff032e1afce5ec96aebfb2f73ac21e128f9500ec55db9311fd44162fe8",
+        "subtitles.srt": "e24ab99850e0d39f8eb19c7d08ef589ef724d09fdffb14d1c5224696c5085cd1",
+        "project.json": "a87952d53204b77f63a0f7df7181faabb4f4c28c07e0f86dda355d8ff3466107"
+      },
+      "assetSha256": {
+        "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+        "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154",
+        "A03": "9bc45c66c208b965deb54bb082b07026954659304726018e314b460ea58a87af",
+        "A05": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+      }
+    }
+  ],
+  "frameComparison": [
+    {
+      "pair": [
+        "cinematic",
+        "editorial"
+      ],
+      "changedColorSamplesAbove15": 0.8213
+    },
+    {
+      "pair": [
+        "cinematic",
+        "kinetic"
+      ],
+      "changedColorSamplesAbove15": 0.6746
+    },
+    {
+      "pair": [
+        "editorial",
+        "kinetic"
+      ],
+      "changedColorSamplesAbove15": 0.7696
+    }
+  ],
+  "comparisonVideoSha256": "23c8823f3e9cebcf2fd9b038ce61da11dda28d432d567dce50d949a095291b51",
+  "browserVerification": {
+    "actualStylePickerSeen": true,
+    "threeDistinctPreviewCompositionsSeen": true,
+    "newBrowserMp4ExportVerified": false,
+    "limitation": "Browser access became unavailable before final interaction and export checks. Native outputs are verified independently; shared geometry tests verify layout boxes, not font rasterization."
+  }
+}

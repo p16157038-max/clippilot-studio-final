@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "renderer": "pillow-ffmpeg",
+  "createdAt": "2026-12-07T06:40:44.113179+00:00",
+  "projectId": "clippilot-qingqing",
+  "snapshotSha256": "d8210586e430900cc97570ed3b330d40f9f41212824012dd671fb897cda373e0",
+  "files": {
+    "film.mp4": "b85231ec5efc870441c545775d6077639e3c16d9dcb06fc000dec2d1ce7d2c24",
+    "subtitles.srt": "e24ab99850e0d39f8eb19c7d08ef589ef724d09fdffb14d1c5224696c5085cd1",
+    "project.json": "d8210586e430900cc97570ed3b330d40f9f41212824012dd671fb897cda373e0"
+  },
+  "assetSha256": {
+    "A01": "5b8f0199795b8646aa146910a66abeec51aa7f0761e49de7d381b7643e766df6",
+    "A02": "9a8a0cbcab2a802d6b109d5e75184295f31cab20f1f1d9671384748d533e8154",
+    "A03": "9bc45c66c208b965deb54bb082b07026954659304726018e314b460ea58a87af",
+    "A05": "e60fa2c9e4a54380902971eb245ed98c2943c5f57a1b53f1c2f3730ed2f800bd"
+  },
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "frames": 240,
+    "duration": 10.0,
+    "codec": "H.264",
+    "audio": "none"
+  },
+  "subtitleDuration": 10.0,
+  "maximumQuantizationErrorPerSceneSeconds": 0.020833333333333332,
+  "timeline": [
+    {
+      "sceneId": "scene-1",
+      "assetId": "A01",
+      "sourceIds": [
+        "W01"
+      ],
+      "startFrame": 0,
+      "endFrame": 48
+    },
+    {
+      "sceneId": "scene-2",
+      "assetId": "A01",
+      "sourceIds": [
+        "F02"
+      ],
+      "startFrame": 48,
+      "endFrame": 96
+    },
+    {
+      "sceneId": "scene-3",
+      "assetId": "A02",
+      "sourceIds": [
+        "F04"
+      ],
+      "startFrame": 96,
+      "endFrame": 144
+    },
+    {
+      "sceneId": "scene-4",
+      "assetId": "A03",
+      "sourceIds": [
+        "F02",
+        "F03"
+      ],
+      "startFrame": 144,
+      "endFrame": 192
+    },
+    {
+      "sceneId": "scene-5",
+      "assetId": "A05",
+      "sourceIds": [
+        "F01",
+        "W01"
+      ],
+      "startFrame": 192,
+      "endFrame": 240
+    }
+  ]
+}

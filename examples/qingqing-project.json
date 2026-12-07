@@ -153,6 +153,7 @@
   "activeStrategyId": "introduction",
   "style": {
     "theme": "atelier",
-    "characterInVideo": false
+    "characterInVideo": false,
+    "treatment": "cinematic"
   }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Camera, Check, Image as ImageIcon, ImagePlus, Search, Upload, X } from 'lucide-react';
+import { Camera, Check, Image as ImageIcon, ImagePlus, Layers3, LoaderCircle, Search, Upload, X } from 'lucide-react';
 import type { Asset, Scene } from '../types';
 import { useI18n } from '../lib/i18n';
 import './EditorMediaLibrary.css';
@@ -13,6 +13,9 @@ export interface EditorMediaLibraryProps {
   onUpload: () => void;
   onUploadFiles: (files: FileList) => void;
   onOpenCoach: () => void;
+  onArrangePhotos: () => void;
+  customPhotoCount: number;
+  arrangingPhotos: boolean;
 }
 
 type MediaFilter = 'all' | 'used' | 'unused';
@@ -32,7 +35,7 @@ function SourceImage({ asset }: { asset: Asset }) {
     : <img src={asset.src} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)}/>;
 }
 
-export default function EditorMediaLibrary({ assets, scenes, selectedSceneId, onAssign, onUpload, onUploadFiles, onOpenCoach }: EditorMediaLibraryProps) {
+export default function EditorMediaLibrary({ assets, scenes, selectedSceneId, onAssign, onUpload, onUploadFiles, onOpenCoach, onArrangePhotos, customPhotoCount, arrangingPhotos }: EditorMediaLibraryProps) {
   const { t } = useI18n();
   const searchId = useId();
   const dragHelpId = useId();
@@ -176,6 +179,7 @@ export default function EditorMediaLibrary({ assets, scenes, selectedSceneId, on
       <div className="eml-heading"><div><span className="eml-kicker">{t('原始圖片', 'SOURCE IMAGES')}</span><h2>{t('素材庫', 'Media library')}<span>{assets.length}</span></h2></div><ImageIcon size={21} strokeWidth={1.4} aria-hidden="true"/></div>
       <button type="button" className="eml-upload" onClick={onUpload}><Upload size={17} aria-hidden="true"/>{t('上傳圖片', 'Upload images')}</button>
       <p className="eml-drop-hint">{t('也可以把圖片拖到這裡', 'Or drop images here')}</p>
+      <div className="eml-arrange"><button type="button" disabled={!customPhotoCount || !scenes.length || arrangingPhotos} onClick={onArrangePhotos}>{arrangingPhotos ? <LoaderCircle size={16} className="spin" aria-hidden="true"/> : <Layers3 size={16} aria-hidden="true"/>}{t('使用自己的照片排列分鏡', 'Arrange my photos across scenes')}</button><p>{customPhotoCount ? t(`按上傳順序，每幕使用一張照片；不足時會循環使用。${customPhotoCount > scenes.length ? `目前先使用前 ${scenes.length} 張。` : ''}原版會先備份，文案與時長保留。`, `Use your photos in upload order, one per scene; repeat when there are fewer photos.${customPhotoCount > scenes.length ? ` The first ${scenes.length} photos will be used.` : ''} A version is backed up first. Copy and timing stay intact.`) : t('上傳自己的照片後，可一次安排到整片；不會自動判斷照片內容。', 'Upload your own photos to arrange them across the film. This does not analyze photo content.')}</p></div>
     </header>
 
     <div className="eml-scene-context">

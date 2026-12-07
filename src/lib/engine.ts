@@ -21,7 +21,7 @@ export function createDemoProject(): Project {
       { id: 'A03', name: '氣泡細節', src: '/assets/demo/03-detail.png', origin: 'AI 生成的虛構商品示範圖' },
       { id: 'A04', name: '日常情境', src: '/assets/demo/04-lifestyle.png', origin: 'AI 生成的虛構商品示範圖' },
       { id: 'A05', name: '品牌收尾', src: '/assets/demo/05-brand.png', origin: 'AI 生成的虛構商品示範圖' },
-    ], scenes: [], activeStrategyId: 'introduction', style: { theme: 'atelier', characterInVideo: false },
+    ], scenes: [], activeStrategyId: 'introduction', style: { theme: 'atelier', characterInVideo: false, treatment: 'cinematic' },
   };
 }
 
@@ -32,6 +32,13 @@ const durationSplit = (total: number, length: number) => {
 
 export function makeStrategies(project: Project): Strategy[] {
   const p = project.product, brand = project.brand, price = `NT$${project.price}`;
+  // Once authored photos exist, staged directions must not bring sample photos back.
+  // Current custom assignments express the user's order; unused uploads follow them.
+  const customAssets = project.assets.filter(asset => !/^\/assets\/demo\//.test(asset.src));
+  const customById = new Map(customAssets.map(asset => [asset.id, asset]));
+  const assetPool = customAssets.length
+    ? [...new Set([...project.scenes.map(scene => scene.assetId).filter(id => customById.has(id)), ...customAssets.map(asset => asset.id)])].map(id => customById.get(id)!)
+    : project.assets;
   const facts = project.facts.filter(f => f.approved && f.source.trim());
   const productRefs = facts.filter(f => f.value.includes(p) || /商品名稱|產品名稱|\bproduct name\b/i.test(f.label)).map(f => f.id);
   const brandRefs = facts.filter(f => f.value.includes(brand) || /品牌名稱|\bbrand name\b/i.test(f.label)).map(f => f.id);
@@ -71,7 +78,7 @@ export function makeStrategies(project: Project): Strategy[] {
   ];
   return definitions.map(def => ({ ...def, scenes: def.rows.map((row, i) => ({
     id: `scene-${i + 1}`, title: row[0] as string, lineZh: row[1] as string, lineVi: row[2] as string,
-    assetId: project.assets[Math.min(row[3] as number, project.assets.length - 1)]?.id || '',
+    assetId: assetPool[customAssets.length ? (row[3] as number) % assetPool.length : Math.min(row[3] as number, assetPool.length - 1)]?.id || '',
     sourceIds: refs(row[4] as string[]), duration: durationSplit(project.brief.duration, def.rows.length)[i],
   })) }));
 }
@@ -125,6 +132,7 @@ export function projectDiff(a: Project, b: Project, locale: UiLocale = 'zh-TW'):
   if (a.brand !== b.brand || a.product !== b.product || a.price !== b.price) changes.push(t('品牌、商品或價格有所調整', 'Brand, product or price changed'));
   if (a.brief.aspect !== b.brief.aspect) changes.push(t(`畫面比例：${a.brief.aspect} ／ ${b.brief.aspect}`, `Aspect ratio: ${a.brief.aspect} / ${b.brief.aspect}`));
   if (a.style.theme !== b.style.theme) changes.push(t('視覺主題不同', 'Visual theme changed'));
+  if (a.style.treatment !== b.style.treatment) changes.push(t('影片編排風格不同', 'Film visual treatment changed'));
   if (a.style.characterInVideo !== b.style.characterInVideo) changes.push(t('角色是否出鏡的設定不同', 'Character visibility in the film changed'));
   if (a.brief.audience !== b.brief.audience) changes.push(t('目標觀眾不同', 'Target audience changed'));
   if (a.brief.goal !== b.brief.goal) changes.push(t('影片目標不同', 'Film goal changed'));

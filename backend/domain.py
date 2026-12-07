@@ -160,8 +160,10 @@ def validate_project(project: Any, *, render: bool = False) -> dict[str, Any]:
     if sum(math.floor(float(scene["duration"]) * 24 + 0.5) / 24 for scene in scenes) > 120:
         raise ProjectError("total scene duration exceeds 120 seconds")
     style = frozen.get("style", {})
-    if style.get("theme") not in ("atelier", "noir", "sage") or not isinstance(style.get("characterInVideo"), bool):
+    if not isinstance(style, dict) or style.get("theme") not in ("atelier", "noir", "sage") or not isinstance(style.get("characterInVideo"), bool):
         raise ProjectError("invalid style settings")
+    if "treatment" in style and style["treatment"] not in ("cinematic", "editorial", "kinetic"):
+        raise ProjectError("style.treatment is unsupported")
     if render:
         issues = factual_issues(frozen, scenes)
         if issues:

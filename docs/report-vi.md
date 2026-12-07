@@ -2,7 +2,7 @@
 
 NCKU · P16157038 · Thạc sĩ năm nhất ngành Hệ thống · 陳世豐
 
-Phiên bản báo cáo: v10, ngày 07/12/2026. Bản phát hành và kết quả kiểm chứng được đối chiếu theo commit trong kho mã và [hồ sơ nghiệm thu](acceptance.md).
+Phiên bản báo cáo: v11, ngày 07/12/2026. Bản phát hành và kết quả kiểm chứng được đối chiếu theo commit trong kho mã và [hồ sơ nghiệm thu](acceptance.md).
 
 Bản chạy công khai: [ClipPilot Studio](https://clippilot-studio-p16157038.knobbyharp64.chatgpt.site)
 
@@ -66,6 +66,14 @@ Trên máy tính, tư liệu nằm bên trái, hình xem trước ở giữa, th
 
 Các thao tác cũng được sửa để khớp ý nghĩa: tua sẽ tạm dừng và chọn cảnh tương ứng; dừng giữ hình đang phát; vị trí từng khung, điểm đầu cảnh và xuất phim cùng dùng ranh giới 24fps. Di chuyển, sao chép hay xóa cảnh đều đồng bộ lại cảnh chọn và thời gian. Phóng lớn mở đúng hình xem trước; sau xuất, cửa sổ kết quả phát được MP4 vừa tạo. Tính chuyên nghiệp được thể hiện qua sự nhất quán giữa thao tác và kết quả, thay vì suy ra từ số lượng công cụ.
 
+### 4.2 Tách lựa chọn câu chuyện khỏi cách trình bày thành phẩm
+
+Phản hồi sử dụng chỉ ra rằng đổi ảnh vẫn cho cảm giác cùng một video. Nguyên nhân là ba hướng cũ chủ yếu đổi lời và thứ tự kể, trong khi đều dùng ảnh toàn khung với chữ cố định phía dưới. Đồng thời, cách lấy ảnh theo vị trí đầu thư viện có thể đưa ảnh mẫu trở lại sau khi tải ảnh riêng. Lần sửa này xử lý cả bố cục thành phẩm lẫn lựa chọn tư liệu, thay vì chỉ đổi màu giao diện.
+
+Nút “影片風格 / Choose film style” cạnh xem trước cho phép so sánh cùng ảnh và chữ hiện tại qua bốn cách trình bày. Cinematic dùng ảnh toàn khung và chữ đi vào nhẹ; Editorial chia vùng ảnh–chữ, hoán đổi hai bên ở cảnh ngang liền nhau; Kinetic dùng thẻ ảnh chuyển động, chữ lớn, mảng màu và đường tiến độ theo cảnh. Ba tỷ lệ có bố trí riêng. Đổi cách dựng giữ nguyên giá, lời viết, nguồn và thời lượng; dự án cũ chưa có trường này tiếp tục dùng Classic.
+
+“使用自己的照片排列分鏡 / Arrange my photos across scenes” xếp ảnh riêng lần lượt theo thứ tự tải, có lưu phiên bản trước và giải thích rõ khi cần lặp ảnh. Hướng mới ưu tiên ảnh riêng đã gán rồi các ảnh riêng còn lại; khi có ảnh riêng, ảnh mẫu bị loại khỏi danh sách đề xuất. Nhánh mô hình cũng giới hạn danh sách ảnh và từ chối kết quả còn dùng ảnh mẫu bị loại sau lần sửa được phép. Các thao tác này không được mô tả là hiểu nội dung ảnh hay sinh cảnh quay mới. [Thiết kế và minh chứng](creative-variation-v11.md).
+
 ## 5. Đạo diễn theo ngữ cảnh, đề xuất có thể so sánh và nhận diện nhân vật
 
 Bộ máy đạo diễn trước tiên đọc các căn cứ có sẵn trong dự án. Mật độ phụ đề tính theo thời lượng từng cảnh, số ký tự Trung và số từ Việt; ảnh lặp so nguồn ảnh thay vì chỉ so asset ID. Thời điểm sản phẩm/giá xuất hiện được xác định bằng tên đầy đủ và số tiền có đơn vị trong phụ đề. Tiêu đề cảnh và tên ảnh chỉ là dấu hiệu văn bản của chi tiết hoặc bối cảnh, không được mô tả thành khả năng hiểu nội dung ảnh. Vì vậy, gợi ý trở lại được cảnh, số liệu hoặc dòng chữ cụ thể, không dùng điểm thẩm mỹ hay dự báo lượt xem thiếu căn cứ.
@@ -110,6 +118,8 @@ Mỗi bản có video, phụ đề, Project và manifest; bộ chung thêm bản
 
 ## 7. Kiểm chứng thực tế và kiến thức được áp dụng
 
+Lần v11 chạy lại **288 kiểm tra**: 212 frontend trong 15 nhóm và 76 backend, không lỗi, backend không bỏ qua; TypeScript và bản dựng chính thức đạt. Giữ nguyên năm ảnh mẫu, chữ, nguồn, thứ tự và thời lượng, chỉ đổi cách trình bày, bộ dựng nguyên sinh của dự án đã xuất ba phim H.264 không âm thanh, mỗi phim 720×1280, 24fps, 240 khung và 10 giây. Cả ba giải mã toàn bộ, mỗi phim có 240 khung khác nhau; mã kiểm tra và snapshot khớp, byte SRT giống nhau. Năm mươi tư mẫu cấu hình đối chiếu vùng bố trí giữa trình duyệt và bộ dựng nguyên sinh; font có thể được vẽ khác theo môi trường. Bộ chọn phong cách cùng ba bố cục xem trước thực đã được quan sát trong trình duyệt, nhưng quyền truy cập trình duyệt sau đó không còn, nên chưa hoàn tất kiểm tra điện thoại và tải MP4 bằng trình duyệt cho các phong cách mới. [Ba phim cùng đầu vào](evidence/film-treatments-v11/same-input-comparison.mp4), [khung hình thực](evidence/film-treatments-v11/same-input-comparison.jpg), [đối chiếu tệp](evidence/film-treatments-v11/verification.json) và [tổng hợp kiểm tra](evidence/film-treatments-v11/test-summary.json) lưu riêng phạm vi bằng chứng; các kết quả cũ dưới đây không được cộng lại.
+
 v10 ngày 07/12/2026 chạy lại **245 kiểm tra**: 186 frontend trong 13 nhóm và 59 backend, không lỗi và backend không bỏ qua; TypeScript cùng bản dựng chính thức đạt. Trường hợp trình duyệt tạo mới thương hiệu “晨光飲所 · QA”, sản phẩm nước chanh có ga, giá NT$68, khung vuông và 20 giây, bắt đầu không có ảnh. Năm ảnh AI có sẵn được tải lên làm tư liệu kiểm thử, gán từng cảnh, đổi chuyển động cảnh cuối và bật PIP hiện tại. MP4 thực tải có 720×720, 24fps, 480 khung, giải mã toàn bộ thành công; năm mốc phụ đề, mã kiểm tra bốn tệp và snapshot khớp nhau. Ảnh gốc giữ nguyên byte; tải lại dự án sau đổi giao diện và bảng công việc vẫn bằng snapshot xuất. Trường hợp này bổ sung minh chứng cho PIP hiện tại trong video sản phẩm xuất bằng trình duyệt; ảnh thử không được mô tả là ảnh chụp thật hay AI sinh tại thời điểm dùng. Xem [thao tác v10](evidence/workspace-v10/browser-checks.json), [đối chiếu tệp](evidence/workspace-v10/file-verification.json) và [kiểm tra](evidence/workspace-v10/test-summary.json).
 
 Bản v9 trước đó chạy lại đầy đủ **235 kiểm tra**: 176 frontend trong 12 nhóm và 59 backend, không lỗi và backend không bỏ qua; TypeScript và bản dựng chính thức đạt. Mười kiểm tra chuyển động mới bao phủ hội tụ, đổi hướng, chân luân phiên, thu bước, phản hồi chạm, đầu vào có giới hạn và đặt lại. Bộ kiểm tra khớp tăng thành 20, gồm tương thích khi lớp chuyển động trở về trung tính. Kiểm tra trình duyệt xác nhận kéo chỉ hướng, phím chạm, tạm dừng giữ nguyên bộ đếm hình rồi tiếp tục, thư viện 42 đoạn, bố cục 390px Trung phồn thể/English không tràn ngang và tải phim thực tế. [Tổng hợp v9](evidence/pip-live-v9/test-summary.json) và [thao tác](evidence/pip-live-v9/browser-checks.json) được lưu riêng; số kiểm tra không thay cho đánh giá hình ảnh hay người dùng.
@@ -121,7 +131,7 @@ Nghiệm thu phân biệt quy tắc dữ liệu, tư thế/sự kiện, thao tá
 | Phạm vi cơ sở v7 | Kết quả khi đó | Nội dung thực tế |
 | --- | --- | --- |
 | Nguồn và thời gian ở giao diện | 27/27 | Giá, trích dẫn, phụ đề, ba hướng, sản phẩm riêng và so sánh |
-| Backend mới nhất và dựng nguyên sinh | 59/59 | Điều phối, nguồn, ngôn ngữ, chuyển động, font, hợp đồng atlas 48 ô và H.264 với 小映; không bỏ qua |
+| Mức cơ sở backend v7 và dựng nguyên sinh | 59/59 | Điều phối, nguồn, ngôn ngữ, chuyển động, font, hợp đồng atlas 48 ô và H.264 với 小映; không bỏ qua |
 | Bộ nội dung và đóng gói | 18/18 | Ba cách biên tập, giữ bản gốc, nguồn và mã quan hệ cha–con |
 | Vòng đời camera | 4/4 | Luồng thay thế; giải phóng thiết bị khi đóng hoặc quyền đến muộn |
 | Tách phiên bản theo dự án | 5/5 | Danh sách riêng, tối đa 12 bản mỗi dự án, giữ lịch sử dự án khác |
@@ -156,7 +166,7 @@ Cả năm video lịch sử là H.264, 24fps; giải mã đầy đủ trả exit
 | HW8 | Đánh giá/sửa ba bản bằng mô hình; mở rộng quy tắc kiểm tra, đề xuất, so sánh và áp dụng | Giữ lý do và quyết định con người; động tác suy nghĩ không đại diện cho lần suy luận mô hình mới |
 | HW9 | AGENTS.md, hợp đồng chuyển động/xem trước/xuất và sao lưu | Giữ nhất quán khi mở rộng |
 | HW10 | Wiki cùng luồng vấn đề có căn cứ→đề xuất→so sánh→sao lưu→áp dụng→xuất và nhánh lỗi | Nối nguồn, quyết định và sản phẩm |
-| HW12 | Nhận diện máy quay nguyên bản; bảy tư thế 3D, hai mươi tám đoạn diễn và atlas từ cùng mô hình | Giữ một danh tính xuyên chất liệu, động tác và tệp giao |
+| HW12 | Nhận diện máy quay nguyên bản; bảy tư thế 3D, bốn mươi hai đoạn diễn và atlas từ cùng mô hình | Giữ một danh tính xuyên chất liệu, động tác và tệp giao |
 
 Kết quả chứng minh đầu vào xác định hoàn thành quy trình kỹ thuật, chưa chứng minh hiệu quả thương mại. Nghiên cứu năm người dùng mục tiêu chưa thực hiện; không điền số liệu giả về thời gian, hài lòng, chuyển đổi hay bán hàng. Nghiên cứu người thật cần dùng cùng nhiệm vụ để so thời gian, lỗi và gánh nặng sửa.
 
@@ -174,7 +184,7 @@ ClipPilot Studio mở rộng nguyên mẫu phân cảnh thành studio bao quát 
 
 Quá trình thiết kế chuyển truy xuất nguồn, Reflection, quy tắc cộng tác, Wiki và phong cách nhân vật từ bài học thành những chức năng có trách nhiệm rõ ràng. Khảo sát sản phẩm tương tự tiếp tục điều chỉnh cách bắt đầu, tái dùng tài sản, kiểm tra sản xuất và giao nội dung; tư liệu, hình xem trước, thuộc tính cảnh chọn và timeline được tổ chức thành một vùng biên tập có thể xem cùng lúc. 小映 giữ danh tính máy quay chính thức HW12, dùng bốn mươi hai đoạn diễn, bảy tư thế, chuyển động toàn thân theo chỉ hướng và chuỗi diễn có điểm kết thúc để biểu đạt chú ý cùng kết quả thao tác; phim từ cùng mô hình lưu lại thành quả nhân vật có thể xem và kiểm chứng. Tiêu chuẩn của chức năng là công việc người dùng hoàn thành được, tính nhất quán dữ liệu và bằng chứng tương ứng; số hoạt ảnh và phong cách thị giác không thay thế nghiệm thu.
 
-Thành quả toàn dự án là quy trình sáng tạo đầy đủ cho cửa hàng nhỏ, có nguồn và quyền quyết định của con người, cùng nền tảng tái sử dụng và bàn giao công việc. Hướng tiếp theo là thử mô hình thật, camera vật lý và người dùng làm cùng nhiệm vụ để đánh giá nội dung, khả năng hoàn thành và gánh nặng sửa, sau đó quyết định nhu cầu đám mây và vận hành. Hiệu quả thương mại và học tập phải được xác định bằng nghiên cứu phù hợp, không suy ra từ số lượng chức năng hay số liệu tăng trưởng chưa đo.
+Lần sửa thành phẩm tách câu chuyện khỏi cách trình bày, để cùng bộ ảnh và chữ đã duyệt tạo được các bản điện ảnh, tạp chí và đồ họa chuyển động có thể so sánh. Ưu tiên ảnh riêng và thao tác xếp ảnh toàn phim đồng thời xử lý việc ảnh mẫu thay thế tư liệu mới. Ba phim thực cùng đầu vào cùng các kiểm tra bảo toàn dữ liệu là căn cứ cụ thể cho cải tiến này. Thành quả toàn dự án là quy trình sáng tạo đầy đủ cho cửa hàng nhỏ, có nguồn và quyền quyết định của con người, cùng nền tảng tái sử dụng và bàn giao công việc. Hướng tiếp theo là thử mô hình thật, camera vật lý và người dùng làm cùng nhiệm vụ để đánh giá nội dung, khả năng hoàn thành và gánh nặng sửa, sau đó quyết định nhu cầu đám mây và vận hành. Hiệu quả thương mại và học tập phải được xác định bằng nghiên cứu phù hợp, không suy ra từ số lượng chức năng hay số liệu tăng trưởng chưa đo.
 
 ## AI, nguồn và phạm vi đánh giá
 

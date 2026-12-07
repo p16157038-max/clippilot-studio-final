@@ -19,6 +19,7 @@ from urllib.parse import unquote
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from .domain import ProjectError, canonical_bytes, quantized_timeline, snapshot_hash, srt_text, validate_project
+from .treatments import draw_treatment, treatment_plan
 
 ROOT = Path(__file__).resolve().parents[1]
 Image.MAX_IMAGE_PIXELS = 30000000
@@ -224,7 +225,7 @@ def _overlay(project: dict[str, Any], scene: dict[str, Any], size: tuple[int, in
     return out
 
 
-def _character_overlay(size: tuple[int, int]) -> Image.Image:
+def _character_overlay(size: tuple[int, int], character_box: dict[str, float] | None = None) -> Image.Image:
     """Only a trusted bundled original character may be composited."""
     custom = os.environ.get("CLIPPILOT_CHARACTER_ASSET", "")
     candidates = [ROOT / "public" / custom.lstrip("/")] if custom.startswith("/assets/") and ".." not in custom else []
@@ -234,9 +235,15 @@ def _character_overlay(size: tuple[int, int]) -> Image.Image:
         raise ProjectError("Character compositing was requested but the bundled character asset is unavailable")
     with Image.open(path) as original:
         image = original.convert("RGBA")
-    image.thumbnail((round(size[0] * 0.24), round(size[1] * 0.28)), Image.Resampling.LANCZOS)
+    if character_box:
+        ratio = min(character_box["width"] / image.width, character_box["height"] / image.height)
+        image = image.resize((max(1, round(image.width * ratio)), max(1, round(image.height * ratio))), Image.Resampling.LANCZOS)
+        position = (round(character_box["x"] + (character_box["width"] - image.width) / 2), round(character_box["y"] + (character_box["height"] - image.height) / 2))
+    else:
+        image.thumbnail((round(size[0] * 0.24), round(size[1] * 0.28)), Image.Resampling.LANCZOS)
+        position = (size[0] - image.width - round(size[0] * 0.045), round(size[1] * 0.42))
     layer = Image.new("RGBA", size)
-    layer.alpha_composite(image, (size[0] - image.width - round(size[0] * 0.045), round(size[1] * 0.42)))
+    layer.alpha_composite(image, position)
     return layer
 
 
@@ -251,10 +258,10 @@ def character_atlas_frame_index(seconds: float) -> int:
     return math.floor((seconds if math.isfinite(seconds) else 0) * 24 + 1e-7) % 48
 
 
-def _character_overlays(size: tuple[int, int]) -> list[Image.Image]:
+def _character_overlays(size: tuple[int, int], character_box: dict[str, float] | None = None) -> list[Image.Image]:
     """Prefer the trusted HW12 motion atlas, then its static identity, then legacy art."""
     if os.environ.get("CLIPPILOT_CHARACTER_ASSET"):
-        return [_character_overlay(size)]
+        return [_character_overlay(size, character_box)]
     atlas_path = ROOT / "public/assets/character/xiaoying-motion-atlas.png"
     if atlas_path.is_file():
         with Image.open(atlas_path) as original:
@@ -262,20 +269,26 @@ def _character_overlays(size: tuple[int, int]) -> list[Image.Image]:
                 raise ProjectError("The bundled HW12 motion atlas must be a PNG with an exact 8 by 6 grid of 192 by 256 cells")
             atlas = original.convert("RGBA")
         layers = []
-        character_height = round(size[1] * 0.24)
-        character_width = round(character_height * 192 / 256)
+        if character_box:
+            ratio = min(character_box["width"] / 192, character_box["height"] / 256)
+            character_width, character_height = max(1, round(192 * ratio)), max(1, round(256 * ratio))
+            position = (round(character_box["x"] + (character_box["width"] - character_width) / 2), round(character_box["y"] + (character_box["height"] - character_height) / 2))
+        else:
+            character_height = round(size[1] * 0.24)
+            character_width = round(character_height * 192 / 256)
+            position = (size[0] - character_width - round(size[0] * 0.02), round(size[1] * 0.40))
         for index in range(48):
             x, y = index % 8 * 192, index // 8 * 256
             cell = atlas.crop((x, y, x + 192, y + 256)).resize((character_width, character_height), Image.Resampling.LANCZOS)
             layer = Image.new("RGBA", size)
-            layer.alpha_composite(cell, (size[0] - character_width - round(size[0] * 0.02), round(size[1] * 0.40)))
+            layer.alpha_composite(cell, position)
             layers.append(layer)
         return layers
     if (ROOT / "public/assets/character/xiaoying-director.png").is_file():
-        return [_character_overlay(size)]
+        return [_character_overlay(size, character_box)]
     path = ROOT / "public/assets/character/pip-idle-sheet.png"
     if not path.is_file():
-        return [_character_overlay(size)]
+        return [_character_overlay(size, character_box)]
     with Image.open(path) as original:
         sheet = original.convert("RGBA")
     if sheet.width % 3 or sheet.height % 2:
@@ -290,13 +303,19 @@ def _character_overlays(size: tuple[int, int]) -> list[Image.Image]:
     for index in range(6):
         x, y = index % 3 * cell_width, index // 3 * cell_height
         cell = sheet.crop((x, y, x + cell_width, y + cell_height))
-        character_height = round(size[1] * 0.24)
-        cell = cell.resize((round(character_height * cell_width / cell_height), character_height), Image.Resampling.LANCZOS)
+        if character_box:
+            ratio = min(character_box["width"] / cell_width, character_box["height"] / cell_height)
+            cell = cell.resize((max(1, round(cell_width * ratio)), max(1, round(cell_height * ratio))), Image.Resampling.LANCZOS)
+            position = (round(character_box["x"] + (character_box["width"] - cell.width) / 2), round(character_box["y"] + (character_box["height"] - cell.height) / 2))
+        else:
+            character_height = round(size[1] * 0.24)
+            cell = cell.resize((round(character_height * cell_width / cell_height), character_height), Image.Resampling.LANCZOS)
+            position = (size[0] - cell.width - round(size[0] * 0.02), round(size[1] * 0.40))
         translation = next((frame["translation"] for frame in registration["frames"] if frame["index"] == index), {"x": 0, "y": 0}) if registration else {"x": 0, "y": 0}
         dx = round(translation["x"] / registration["cellWidth"] * cell.width) if registration else 0
         dy = round(translation["y"] / registration["cellHeight"] * cell.height) if registration else 0
         layer = Image.new("RGBA", size)
-        layer.alpha_composite(cell, (size[0] - cell.width - round(size[0] * 0.02) + dx, round(size[1] * 0.40) + dy))
+        layer.alpha_composite(cell, (position[0] + dx, position[1] + dy))
         layers.append(layer)
     return layers
 
@@ -354,8 +373,10 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
     for asset in project["assets"]:
         if asset["id"] in wanted:
             assets[asset["id"]], asset_hashes[asset["id"]] = load_asset(asset["src"], public_root)
-    overlays = [_overlay(project, scene, size, i) for i, scene in enumerate(project["scenes"])]
-    characters = _character_overlays(size) if project["style"]["characterInVideo"] else []
+    treatment = project["style"].get("treatment")
+    overlays = [] if treatment else [_overlay(project, scene, size, i) for i, scene in enumerate(project["scenes"])]
+    character_box = treatment_plan(project, project["scenes"][0], w, h, 0)["character"] if treatment else None
+    characters = _character_overlays(size, character_box) if project["style"]["characterInVideo"] else []
     output.mkdir(parents=True, exist_ok=True)
     video = output / "film.mp4"
     # Match browser per-scene frame rounding exactly. SRT uses these same
@@ -373,13 +394,22 @@ def render_snapshot(project: dict[str, Any], output: Path, progress: Callable[[f
                 current += 1
             scene = project["scenes"][current]
             length = frame_ends[current] - frame_start
-            t = (frame_index - frame_start) / max(1, length - 1)
-            image, opacity = _scene_image(assets[scene["assetId"]], size, t, scene.get("motion"))
-            image.alpha_composite(overlays[current])
+            denominator = length - 1 if scene.get("motion") or not treatment else length
+            t = (frame_index - frame_start) / max(1, denominator)
+            if treatment:
+                image, opacity = draw_treatment(project, scene, assets[scene["assetId"]], size, t)
+            else:
+                image, opacity = _scene_image(assets[scene["assetId"]], size, t, scene.get("motion"))
+                image.alpha_composite(overlays[current])
             if characters:
                 character_time = t * scene["duration"]
                 character_index = character_atlas_frame_index(character_time) if len(characters) == 48 else character_frame_index(character_time) if len(characters) == 6 else 0
-                image.alpha_composite(characters[character_index])
+                if treatment and character_box:
+                    current_box = treatment_plan(project, scene, w, h, t)["character"]
+                    offset = (round(current_box["x"] - character_box["x"]), round(current_box["y"] - character_box["y"]))
+                    image.alpha_composite(characters[character_index], offset)
+                else:
+                    image.alpha_composite(characters[character_index])
             if opacity < 1:
                 image = Image.blend(Image.new("RGBA", size, (0, 0, 0, 255)), image, opacity)
             assert process.stdin is not None

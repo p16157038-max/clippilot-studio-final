@@ -19,6 +19,8 @@ jobs:
       - run: npm ci
       - run: node tools/test-core.mjs
       - run: node tools/test-editor-transport.mjs
+      - run: node tools/test-treatment-workflows.mjs
+      - run: node tools/test-treatments.mjs
       - run: node tools/test-camera.mjs
       - run: node tools/test-campaign.mjs
       - run: node tools/test-versions.mjs

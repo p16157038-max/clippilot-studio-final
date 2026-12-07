@@ -1,0 +1,60 @@
+{
+  "suite": "Visual treatment retention across authored workflows",
+  "passed": 13,
+  "total": 13,
+  "cases": [
+    {
+      "name": "fresh demonstration selects a film treatment explicitly",
+      "passed": true
+    },
+    {
+      "name": "legacy projects without treatment remain unchanged during story generation",
+      "passed": true
+    },
+    {
+      "name": "version comparison distinguishes treatment changes from story changes",
+      "passed": true
+    },
+    {
+      "name": "narrative strategy generation never silently changes a selected visual treatment",
+      "passed": true
+    },
+    {
+      "name": "all campaign aspect-ratio adaptations preserve the chosen film treatment",
+      "passed": true
+    },
+    {
+      "name": "Creative Lab motion and beat helpers retain the visual treatment and source photos",
+      "passed": true
+    },
+    {
+      "name": "director story and pacing proposals preserve the selected treatment",
+      "passed": true
+    },
+    {
+      "name": "treatment edits invalidate snapshot-bound manual export review",
+      "passed": true
+    },
+    {
+      "name": "an old director proposal cannot overwrite a newly selected treatment",
+      "passed": true
+    },
+    {
+      "name": "one custom photo cycles through every staged scene without resurrecting sample photos",
+      "passed": true
+    },
+    {
+      "name": "three custom photos all appear in each direction in current assignment order without samples",
+      "passed": true
+    },
+    {
+      "name": "photo preference does not rewrite captions, source references, IDs, durations or strategy metadata",
+      "passed": true
+    },
+    {
+      "name": "strategy staging with zero photos is safe and leaves missing-photo validation visible",
+      "passed": true
+    }
+  ],
+  "method": "Pure data and snapshot regression checks. Actual rendered appearance and MP4 decoding are verified separately."
+}

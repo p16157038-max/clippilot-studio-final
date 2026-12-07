@@ -118,6 +118,18 @@ async def direct(project: dict[str, Any]) -> dict[str, Any]:
     if not provider_configured():
         raise ProviderUnavailable("未設定本機 AI 金鑰；目前僅能使用清楚標示的示範引擎。")
     sources, data = context(project, " ".join([project["product"], project["brief"]["goal"], project["brief"]["audience"], "價格 品牌" ]), baseline_facts=True)
+    # A new direction must not quietly replace authored uploads with bundled demos.
+    custom = {asset["id"]: asset for asset in project["assets"] if not asset["src"].startswith("/assets/demo/")}
+    candidate_ids = list(dict.fromkeys([scene["assetId"] for scene in project["scenes"] if scene["assetId"] in custom] + list(custom))) if custom else [asset["id"] for asset in project["assets"]]
+    by_id = {asset["id"]: asset for asset in project["assets"]}
+    data["assets"] = [{"id": aid, "name": by_id[aid]["name"], "origin": by_id[aid].get("origin", "")} for aid in candidate_ids]
+    data["scenes"] = [{**scene, "assetId": scene["assetId"] if scene["assetId"] in candidate_ids else candidate_ids[i % len(candidate_ids)] if candidate_ids else ""} for i, scene in enumerate(data["scenes"])]
+
+    def checked_directions(value):
+        strategies = validate_strategies(project, value)
+        if any(scene["assetId"] not in candidate_ids for strategy in strategies for scene in strategy["scenes"]):
+            raise ProjectError("new strategies must use the supplied candidate photos; bundled demo photos are excluded when uploads exist")
+        return strategies
     if not sources:
         raise ProjectError("請先加入並確認至少一筆有來源的 Wiki 或商品事實。")
     instruction = """Create exactly THREE genuinely different narrative strategies, not recolors:
@@ -132,7 +144,7 @@ Keep Vietnamese faithful to Chinese. Do not add an unverified price or promotion
     calls = 1
     local_issues = []
     try:
-        validate_strategies(project, generated.get("strategies"))
+        checked_directions(generated.get("strategies"))
     except ProjectError as exc:
         local_issues.append(str(exc))
     critic, counts = await complete([
@@ -155,7 +167,7 @@ Keep Vietnamese faithful to Chinese. Do not add an unverified price or promotion
         _add_usage(usage, counts)
         revised = True
     try:
-        strategies = validate_strategies(project, generated.get("strategies"))
+        strategies = checked_directions(generated.get("strategies"))
         allowed_ids = {row["id"] for row in sources}
         for strategy in strategies:
             if any(ref not in allowed_ids for scene in strategy["scenes"] for ref in scene["sourceIds"]):

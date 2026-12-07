@@ -19,6 +19,12 @@ ClipPilot 協助小型店家從商品事實和自有照片，完成可修改、�
 
 目前角色與介面以本版操作證據為準；[先前首頁紀錄](docs/evidence/01-studio-home.jpg)保留為歷史版本，畫面中的人類角色已由 HW12 小映取代。
 
+## v11：同一組照片，實際不同的影片編排
+
+分鏡預覽旁選 **影片風格 / Choose film style**，先用同一幕照片及字幕比較 **Cinematic／Editorial／Kinetic**；舊專案可繼續選 Classic。更換編排不重寫文案、時長或來源。上傳多張照片後，選 **使用自己的照片排列分鏡 / Arrange my photos across scenes**，先備份，再按順序安排到整片；新方向不再自動帶回示範圖。
+
+[觀看三種同輸入成片](docs/evidence/film-treatments-v11/same-input-comparison.mp4) · [固定畫格比較](docs/evidence/film-treatments-v11/same-input-comparison.jpg) · [設計及驗證界線](docs/creative-variation-v11.md)。三支原生 MP4 實際完整解碼；288 項自動檢查通過。最終手機及新風格瀏覽器輸出操作因瀏覽器存取中止而未完成，詳見[本輪核對](docs/evidence/film-treatments-v11/verification.json)。這仍是照片動態圖像，沒有生成新的實景影片或音軌。
+
 ## 快速體驗
 
 頁面右上方可選擇 **繁體中文 / English**。介面語言會保留於此瀏覽器，涵蓋工作區、拍攝指引、Wiki、版本、交付與對話提示。切換介面不會改寫商品事實、圖片、分鏡或字幕；影片的繁中／越文字幕選項另於創作簡報設定。品牌內容依原作者語言保留。

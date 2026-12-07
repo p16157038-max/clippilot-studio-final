@@ -4,6 +4,7 @@ export interface Asset { id: string; name: string; src: string; origin: string }
 export type MotionPreset = 'push-in' | 'pull-out' | 'pan-left' | 'pan-right' | 'still';
 export interface SceneMotion { preset: MotionPreset; intensity: number; fade: boolean }
 export interface Scene { id: string; assetId: string; title: string; lineZh: string; lineVi: string; duration: number; sourceIds: string[]; motion?: SceneMotion }
+export type VideoTreatment = 'cinematic' | 'editorial' | 'kinetic';
 export interface Project {
   schemaVersion: 2;
   id: string;
@@ -17,7 +18,7 @@ export interface Project {
   assets: Asset[];
   scenes: Scene[];
   activeStrategyId: string;
-  style: { theme: 'atelier' | 'noir' | 'sage'; characterInVideo: boolean };
+  style: { theme: 'atelier' | 'noir' | 'sage'; characterInVideo: boolean; treatment?: VideoTreatment };
   shoot?: { completedSceneIds: string[]; notes: Record<string, string> };
 }
 export interface Strategy { id: string; title: string; hook: string; description: string; angle: string; scenes: Scene[] }

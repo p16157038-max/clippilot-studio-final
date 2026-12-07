@@ -3,3 +3,6 @@ docs/evidence/workspace-v10/film.mp4 -text
 docs/evidence/workspace-v10/project.json -text
 docs/evidence/workspace-v10/subtitles.srt -text
 docs/evidence/workspace-v10/manifest.json -text
+docs/evidence/film-treatments-v11/**/project.json -text
+docs/evidence/film-treatments-v11/**/subtitles.srt -text
+docs/evidence/film-treatments-v11/**/manifest.json -text
