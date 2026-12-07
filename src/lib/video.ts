@@ -8,6 +8,7 @@ import {drawCreatorFrame,isSceneDesign} from './creatorFrames';
 import {isAssetRole,isCreatorSettings,isSoundtrack} from './creator-contract';
 import {AUDIO_RATE,synthesizeSoundtrack} from './soundtrack';
 import {publicAssetUrl} from './assetUrl';
+import {requireRenderService} from './renderService';
 import animationMetadata from '../../public/assets/character/pip-animation-metadata.json';
 
 export const FPS = 24;
@@ -255,6 +256,8 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
 }
 
 async function serverExport(project: Project, onProgress?: (percent: number, label?: string) => void, signal?: AbortSignal) {
+  try { await requireRenderService(signal); }
+  catch(error){if(signal?.aborted)throw error;throw new Error('未找到可用的 ClipPilot 本機輸出服務，因此未傳送專案。請使用支援的瀏覽器，或先啟動本機服務。 / No ready ClipPilot render service was found, so the project was not sent. Use a supported browser or start the local service.');}
   let response: Response;
   try { response = await fetch('/api/render', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project }), signal }); }
   catch { throw new Error('這個瀏覽器不支援 MP4 編碼。請使用最新版 Chrome／Edge，或啟動本機 ClipPilot 後端再輸出。'); }

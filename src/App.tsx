@@ -21,6 +21,7 @@ import ProductionDesk from './components/ProductionDesk';
 import CreatorStudio from './components/CreatorStudio';
 import {CREATOR_LAYOUTS,CREATOR_ANIMATIONS,CREATOR_TRANSITIONS} from './lib/creatorFrames';
 import {publicAssetUrl} from './lib/assetUrl';
+import {isUnmodifiedDemoProject} from './lib/projectPresentation';
 const PipExperience = lazy(() => import('./components/PipExperience'));
 import { BRAND_STARTERS_KEY, brandStarterFromProject, brandStarterDraft, parseBrandStarters, upsertBrandStarter, type BrandStarter } from './lib/brandStarters';
 const CharacterStudio = lazy(() => import('./components/CharacterStudio'));
@@ -41,6 +42,7 @@ type Health = { providerConfigured: boolean; renderReady?: boolean; status?: str
 type UiNotice = string | { zh: string; en: string };
 const notice = (zh: string, en: string): UiNotice => ({ zh, en });
 const noticeTranslations: Record<string, string> = {
+  '內建範例': 'Built-in example',
   "正在載入": "Loading",
   "無法讀取這個瀏覽器的儲存空間，暫時使用示範專案。請匯出 JSON 保存工作。": "Browser storage could not be read. A demo project is open. Export a project JSON to keep your work.",
   "儲存中": "Saving",
@@ -189,6 +191,7 @@ function App() {
 
   useEffect(() => {
     if (!hydrated) return;
+    if(isUnmodifiedDemoProject(project)){setSaveState('內建範例');return;}
     setSaveState('儲存中');
     const timeout = window.setTimeout(() => { saveProject(project).then(() => { setSaveState('已儲存於此瀏覽器'); setProjects(previous => [{ id: project.id, updatedAt: new Date().toISOString(), project: clone(project) }, ...previous.filter(row => row.id !== project.id)].slice(0, 8)); }).catch(() => { setSaveState('尚未儲存'); if (!notifiedStorageError.current) { setToast('瀏覽器儲存空間不足。請下載專案 JSON，避免遺失修改。'); notifiedStorageError.current = true; } }); }, 350);
     return () => clearTimeout(timeout);
@@ -390,7 +393,7 @@ function App() {
   }
   function downloadProject() { downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }), `${project.title || 'ClipPilot'}_project.json`); }
   const sourceLabel = (id: string) => project.facts.find(f => f.id === id)?.label || (project.wiki.find(w => w.id === id) ? t(`創作規範 · ${project.wiki.find(w => w.id === id)?.title}`, `Guideline · ${project.wiki.find(w => w.id === id)?.title}`) : id);
-  async function openLibraryProject(next: Project) { try { await saveProject(project); setProject(clone(next)); setSelectedId(next.scenes[0].id); setStrategies(makeStrategies(next)); setExportBundle(null); setTime(0); setPlaying(false); setTab('studio'); } catch { setToast('目前專案無法保存，請先下載 JSON 備份後再切換。'); } }
+  async function openLibraryProject(next: Project) { try { if(!isUnmodifiedDemoProject(project))await saveProject(project); setProject(clone(next)); setSelectedId(next.scenes[0].id); setStrategies(makeStrategies(next)); setExportBundle(null); setTime(0); setPlaying(false); setTab('studio'); } catch { setToast('目前專案無法保存，請先下載 JSON 備份後再切換。'); } }
   function beginNewProject(starter?: BrandStarter) {
     setNewStarterId(starter?.id || ''); setNewTheme(starter?.theme || 'noir');
     setNewUseCase('introduction'); setNewAspect('9:16'); setNewDuration(20);
@@ -409,7 +412,7 @@ function App() {
   async function createProject() {
     if (!newDraft.brand.trim() || !newDraft.product.trim() || !Number.isFinite(newDraft.price) || newDraft.price < 0) { setToast('請填寫品牌、商品與有效價格。'); return; }
     try {
-      await saveProject(project);
+      if(!isUnmodifiedDemoProject(project))await saveProject(project);
       const next: Project = { schemaVersion: 2, id: `project-${uid()}`, title: t(`${newDraft.product.trim()}・品牌短片`, `${newDraft.product.trim()} · Brand film`), brand: newDraft.brand.trim(), product: newDraft.product.trim(), price: newDraft.price, brief: { audience: newDraft.audience, goal: newUseCase === 'choice' ? t("清楚交代商品與售價，幫助顧客選擇", "Make the product and price clear so customers can choose") : newUseCase === 'sensory' ? t("以現有細節與情境建立品牌印象", "Build a brand impression through existing details and context") : t("介紹商品，建立品牌印象", "Introduce the product and build brand awareness"), tone: newDraft.tone, language: 'both', duration: newDuration, aspect: newAspect }, facts: [{ id: 'F01', label: t("品牌名稱", "Brand name"), value: newDraft.brand.trim(), source: t("使用者建立專案時提供", "Provided by the user when creating this project"), approved: true }, { id: 'F02', label: t("商品名稱", "Product name"), value: newDraft.product.trim(), source: t("使用者建立專案時提供", "Provided by the user when creating this project"), approved: true }, { id: 'F03', label: t("商品價格", "Product price"), value: `NT$${newDraft.price}`, source: t("使用者建立專案時提供", "Provided by the user when creating this project"), approved: true }], wiki: [{ id: 'W01', title: t("品牌語氣與創作規範", "Brand voice and creative guidelines"), content: t(`${newDraft.tone}。情境文案可以表達生活感受；不得加入未核准的商品功效、產地、折扣或優惠。`, `${newDraft.tone}. Creative copy may describe everyday feelings. Do not add unapproved product effects, origins, discounts, or promotions.`), source: t("使用者指定的語氣與專案創作規範", "User-defined brand voice and project guidelines"), approved: true }], assets: [], scenes: [], activeStrategyId: newUseCase, style: { theme: newTheme, characterInVideo: false, treatment: 'cinematic' } };
       const directions = makeStrategies(next); next.scenes = clone((directions.find(item => item.id === newUseCase) || directions[0]).scenes); setProject(next); setStrategies(directions); setSelectedId(next.scenes[0].id); setEngine('demo'); setExportBundle(null); setTime(0); setPlaying(false); setModal(''); setTab('production'); setInspectorTab('image'); setMessages([]); setToast('專案已建立。先上傳自己的商品照片，或到拍攝教練規劃要拍的畫面。');
     } catch { setToast('目前工作尚未保存，請先下載專案 JSON 再建立新作品。'); }

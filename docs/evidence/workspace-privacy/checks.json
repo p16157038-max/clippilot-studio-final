@@ -1,0 +1,47 @@
+{
+  "scope": "Pristine-example classification and no-project-body render-service preflight. Code audit confirms browser storage; no live multi-profile browser test claimed.",
+  "passed": 10,
+  "total": 10,
+  "cases": [
+    {
+      "name": "pristine built-in example is identified before and after portable import",
+      "passed": true
+    },
+    {
+      "name": "editing an example produces a local draft even when the original ID is kept",
+      "passed": true
+    },
+    {
+      "name": "an independent project is not labeled as the built-in example",
+      "passed": true
+    },
+    {
+      "name": "static host 404 never receives a project POST",
+      "passed": true
+    },
+    {
+      "name": "HTML application fallback never receives a project POST",
+      "passed": true
+    },
+    {
+      "name": "unready render service never receives a project POST",
+      "passed": true
+    },
+    {
+      "name": "unrecognized service never receives a project POST",
+      "passed": true
+    },
+    {
+      "name": "invalid JSON health response never receives a project POST",
+      "passed": true
+    },
+    {
+      "name": "ready known renderer is confirmed with a body-free health request",
+      "passed": true
+    },
+    {
+      "name": "cancellation before preflight sends no request",
+      "passed": true
+    }
+  ]
+}

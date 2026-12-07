@@ -25,6 +25,7 @@ jobs:
       - run: node tools/test-creator-frames.mjs
       - run: node tools/test-soundtrack.mjs
       - run: node tools/test-asset-url.mjs
+      - run: node tools/test-workspace-privacy.mjs
       - run: node tools/test-camera.mjs
       - run: node tools/test-campaign.mjs
       - run: node tools/test-versions.mjs

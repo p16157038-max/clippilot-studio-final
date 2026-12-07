@@ -16,6 +16,8 @@ GitHub Pages 是同一儲存庫的現行示範入口。原 Sites 網址仍保留
 
 ## 成果入口
 
+專案庫保存在目前網站的瀏覽器設定檔，不是訪客共用圖庫；同一設定檔的使用者可以開啟既有草稿。本版尚無帳戶登入或跨裝置同步。內建範例與本機草稿已分別標示，詳見 [儲存範圍與檢查](docs/browser-workspace.md)。
+
 - [公開工作室：直接體驗](https://p16157038-max.github.io/clippilot-studio-final/) — 不需登入；可編輯、保存與輸出影片。
 - [分鏡工作區：素材、畫面與時間軸](https://p16157038-max.github.io/clippilot-studio-final/?view=studio) — 同畫面選圖、改稿、調整運鏡、時間定位及交付。
 - [製作工作台：找到下一步](https://p16157038-max.github.io/clippilot-studio-final/?view=production) — 查看來源、照片、字幕及交付檢查，直接前往要處理的場景。
