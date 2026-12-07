@@ -1,7 +1,7 @@
 {
   "suite": "Creator shot grammars and exact animation semantics",
-  "passed": 11,
-  "total": 11,
+  "passed": 15,
+  "total": 15,
   "cases": [
     {
       "name": "strict design contract accepts all supported combinations and rejects unknown fields or enums",
@@ -45,6 +45,22 @@
     },
     {
       "name": "invalid dimensions fail rather than create nonfinite crop or export pixels",
+      "passed": true
+    },
+    {
+      "name": "contain preserves every source edge at all ratios, camera positions and secondary magnifications",
+      "passed": true
+    },
+    {
+      "name": "contain actually draws both whole originals and leaves camera fade intact",
+      "passed": true
+    },
+    {
+      "name": "optional photo fit survives import exactly and invalid settings are rejected",
+      "passed": true
+    },
+    {
+      "name": "Vietnamese and Latin words stay whole, CJK and oversized tokens still wrap, explicit lines remain",
       "passed": true
     }
   ]

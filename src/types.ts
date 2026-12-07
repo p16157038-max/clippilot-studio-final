@@ -4,7 +4,7 @@ export type AssetRole = 'hero'|'detail'|'context'|'process'|'before'|'after'|'al
 export interface Asset { id: string; name: string; src: string; origin: string; role?: AssetRole }
 export type MotionPreset = 'push-in' | 'pull-out' | 'pan-left' | 'pan-right' | 'still';
 export interface SceneMotion { preset: MotionPreset; intensity: number; fade: boolean }
-export interface SceneDesign { layout:'hero'|'detail'|'split'|'poster'|'quote'|'steps'|'comparison'|'end-card';animation:'fade'|'rise'|'typewriter'|'pop';transition:'cut'|'fade'|'wipe';role:'hook'|'problem'|'reveal'|'proof'|'process'|'choice'|'cta';secondaryAssetId?:string }
+export interface SceneDesign { layout:'hero'|'detail'|'split'|'poster'|'quote'|'steps'|'comparison'|'end-card';animation:'fade'|'rise'|'typewriter'|'pop';transition:'cut'|'fade'|'wipe';role:'hook'|'problem'|'reveal'|'proof'|'process'|'choice'|'cta';secondaryAssetId?:string;photoFit?:'cover'|'contain' }
 export interface Scene { id: string; assetId: string; title: string; lineZh: string; lineVi: string; duration: number; sourceIds: string[]; motion?: SceneMotion;design?:SceneDesign }
 export type VideoTreatment = 'cinematic' | 'editorial' | 'kinetic';
 export interface Project {

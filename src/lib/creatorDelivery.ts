@@ -16,7 +16,7 @@ export async function exportCreatorPack(concepts:CreatorConcept[],onProgress?:(p
   const bundle=await exportVideo(concept.project,(percent,label)=>onProgress?.(Math.round((index+percent/100)/frozen.length*94),`${index+1}/${frozen.length} · ${label||concept.id}`),signal,locale);
   const folder=concept.id.replace(/[^a-z0-9_-]/gi,'-');
   for(const[name,blob]of Object.entries({ 'film.mp4':bundle.mp4,'subtitles.srt':bundle.srt,'project.json':bundle.json,'manifest.json':bundle.manifest }))files[`${folder}/${name}`]=new Uint8Array(await blob.arrayBuffer());
-  const plan=concept.project.scenes.map((scene,i)=>({sceneId:scene.id,role:scene.design?.role,layout:scene.design?.layout,animation:scene.design?.animation,transition:scene.design?.transition,seconds:scene.duration,assetId:scene.assetId,secondaryAssetId:scene.design?.secondaryAssetId,copyZh:scene.lineZh,copyVi:scene.lineVi,sourceIds:scene.sourceIds,shotInstruction:concept.storyboard[i]}));
+  const plan=concept.project.scenes.map((scene,i)=>({sceneId:scene.id,role:scene.design?.role,layout:scene.design?.layout,animation:scene.design?.animation,transition:scene.design?.transition,seconds:scene.duration,assetId:scene.assetId,secondaryAssetId:scene.design?.secondaryAssetId,photoFit:scene.design?.photoFit,copyZh:scene.lineZh,copyVi:scene.lineVi,sourceIds:scene.sourceIds,shotInstruction:concept.storyboard[i]}));
   files[`${folder}/shot-plan.json`]=strToU8(JSON.stringify({idea:concept.id,storyboard:plan,missing:concept.missing},null,2));
   const copy=creatorPublishText(concept);
   files[`${folder}/post-copy.txt`]=strToU8(copy);

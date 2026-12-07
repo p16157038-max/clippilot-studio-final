@@ -44,19 +44,37 @@ def creator_frame_plan(project,scene,width,height,progress):
 
 def box_bounds(box):return tuple(round(v) for v in (box['x'],box['y'],box['x']+box['width'],box['y']+box['height']))
 
+def wrap_creator_text(content,width,measure):
+    """Preserve Latin/Vietnamese words while retaining CJK and oversized-word breaks."""
+    tokens=[];token=''
+    for char in content:
+        code=ord(char);cjk=0x2E80<=code<=0xA4CF or 0xAC00<=code<=0xD7AF or 0xF900<=code<=0xFAFF or 0xFE30<=code<=0xFEEF
+        if char=='\n' or char.isspace() or cjk:
+            if token:tokens.append(token);token=''
+            tokens.append(char)
+        else:token+=char
+    if token:tokens.append(token)
+    rows=[];line=''
+    for part in tokens:
+        if part=='\n':rows.append(line.rstrip());line='';continue
+        if not line and part.isspace():continue
+        if line and measure(line+part)>width:
+            rows.append(line.rstrip());line=''
+            if part.isspace():continue
+        if measure(part)>width:
+            for char in part:
+                if line and measure(line+char)>width:rows.append(line.rstrip());line=''
+                line+=char
+        else:line+=part
+    if line:rows.append(line.rstrip())
+    return rows
+
+
 def _text(canvas,content,box,size,color,weight=500,opacity=1,fraction=1):
     from .rendering import _font,_draw_text,_measure
-    def wrap(font):
-        rows=[];line=''
-        for char in content:
-            if char=='\n':rows.append(line);line=''
-            elif line and _measure(line+char,font)>box['width']:rows.append(line);line=char
-            else:line+=char
-        if line:rows.append(line)
-        return rows
     n=max(10,size)
     while True:
-        font=_font(max(1,round(n)));rows=wrap(font)
+        font=_font(max(1,round(n)));rows=wrap_creator_text(content,box['width'],lambda text:_measure(text,font))
         if len(rows)*n*1.21<=box['height'] or n<=9:break
         n-=1
     layer=Image.new('RGBA',canvas.size);draw=ImageDraw.Draw(layer)
@@ -68,19 +86,34 @@ def _text(canvas,content,box,size,color,weight=500,opacity=1,fraction=1):
     bounds=box_bounds(box)
     if bounds[2]>bounds[0] and bounds[3]>bounds[1]:canvas.alpha_composite(layer.crop(bounds),(bounds[0],bounds[1]))
 
-def _photo(canvas,original,box,scene,progress,extra_zoom=1):
+def creator_photo_frame(image_width,image_height,width,height,scene,progress,extra_zoom=1):
+    """A contained source never loses an edge, including during camera movement."""
     from .rendering import motion_frame
-    if box['width']<=0 or box['height']<=0:return 1
     if scene.get('motion') is None:
-        cover=max(box['width']/original.width,box['height']/original.height);scale=cover*(1.035+clamp(progress)*.04)
-        fw,fh=original.width*scale,original.height*scale
-        frame={'x':(box['width']-fw)/2,'y':(box['height']-fh)/2-clamp(progress)*box['height']*.012,'width':fw,'height':fh,'opacity':1}
-    else:frame=motion_frame(original.width,original.height,box['width'],box['height'],progress,scene['motion'])
+        cover=max(width/image_width,height/image_height);scale=cover*(1.035+clamp(progress)*.04)
+        fw,fh=image_width*scale,image_height*scale
+        frame={'x':(width-fw)/2,'y':(height-fh)/2-clamp(progress)*height*.012,'width':fw,'height':fh,'opacity':1}
+    else:frame=motion_frame(image_width,image_height,width,height,progress,scene['motion'])
+    if scene.get('design',{}).get('photoFit')=='contain':
+        scale=min(width/image_width,height/image_height);fw,fh=image_width*scale,image_height*scale
+        return {'x':(width-fw)/2,'y':(height-fh)/2,'width':fw,'height':fh,'opacity':frame['opacity']}
     fw,fh=frame['width']*extra_zoom,frame['height']*extra_zoom
     fx,fy=frame['x']-(fw-frame['width'])/2,frame['y']-(fh-frame['height'])/2
+    return {'x':fx,'y':fy,'width':fw,'height':fh,'opacity':frame['opacity']}
+
+
+def _photo(canvas,original,box,scene,progress,extra_zoom=1):
+    if box['width']<=0 or box['height']<=0:return 1
+    frame=creator_photo_frame(original.width,original.height,box['width'],box['height'],scene,progress,extra_zoom)
+    fw,fh,fx,fy=(frame[key] for key in ('width','height','x','y'))
     sx,sy=original.width/fw,original.height/fh
     layer=original.transform(canvas.size,Image.Transform.AFFINE,(sx,0,-(box['x']+fx)*sx,0,sy,-(box['y']+fy)*sy),resample=Image.Resampling.BICUBIC).convert('RGBA')
-    bounds=box_bounds(box);canvas.alpha_composite(layer.crop(bounds),(bounds[0],bounds[1]));return frame['opacity']
+    bounds=box_bounds(box)
+    if scene.get('design',{}).get('photoFit')=='contain':
+        # RGB sources transform beyond their extent to black; never paste that letterbox over the layout.
+        bounds=(max(bounds[0],round(box['x']+fx)),max(bounds[1],round(box['y']+fy)),min(bounds[2],round(box['x']+fx+fw)),min(bounds[3],round(box['y']+fy+fh)))
+    if bounds[2]>bounds[0] and bounds[3]>bounds[1]:canvas.alpha_composite(layer.crop(bounds),(bounds[0],bounds[1]))
+    return frame['opacity']
 
 def draw_creator_frame(project,scene,original,size,progress,secondary_image=None):
     from .treatments import _rectangle

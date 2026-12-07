@@ -16,9 +16,10 @@ const clamp=(n:number)=>Math.max(0,Math.min(1,Number.isFinite(n)?n:0));
 export function isSceneDesign(value:unknown):value is NonNullable<Scene['design']>{
   if(!value||typeof value!=='object'||Array.isArray(value))return false;
   const v=value as Record<string,unknown>;
-  return Object.keys(v).every(k=>['layout','animation','transition','role','secondaryAssetId'].includes(k))
+  return Object.keys(v).every(k=>['layout','animation','transition','role','secondaryAssetId','photoFit'].includes(k))
     && CREATOR_LAYOUTS.includes(v.layout as never)&&CREATOR_ANIMATIONS.includes(v.animation as never)&&CREATOR_TRANSITIONS.includes(v.transition as never)&&CREATOR_ROLES.includes(v.role as never)
-    && (!('secondaryAssetId'in v)||(typeof v.secondaryAssetId==='string'&&v.secondaryAssetId.length>0&&v.secondaryAssetId.length<=100));
+    && (!('secondaryAssetId'in v)||(typeof v.secondaryAssetId==='string'&&v.secondaryAssetId.length>0&&v.secondaryAssetId.length<=100))
+    && (!('photoFit'in v)||v.photoFit==='cover'||v.photoFit==='contain');
 }
 
 /** Photo/caption geometry and animation timing are independently reproducible by the native renderer. */
@@ -48,17 +49,44 @@ export function creatorFramePlan(project:Project,scene:Scene,width:number,height
     textOpacity:animation==='fade'||animation==='rise'?entry:1,textFraction:animation==='typewriter'?clamp(seconds/.9):1,opacity,wipe:scene.design.transition==='wipe'?clamp(seconds/.4):1,entry,progress:p,light:spec.light};
 }
 
-function wrapped(ctx:CanvasRenderingContext2D,text:string,width:number):string[]{const rows:string[]=[];let line='';for(const char of text){if(char==='\n'){rows.push(line);line='';continue;}if(line&&ctx.measureText(line+char).width>width){rows.push(line);line=char;}else line+=char;}if(line)rows.push(line);return rows;}
+/** Latin words stay intact; CJK can break between characters and oversized words can still fit. */
+export function wrapCreatorText(content:string,width:number,measure:(text:string)=>number):string[]{
+  const tokens:string[]=[];let token='';
+  const flush=()=>{if(token){tokens.push(token);token='';}};
+  for(const char of content){
+    if(char==='\n'||/\s/u.test(char)||/[\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\ufe30-\ufeef]/u.test(char)){flush();tokens.push(char);}else token+=char;
+  }
+  flush();const rows:string[]=[];let line='';
+  for(const part of tokens){
+    if(part==='\n'){rows.push(line.trimEnd());line='';continue;}
+    if(!line&&/^\s+$/u.test(part))continue;
+    if(line&&measure(line+part)>width){rows.push(line.trimEnd());line='';if(/^\s+$/u.test(part))continue;}
+    if(measure(part)>width){
+      for(const char of part){if(line&&measure(line+char)>width){rows.push(line.trimEnd());line='';}line+=char;}
+    }else line+=part;
+  }
+  if(line)rows.push(line.trimEnd());return rows;
+}
 function text(ctx:CanvasRenderingContext2D,content:string,box:FrameRect,size:number,color:string,weight=500,opacity=1,fraction=1){
-  let n=Math.max(10,size),rows:string[]=[];do{ctx.font=`${weight} ${n}px "Noto Sans TC","Microsoft JhengHei",Arial,sans-serif`;rows=wrapped(ctx,content,box.width);if(rows.length*n*1.21<=box.height)break;n-=1;}while(n>8);
+  let n=Math.max(10,size),rows:string[]=[];do{ctx.font=`${weight} ${n}px "Noto Sans TC","Microsoft JhengHei",Arial,sans-serif`;rows=wrapCreatorText(content,box.width,value=>ctx.measureText(value).width);if(rows.length*n*1.21<=box.height)break;n-=1;}while(n>8);
   let remaining=Math.ceil(Array.from(content).length*fraction);
   ctx.save();ctx.globalAlpha*=opacity;ctx.beginPath();ctx.rect(box.x,box.y,box.width,box.height);ctx.clip();ctx.fillStyle=color;ctx.textBaseline='top';
   for(const[rowIndex,row]of rows.entries()){const chars=Array.from(row),shown=chars.slice(0,remaining).join('');remaining=Math.max(0,remaining-chars.length);ctx.fillText(shown,box.x,box.y+rowIndex*n*1.21);}ctx.restore();
 }
+/** Contain keeps source posters intact; camera fades still affect the entire shot. */
+export function creatorPhotoFrame(imageWidth:number,imageHeight:number,width:number,height:number,scene:Scene,p:number,extraZoom=1){
+  const camera=motionFrame(imageWidth,imageHeight,width,height,p,scene.motion);
+  if(scene.design?.photoFit==='contain'){
+    const scale=Math.min(width/imageWidth,height/imageHeight),w=imageWidth*scale,h=imageHeight*scale;
+    return {x:(width-w)/2,y:(height-h)/2,width:w,height:h,opacity:camera.opacity};
+  }
+  const w=camera.width*extraZoom,h=camera.height*extraZoom;
+  return {...camera,x:camera.x-(w-camera.width)/2,y:camera.y-(h-camera.height)/2,width:w,height:h};
+}
 function photograph(ctx:CanvasRenderingContext2D,image:HTMLImageElement,box:FrameRect,scene:Scene,p:number,extraZoom=1){
   if(box.width<=0||box.height<=0)return;
-  const f=motionFrame(image.naturalWidth,image.naturalHeight,box.width,box.height,p,scene.motion),w=f.width*extraZoom,h=f.height*extraZoom;
-  ctx.save();ctx.beginPath();ctx.rect(box.x,box.y,box.width,box.height);ctx.clip();ctx.drawImage(image,box.x+f.x-(w-f.width)/2,box.y+f.y-(h-f.height)/2,w,h);ctx.restore();
+  const f=creatorPhotoFrame(image.naturalWidth,image.naturalHeight,box.width,box.height,scene,p,extraZoom);
+  ctx.save();ctx.beginPath();ctx.rect(box.x,box.y,box.width,box.height);ctx.clip();ctx.drawImage(image,box.x+f.x,box.y+f.y,f.width,f.height);ctx.restore();
 }
 
 /** Actual creator frame. Graphic text is authored content; no inferred testimonial or efficacy claims. */

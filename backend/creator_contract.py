@@ -17,9 +17,11 @@ def validate_creator_fields(project, asset_ids):
         if 'design' not in scene:
             continue
         value=scene['design']
-        if not isinstance(value,dict) or not {'layout','animation','transition','role'}<=set(value) or set(value)-{'layout','animation','transition','role','secondaryAssetId'}:
+        if not isinstance(value,dict) or not {'layout','animation','transition','role'}<=set(value) or set(value)-{'layout','animation','transition','role','secondaryAssetId','photoFit'}:
             raise ProjectError('scene.design is invalid')
         if value['layout'] not in ('hero','detail','split','poster','quote','steps','comparison','end-card') or value['animation'] not in ('fade','rise','typewriter','pop') or value['transition'] not in ('cut','fade','wipe') or value['role'] not in ('hook','problem','reveal','proof','process','choice','cta'):
             raise ProjectError('scene.design is unsupported')
         if 'secondaryAssetId' in value and (not isinstance(value['secondaryAssetId'],str) or value['secondaryAssetId'] not in asset_ids):
             raise ProjectError('scene.design.secondaryAssetId is unknown')
+        if 'photoFit' in value and value['photoFit'] not in ('cover','contain'):
+            raise ProjectError('scene.design.photoFit is unsupported')

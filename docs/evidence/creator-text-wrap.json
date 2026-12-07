@@ -1,0 +1,141 @@
+{
+  "unitWidth": 14,
+  "fixtures": [
+    {
+      "content": "Mùa Giáng sinh",
+      "width": 98,
+      "rows": [
+        "Mùa",
+        "Giáng",
+        "sinh"
+      ]
+    },
+    {
+      "content": "Mùa Giáng sinh",
+      "width": 140,
+      "rows": [
+        "Mùa Giáng",
+        "sinh"
+      ]
+    },
+    {
+      "content": "Mùa Giáng sinh",
+      "width": 224,
+      "rows": [
+        "Mùa Giáng sinh"
+      ]
+    },
+    {
+      "content": "Ngắm từng tầng, kể câu chuyện",
+      "width": 98,
+      "rows": [
+        "Ngắm",
+        "từng",
+        "tầng,",
+        "kể câu",
+        "chuyện"
+      ]
+    },
+    {
+      "content": "Ngắm từng tầng, kể câu chuyện",
+      "width": 140,
+      "rows": [
+        "Ngắm từng",
+        "tầng, kể",
+        "câu chuyện"
+      ]
+    },
+    {
+      "content": "Ngắm từng tầng, kể câu chuyện",
+      "width": 224,
+      "rows": [
+        "Ngắm từng tầng,",
+        "kể câu chuyện"
+      ]
+    },
+    {
+      "content": "vươn cao",
+      "width": 98,
+      "rows": [
+        "vươn",
+        "cao"
+      ]
+    },
+    {
+      "content": "vươn cao",
+      "width": 140,
+      "rows": [
+        "vươn cao"
+      ]
+    },
+    {
+      "content": "vươn cao",
+      "width": 224,
+      "rows": [
+        "vươn cao"
+      ]
+    },
+    {
+      "content": "A story worth sharing",
+      "width": 98,
+      "rows": [
+        "A story",
+        "worth",
+        "sharing"
+      ]
+    },
+    {
+      "content": "A story worth sharing",
+      "width": 140,
+      "rows": [
+        "A story",
+        "worth",
+        "sharing"
+      ]
+    },
+    {
+      "content": "A story worth sharing",
+      "width": 224,
+      "rows": [
+        "A story worth",
+        "sharing"
+      ]
+    },
+    {
+      "content": "統一風格圖像",
+      "width": 42,
+      "rows": [
+        "統一風",
+        "格圖像"
+      ]
+    },
+    {
+      "content": "Hello\n\nGiáng sinh",
+      "width": 140,
+      "rows": [
+        "Hello",
+        "",
+        "Giáng sinh"
+      ]
+    },
+    {
+      "content": "Oversizedword",
+      "width": 56,
+      "rows": [
+        "Over",
+        "size",
+        "dwor",
+        "d"
+      ]
+    },
+    {
+      "content": "風格 Mùa Giáng sinh 封面",
+      "width": 112,
+      "rows": [
+        "風格 Mùa",
+        "Giáng",
+        "sinh 封面"
+      ]
+    }
+  ]
+}

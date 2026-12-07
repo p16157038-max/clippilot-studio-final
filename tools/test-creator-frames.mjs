@@ -5,13 +5,16 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 await fs.mkdir('.qa',{recursive:true});
 await build({entryPoints:['src/lib/creatorFrames.ts'],outfile:'.qa/creator-frames.mjs',bundle:true,platform:'node',format:'esm'});
-const {creatorFramePlan,drawCreatorFrame,isSceneDesign,CREATOR_LAYOUTS,CREATOR_ANIMATIONS,CREATOR_TRANSITIONS}=await import(pathToFileURL(path.resolve('.qa/creator-frames.mjs')));
+const {creatorFramePlan,creatorPhotoFrame,wrapCreatorText,drawCreatorFrame,isSceneDesign,CREATOR_LAYOUTS,CREATOR_ANIMATIONS,CREATOR_TRANSITIONS}=await import(pathToFileURL(path.resolve('.qa/creator-frames.mjs')));
+await build({entryPoints:['src/lib/storage.ts'],outfile:'.qa/creator-fit-storage.mjs',bundle:true,platform:'node',format:'esm'});
+const {parseProject}=await import(pathToFileURL(path.resolve('.qa/creator-fit-storage.mjs')));
 const project={schemaVersion:2,id:'creator-frames-fixture',title:'Creator shots',brand:'晴青飲所',product:'青檸氣泡飲',price:60,brief:{audience:'People',goal:'Show a product',tone:'Clear',language:'both',duration:8,aspect:'9:16'},facts:[],wiki:[],assets:[],scenes:[],activeStrategyId:'fixture',style:{theme:'atelier',characterInVideo:true}};
 const scene={id:'S01',assetId:'A01',title:'觀察細節',lineZh:'先看細節，再做選擇',lineVi:'Ngắm chi tiết, rồi lựa chọn',duration:2,sourceIds:[],design:{layout:'hero',animation:'rise',transition:'cut',role:'hook'}};
 project.scenes=[scene,{...scene,id:'S02',design:{...scene.design,role:'process'}}];
 const cases=[];function check(name,fn){fn();cases.push({name,passed:true});}
 function context(){return {calls:[],globalAlpha:1,fillStyle:'',font:'',measureText:text=>({width:Array.from(text).length*14}),createLinearGradient:()=>({addColorStop(){}}),fillRect(...a){this.calls.push(['rect',this.fillStyle,...a]);},drawImage(...a){this.calls.push(['image',...a]);},fillText(...a){this.calls.push(['text',this.globalAlpha,...a]);},strokeRect(...a){this.calls.push(['border',...a]);},save(){},restore(){this.globalAlpha=1;},beginPath(){},rect(){},clip(){}};}
 const image={naturalWidth:1000,naturalHeight:1500},secondImage={naturalWidth:1500,naturalHeight:1000};
+const fixtureText=await fs.readFile('examples/qingqing-project.json','utf8');
 const fixtures=[];
 check('strict design contract accepts all supported combinations and rejects unknown fields or enums',()=>{
  for(const layout of CREATOR_LAYOUTS)for(const animation of CREATOR_ANIMATIONS)for(const transition of CREATOR_TRANSITIONS)assert.ok(isSceneDesign({layout,animation,transition,role:'hook'}));
@@ -49,7 +52,47 @@ check('PIP character box cannot collide with authored captions or brand in any l
  for(const layout of CREATOR_LAYOUTS)for(const[w,h]of[[720,1280],[720,720],[1280,720]]){const plan=creatorFramePlan(project,{...scene,design:{...scene.design,layout}},w,h,.5);for(const key of['caption','secondary','brand']){const a=plan.character,b=plan[key];assert.ok(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y);}}
 });
 check('invalid dimensions fail rather than create nonfinite crop or export pixels',()=>{for(const[w,h]of[[0,720],[720,NaN],[Infinity,720]])assert.throws(()=>creatorFramePlan(project,scene,w,h,.2));});
+const photoFitFixtures=[];
+check('contain preserves every source edge at all ratios, camera positions and secondary magnifications',()=>{
+ for(const[width,height]of[[300,500],[500,500],[500,300]])for(const[iw,ih]of[[1600,900],[400,1000]])for(const fit of[undefined,'cover','contain'])for(const p of[0,.5,1])for(const extraZoom of[1,1.8]){
+  const row={...scene,motion:{preset:'pan-left',intensity:1,fade:false},design:{...scene.design,...(fit?{photoFit:fit}:{})}},frame=creatorPhotoFrame(iw,ih,width,height,row,p,extraZoom);
+  photoFitFixtures.push({iw,ih,width,height,scene:row,p,extraZoom,frame});
+  if(fit==='contain'){
+   assert.ok(frame.x>=0&&frame.y>=0&&frame.x+frame.width<=width+1e-7&&frame.y+frame.height<=height+1e-7);
+   assert.ok(Math.abs(frame.width/frame.height-iw/ih)<1e-7);
+   assert.ok(Math.abs(frame.width-width)<1e-7||Math.abs(frame.height-height)<1e-7);
+   assert.deepEqual(frame,creatorPhotoFrame(iw,ih,width,height,row,.25,2.5));
+  }
+ }
+});
+check('contain actually draws both whole originals and leaves camera fade intact',()=>{
+ const row={...scene,motion:{preset:'push-in',intensity:1,fade:true},design:{...scene.design,layout:'split',photoFit:'contain',secondaryAssetId:'A02'}},c=context();
+ const result=drawCreatorFrame(c,project,row,image,720,1280,.06,secondImage),plan=creatorFramePlan(project,row,720,1280,.06);
+ const photos=c.calls.filter(r=>r[0]==='image');assert.equal(photos.length,2);assert.equal(result.opacity,.5);
+ for(const[i,key]of['photo','second'].entries()){const r=photos[i],b=plan[key];assert.ok(r[2]>=b.x&&r[3]>=b.y&&r[2]+r[4]<=b.x+b.width+1e-7&&r[3]+r[5]<=b.y+b.height+1e-7);}
+});
+check('optional photo fit survives import exactly and invalid settings are rejected',()=>{
+ const source=JSON.parse(fixtureText),row=source.scenes[0];
+ row.design={...scene.design,photoFit:'contain'};row.motion={preset:'push-in',intensity:1,fade:false};
+ assert.deepEqual(parseProject(source),source);
+ for(const fit of['contain','cover'])assert.ok(isSceneDesign({...scene.design,photoFit:fit}));
+ for(const fit of['fill',null,0,{},[]]){const bad=structuredClone(source);bad.scenes[0].design.photoFit=fit;assert.ok(!isSceneDesign(bad.scenes[0].design));assert.throws(()=>parseProject(bad));}
+});
+const textWrapFixtures=[];
+check('Vietnamese and Latin words stay whole, CJK and oversized tokens still wrap, explicit lines remain',()=>{
+ for(const content of['Mùa Giáng sinh','Ngắm từng tầng, kể câu chuyện','vươn cao','A story worth sharing'])for(const width of[98,140,224]){
+  const rows=wrapCreatorText(content,width,text=>Array.from(text).length*14);
+  assert.equal(rows.join(' '),content);assert.ok(rows.every(row=>Array.from(row).length*14<=width));
+  textWrapFixtures.push({content,width,rows});
+ }
+ for(const[content,width,expected]of[['統一風格圖像',42,['統一風','格圖像']],['Hello\n\nGiáng sinh',140,['Hello','','Giáng sinh']],['Oversizedword',56,['Over','size','dwor','d']],['風格 Mùa Giáng sinh 封面',112,null]]){
+  const rows=wrapCreatorText(content,width,text=>Array.from(text).length*14);if(expected)assert.deepEqual(rows,expected);
+  assert.ok(rows.every(row=>Array.from(row).length*14<=width));textWrapFixtures.push({content,width,rows});
+ }
+});
 await fs.mkdir('docs/evidence',{recursive:true});
 await fs.writeFile('docs/evidence/creator-frame-geometry.json',JSON.stringify({project,fixtures},null,2));
+await fs.writeFile('docs/evidence/creator-photo-fit-geometry.json',JSON.stringify({fixtures:photoFitFixtures},null,2));
+await fs.writeFile('docs/evidence/creator-text-wrap.json',JSON.stringify({unitWidth:14,fixtures:textWrapFixtures},null,2));
 await fs.writeFile('docs/evidence/creator-frame-tests.json',JSON.stringify({suite:'Creator shot grammars and exact animation semantics',passed:cases.length,total:cases.length,cases},null,2));
 console.log(`${cases.length}/${cases.length} creator frame checks passed`);
