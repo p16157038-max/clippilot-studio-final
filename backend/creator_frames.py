@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
+from .captions import scene_caption
 
 SPEC=json.loads((Path(__file__).resolve().parents[1]/'src/lib/creator-frame-spec.json').read_text('utf-8'))
 CAMPAIGN_LOOKS=('festive-pop','midnight-cinema','botanical-editorial','playful-stickers','graphic-punch','catalog-focus')
@@ -145,7 +146,10 @@ def wrap_creator_text(content,width,measure):
     return rows
 
 
-def _text(canvas,content,box,size,color,weight=500,opacity=1,fraction=1):
+def _text(canvas,content,box,size,color,weight=500,opacity=1,fraction=1,project=None,role='headline'):
+    if project is not None and project['style'].get('typography'):
+        from .video_typography import draw_typographic_text
+        return draw_typographic_text(canvas,content,box,size,color,project,role,opacity,fraction)
     from .rendering import _font,_draw_text,_measure
     n=max(10,size)
     while True:
@@ -227,10 +231,10 @@ def draw_campaign_frame(project,scene,original,size,progress,plan,secondary_imag
             _rectangle(canvas,(x-m+s*.009,y-m+s*.012,x+bw+m+s*.009,y+bh+m+s*.012),campaign['shadow'])
             _rectangle(canvas,(x-m,y-m,x+bw+m,y+bh+m),campaign['paper'])
         opacity=_photo(canvas,image,box,scene,progress);photo_opacity=min(photo_opacity,opacity)
-    _text(canvas,project['brand'],plan['brand'],plan['brandSize'],plan['foreground'],600)
-    primary=scene['lineVi'] if project['brief']['language']=='vi' else scene['lineZh']
-    _text(canvas,primary,plan['caption'],plan['captionSize'],plan['foreground'],campaign['weight'],plan['textOpacity'],plan['textFraction'])
-    if project['brief']['language']=='both':_text(canvas,scene['lineVi'],plan['secondary'],plan['secondarySize'],plan['foreground'],400,plan['textOpacity'],plan['textFraction'])
+    _text(canvas,project['brand'],plan['brand'],plan['brandSize'],plan['foreground'],600,project=project,role='brand')
+    primary=scene_caption(project,scene)
+    _text(canvas,primary,plan['caption'],plan['captionSize'],plan['foreground'],campaign['weight'],plan['textOpacity'],plan['textFraction'],project)
+    if project['brief']['language']=='both':_text(canvas,scene['lineVi'],plan['secondary'],plan['secondarySize'],plan['foreground'],400,plan['textOpacity'],plan['textFraction'],project,'support')
     if plan['wipe']<1:
         covered=Image.new('RGBA',size,plan['background']);visible=round(w*plan['wipe']);covered.alpha_composite(canvas.crop((0,0,visible,h)),(0,0));canvas=covered
     return canvas,min(plan['opacity'],photo_opacity)
@@ -269,10 +273,10 @@ def draw_creator_frame(project,scene,original,size,progress,secondary_image=None
     if layout=='end-card':
         by=h*.57 if h>w*1.1 else h*.615 if h==w else h*.20
         _text(canvas,project['product'],{'x':w*.10 if h>=w else w*.51,'y':by,'width':w*.8 if h>=w else w*.42,'height':h*.07},s*.034,plan['foreground'],600)
-    fg='#f4eddf' if layout=='hero' else plan['foreground'];primary=scene['lineVi'] if project['brief']['language']=='vi' else scene['lineZh']
-    _text(canvas,project['brand'],plan['brand'],plan['brandSize'],fg,600)
-    _text(canvas,primary,plan['caption'],plan['captionSize'],fg,800 if layout in ('poster','quote','steps') else 500,plan['textOpacity'],plan['textFraction'])
-    if project['brief']['language']=='both':_text(canvas,scene['lineVi'],plan['secondary'],plan['secondarySize'],fg,400,plan['textOpacity'],plan['textFraction'])
+    fg='#f4eddf' if layout=='hero' else plan['foreground'];primary=scene_caption(project,scene)
+    _text(canvas,project['brand'],plan['brand'],plan['brandSize'],fg,600,project=project,role='brand')
+    _text(canvas,primary,plan['caption'],plan['captionSize'],fg,800 if layout in ('poster','quote','steps') else 500,plan['textOpacity'],plan['textFraction'],project)
+    if project['brief']['language']=='both':_text(canvas,scene['lineVi'],plan['secondary'],plan['secondarySize'],fg,400,plan['textOpacity'],plan['textFraction'],project,'support')
     _rectangle(canvas,(w*.065,h*.965,w*(.065+.87*plan['progress']),h*.965+max(2,h*.003)),plan['accent'])
     if plan['wipe']<1:
         covered=Image.new('RGBA',size,plan['background']);visible=round(w*plan['wipe']);covered.alpha_composite(canvas.crop((0,0,visible,h)),(0,0));canvas=covered

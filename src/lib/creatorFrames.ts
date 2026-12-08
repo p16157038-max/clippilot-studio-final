@@ -1,6 +1,8 @@
 import type { Project, Scene } from '../types';
 import { motionFrame } from './motion';
 import specs from './creator-frame-spec.json';
+import {sceneCaption} from './captions';
+import {typographyStyle} from './videoTypography';
 
 export const CREATOR_LAYOUTS=['hero','detail','split','poster','quote','steps','comparison','end-card'] as const;
 export const CREATOR_ANIMATIONS=['fade','rise','typewriter','pop'] as const;
@@ -150,7 +152,19 @@ export function wrapCreatorText(content:string,width:number,measure:(text:string
   }
   if(line)rows.push(line.trimEnd());return rows;
 }
-function text(ctx:CanvasRenderingContext2D,content:string,box:FrameRect,size:number,color:string,weight=500,opacity=1,fraction=1){
+export function drawCreatorText(ctx:CanvasRenderingContext2D,content:string,box:FrameRect,size:number,color:string,weight=500,opacity=1,fraction=1,project?:Project,role:'headline'|'support'|'brand'='headline'){
+  const face=project?typographyStyle(project,content,role):undefined;
+  if(face){
+    content=content.normalize('NFC');let n=Math.max(9,size*face.sizeScale),rows:string[]=[];
+    const measure=(value:string)=>ctx.measureText(value).width+Math.max(0,Array.from(value).length-1)*n*face.trackingEm;
+    do{ctx.font=`${face.weight} ${n}px "${face.fontFamily}"`;rows=wrapCreatorText(content,box.width,measure);if(rows.length*n*face.lineHeight<=box.height)break;n-=1;}while(n>8);
+    let remaining=Math.ceil(Array.from(content).length*fraction);ctx.save();ctx.globalAlpha*=opacity;ctx.beginPath();ctx.rect(box.x,box.y,box.width,box.height);ctx.clip();ctx.fillStyle=color;ctx.textBaseline='top';
+    for(const[rowIndex,row]of rows.entries()){
+      const chars=Array.from(row).slice(0,remaining);remaining=Math.max(0,remaining-Array.from(row).length);const y=box.y+rowIndex*n*face.lineHeight;
+      if(face.trackingEm===0)ctx.fillText(chars.join(''),box.x,y);
+      else{let prefix='';for(const[i,char]of chars.entries()){ctx.fillText(char,box.x+ctx.measureText(prefix).width+i*n*face.trackingEm,y);prefix+=char;}}
+    }ctx.restore();return;
+  }
   let n=Math.max(10,size),rows:string[]=[];do{ctx.font=`${weight} ${n}px "Noto Sans TC","Microsoft JhengHei",Arial,sans-serif`;rows=wrapCreatorText(content,box.width,value=>ctx.measureText(value).width);if(rows.length*n*1.21<=box.height)break;n-=1;}while(n>8);
   let remaining=Math.ceil(Array.from(content).length*fraction);
   ctx.save();ctx.globalAlpha*=opacity;ctx.beginPath();ctx.rect(box.x,box.y,box.width,box.height);ctx.clip();ctx.fillStyle=color;ctx.textBaseline='top';
@@ -193,10 +207,10 @@ function drawCampaignFrame(ctx:CanvasRenderingContext2D,project:Project,scene:Sc
     }
     photograph(ctx,original,box,scene,p);
   }
-  text(ctx,project.brand,plan.brand,plan.brandSize,plan.foreground,600);
-  const primary=project.brief.language==='vi'?scene.lineVi:scene.lineZh;
-  text(ctx,primary,plan.caption,plan.captionSize,plan.foreground,campaign.weight,plan.textOpacity,plan.textFraction);
-  if(project.brief.language==='both')text(ctx,scene.lineVi,plan.secondary,plan.secondarySize,plan.foreground,400,plan.textOpacity,plan.textFraction);
+  drawCreatorText(ctx,project.brand,plan.brand,plan.brandSize,plan.foreground,600,1,1,project,'brand');
+  const primary=sceneCaption(project,scene);
+  drawCreatorText(ctx,primary,plan.caption,plan.captionSize,plan.foreground,campaign.weight,plan.textOpacity,plan.textFraction,project);
+  if(project.brief.language==='both')drawCreatorText(ctx,scene.lineVi,plan.secondary,plan.secondarySize,plan.foreground,400,plan.textOpacity,plan.textFraction,project,'support');
   ctx.restore();
   const camera=creatorPhotoFrame(image.naturalWidth,image.naturalHeight,plan.photo.width,plan.photo.height,scene,p);
   return {character:plan.character,opacity:Math.min(plan.opacity,camera.opacity)};
@@ -204,7 +218,7 @@ function drawCampaignFrame(ctx:CanvasRenderingContext2D,project:Project,scene:Sc
 
 /** Actual creator frame. Graphic text is authored content; no inferred testimonial or efficacy claims. */
 export function drawCreatorFrame(ctx:CanvasRenderingContext2D,project:Project,scene:Scene,image:HTMLImageElement,width:number,height:number,progress:number,secondaryImage?:HTMLImageElement):{character:FrameRect;opacity:number}{
-  const plan=creatorFramePlan(project,scene,width,height,progress),s=Math.min(width,height),primary=project.brief.language==='vi'?scene.lineVi:scene.lineZh;
+  const plan=creatorFramePlan(project,scene,width,height,progress),s=Math.min(width,height),primary=sceneCaption(project,scene);
   if(plan.campaign)return drawCampaignFrame(ctx,project,scene,image,width,height,progress,plan,secondaryImage);
   ctx.fillStyle=plan.background;ctx.fillRect(0,0,width,height);ctx.save();ctx.beginPath();ctx.rect(0,0,width*plan.wipe,height);ctx.clip();
   if(['poster','steps','end-card'].includes(plan.layout)){ctx.fillStyle=plan.accent;ctx.fillRect(0,height*.12,width*.025,height*.76);}
@@ -227,23 +241,23 @@ export function drawCreatorFrame(ctx:CanvasRenderingContext2D,project:Project,sc
   if(plan.layout==='comparison'){
     ctx.fillStyle=plan.accent;ctx.fillRect(width*.496,height*.17,width*.008,height*.43);
     const labelY=Math.max(plan.photo.y+plan.photo.height,plan.second.y+plan.second.height)+height*.025;
-    text(ctx,'A',{x:plan.photo.x,y:labelY,width:plan.photo.width,height:height*.04},s*.025,plan.foreground,700);
-    text(ctx,'B',{x:plan.second.x,y:labelY,width:plan.second.width,height:height*.04},s*.025,plan.foreground,700);
+    drawCreatorText(ctx,'A',{x:plan.photo.x,y:labelY,width:plan.photo.width,height:height*.04},s*.025,plan.foreground,700);
+    drawCreatorText(ctx,'B',{x:plan.second.x,y:labelY,width:plan.second.width,height:height*.04},s*.025,plan.foreground,700);
   }
   if(plan.layout==='steps'){
     const count=project.scenes.filter(row=>row.design?.role==='process').length,processIndex=project.scenes.slice(0,plan.index+1).filter(row=>row.design?.role==='process').length;
     const label=scene.design?.role==='process'?`${String(Math.max(1,processIndex)).padStart(2,'0')} / ${String(Math.max(1,count)).padStart(2,'0')}`:String(plan.index+1).padStart(2,'0');
-    text(ctx,label,{x:plan.caption.x,y:plan.caption.y-height*.075,width:plan.caption.width,height:height*.06},s*.052,plan.foreground,800);
+    drawCreatorText(ctx,label,{x:plan.caption.x,y:plan.caption.y-height*.075,width:plan.caption.width,height:height*.06},s*.052,plan.foreground,800);
   }
   if(plan.layout==='poster'){ctx.strokeStyle=plan.foreground;ctx.lineWidth=Math.max(1,s*.002);ctx.strokeRect(plan.photo.x-s*.015,plan.photo.y+s*.015,plan.photo.width,plan.photo.height);}
   if(plan.layout==='end-card'){
     const by=height>width*1.1?height*.57:height===width?height*.615:height*.20;
-    text(ctx,project.product,{x:height>width*1.1?width*.10:height===width?width*.10:width*.51,y:by,width:height>=width?width*.8:width*.42,height:height*.07},s*.034,plan.foreground,600);
+    drawCreatorText(ctx,project.product,{x:height>width*1.1?width*.10:height===width?width*.10:width*.51,y:by,width:height>=width?width*.8:width*.42,height:height*.07},s*.034,plan.foreground,600);
   }
   const fg=plan.layout==='hero'?'#f4eddf':plan.foreground;
-  text(ctx,project.brand,plan.brand,plan.brandSize,fg,600);
-  text(ctx,primary,plan.caption,plan.captionSize,fg,['poster','quote','steps'].includes(plan.layout)?800:500,plan.textOpacity,plan.textFraction);
-  if(project.brief.language==='both')text(ctx,scene.lineVi,plan.secondary,plan.secondarySize,fg,400,plan.textOpacity,plan.textFraction);
+  drawCreatorText(ctx,project.brand,plan.brand,plan.brandSize,fg,600,1,1,project,'brand');
+  drawCreatorText(ctx,primary,plan.caption,plan.captionSize,fg,['poster','quote','steps'].includes(plan.layout)?800:500,plan.textOpacity,plan.textFraction,project);
+  if(project.brief.language==='both')drawCreatorText(ctx,scene.lineVi,plan.secondary,plan.secondarySize,fg,400,plan.textOpacity,plan.textFraction,project,'support');
   ctx.fillStyle=plan.accent;ctx.fillRect(width*.065,height*.965,width*.87*plan.progress,Math.max(2,height*.003));
   ctx.restore();const camera=motionFrame(image.naturalWidth,image.naturalHeight,plan.photo.width,plan.photo.height,progress,scene.motion);return {character:plan.character,opacity:Math.min(plan.opacity,camera.opacity)};
 }

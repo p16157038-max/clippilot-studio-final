@@ -1,0 +1,481 @@
+{
+  "categories": [
+    {
+      "id": "food",
+      "zh": "餐飲與食品",
+      "en": "Food & dining",
+      "descriptionZh": "口味、餐點組合與用餐情境；配方與營養需來源。",
+      "descriptionEn": "Flavour, meal choices and dining occasions; ingredients and nutrition need evidence.",
+      "family": "dining",
+      "defaultTypography": "bold-condensed"
+    },
+    {
+      "id": "drinks",
+      "zh": "飲品與咖啡",
+      "en": "Drinks & coffee",
+      "descriptionZh": "風味、飲用場合與飲用方式；不推測成分或功效。",
+      "descriptionEn": "Flavour, occasions and serving; do not infer ingredients or effects.",
+      "family": "dining",
+      "defaultTypography": "modern-grotesk"
+    },
+    {
+      "id": "clothing",
+      "zh": "服裝",
+      "en": "Clothing",
+      "descriptionZh": "版型、搭配與穿著場合；尺寸和材質由資料確認。",
+      "descriptionEn": "Silhouette, styling and occasions; verify size and fabric.",
+      "family": "style",
+      "defaultTypography": "editorial-contrast"
+    },
+    {
+      "id": "fashion-accessories",
+      "zh": "服飾配件",
+      "en": "Fashion accessories",
+      "descriptionZh": "搭配細節、用途與個人風格。",
+      "descriptionEn": "Styling details, uses and personal expression.",
+      "family": "style",
+      "defaultTypography": "editorial-contrast"
+    },
+    {
+      "id": "jewelry",
+      "zh": "珠寶與飾品",
+      "en": "Jewelry",
+      "descriptionZh": "設計與心意；金屬、寶石、純度不能看圖猜測。",
+      "descriptionEn": "Design and sentiment; do not infer metal, stones or purity from a photo.",
+      "family": "style",
+      "defaultTypography": "brand-serif"
+    },
+    {
+      "id": "beauty",
+      "zh": "彩妝與香氛",
+      "en": "Beauty & fragrance",
+      "descriptionZh": "色彩、妝容或使用情境；表現與持久度需證據。",
+      "descriptionEn": "Colour, looks and occasions; performance and longevity need evidence.",
+      "family": "care",
+      "defaultTypography": "editorial-contrast"
+    },
+    {
+      "id": "skincare",
+      "zh": "保養與個人護理",
+      "en": "Skincare & personal care",
+      "descriptionZh": "質地、步驟與已確認資訊；不捏造療效。",
+      "descriptionEn": "Texture, routine and confirmed facts; no invented treatment claims.",
+      "family": "care",
+      "defaultTypography": "soft-humanist"
+    },
+    {
+      "id": "botanical",
+      "zh": "植栽與造景",
+      "en": "Plants & botanical decor",
+      "descriptionZh": "外觀、擺放與選擇；確認真假、規格和照護資訊。",
+      "descriptionEn": "Appearance, placement and choice; confirm plant type, dimensions and care.",
+      "family": "living",
+      "defaultTypography": "soft-humanist"
+    },
+    {
+      "id": "pets",
+      "zh": "動物與寵物內容",
+      "en": "Animals & pet stories",
+      "descriptionZh": "陪伴與真實行為；不虛構健康或訓練成果。",
+      "descriptionEn": "Companionship and real behaviour; do not invent health or training outcomes.",
+      "family": "pet",
+      "defaultTypography": "soft-humanist"
+    },
+    {
+      "id": "pet-supplies",
+      "zh": "寵物用品",
+      "en": "Pet supplies",
+      "descriptionZh": "使用情境、尺寸與已證實用途；安全性需確認。",
+      "descriptionEn": "Use cases, fit and supported uses; safety claims need confirmation.",
+      "family": "pet",
+      "defaultTypography": "modern-grotesk"
+    },
+    {
+      "id": "technology",
+      "zh": "科技產品",
+      "en": "Technology",
+      "descriptionZh": "使用需要、操作與規格；不以外觀推測性能。",
+      "descriptionEn": "User needs, workflows and specifications; appearance does not prove performance.",
+      "family": "technology",
+      "defaultTypography": "modern-grotesk"
+    },
+    {
+      "id": "electronics",
+      "zh": "消費電子",
+      "en": "Consumer electronics",
+      "descriptionZh": "功能、相容性與使用場景；規格需要來源。",
+      "descriptionEn": "Features, compatibility and scenarios; specifications need sources.",
+      "family": "technology",
+      "defaultTypography": "modern-grotesk"
+    },
+    {
+      "id": "home-appliances",
+      "zh": "家電",
+      "en": "Home appliances",
+      "descriptionZh": "家務情境與操作；能耗、容量和效果要有依據。",
+      "descriptionEn": "Household tasks and operation; energy, capacity and results require evidence.",
+      "family": "technology",
+      "defaultTypography": "modern-grotesk"
+    },
+    {
+      "id": "home-decor",
+      "zh": "居家裝飾",
+      "en": "Home decor",
+      "descriptionZh": "空間氣氛、搭配與擺放；確認材質和尺寸。",
+      "descriptionEn": "Mood, styling and placement; verify materials and dimensions.",
+      "family": "living",
+      "defaultTypography": "brand-serif"
+    },
+    {
+      "id": "furniture",
+      "zh": "家具",
+      "en": "Furniture",
+      "descriptionZh": "空間需求、比例與選用；承重和材質需確認。",
+      "descriptionEn": "Space, proportions and choice; verify load limits and materials.",
+      "family": "living",
+      "defaultTypography": "editorial-contrast"
+    },
+    {
+      "id": "fitness",
+      "zh": "健身與運動服務",
+      "en": "Fitness",
+      "descriptionZh": "訓練情境與已提供步驟；不承諾身材或療效。",
+      "descriptionEn": "Training contexts and supplied steps; no body or health guarantees.",
+      "family": "leisure",
+      "defaultTypography": "bold-condensed"
+    },
+    {
+      "id": "sports",
+      "zh": "運動用品",
+      "en": "Sports equipment",
+      "descriptionZh": "使用情境與裝備細節；規格和防護效能需證據。",
+      "descriptionEn": "Use cases and equipment details; specifications and protection need evidence.",
+      "family": "leisure",
+      "defaultTypography": "bold-condensed"
+    },
+    {
+      "id": "travel",
+      "zh": "旅遊與目的地",
+      "en": "Travel & destinations",
+      "descriptionZh": "行程期待、地點與體驗；價格和時效需確認。",
+      "descriptionEn": "Trip intentions, places and experiences; verify prices and availability.",
+      "family": "leisure",
+      "defaultTypography": "editorial-contrast"
+    },
+    {
+      "id": "hospitality",
+      "zh": "旅宿與餐旅",
+      "en": "Hospitality",
+      "descriptionZh": "入住情境與已確認設施；房型、服務和方案不臆測。",
+      "descriptionEn": "Stay occasions and confirmed amenities; do not infer room or package inclusions.",
+      "family": "service",
+      "defaultTypography": "brand-serif"
+    },
+    {
+      "id": "automotive",
+      "zh": "汽機車與交通用品",
+      "en": "Automotive",
+      "descriptionZh": "使用需求、設計與操作；性能、安全數據需來源。",
+      "descriptionEn": "Needs, design and operation; performance and safety figures need evidence.",
+      "family": "technology",
+      "defaultTypography": "bold-condensed"
+    },
+    {
+      "id": "stationery",
+      "zh": "文具與書寫",
+      "en": "Stationery",
+      "descriptionZh": "書寫、工作情境與設計細節。",
+      "descriptionEn": "Writing, work moments and design details.",
+      "family": "living",
+      "defaultTypography": "soft-humanist"
+    },
+    {
+      "id": "handmade",
+      "zh": "手作與工藝",
+      "en": "Handmade & craft",
+      "descriptionZh": "細節與已提供製程；不憑圖宣稱手作或產地。",
+      "descriptionEn": "Details and supplied process; a photo alone does not prove handmade origin.",
+      "family": "style",
+      "defaultTypography": "brand-serif"
+    },
+    {
+      "id": "digital-services",
+      "zh": "數位產品與服務",
+      "en": "Digital products & services",
+      "descriptionZh": "使用問題、流程與功能；成效和客戶證言需來源。",
+      "descriptionEn": "Problems, workflows and features; outcomes and testimonials need sources.",
+      "family": "service",
+      "defaultTypography": "modern-grotesk"
+    },
+    {
+      "id": "general",
+      "zh": "其他商品與服務",
+      "en": "Other products & services",
+      "descriptionZh": "由自訂簡報與核准資料建立方向。",
+      "descriptionEn": "Build from your authored brief and approved facts.",
+      "family": "general",
+      "defaultTypography": "modern-grotesk"
+    }
+  ],
+  "intents": [
+    {
+      "id": "product-introduction",
+      "zh": "商品介紹",
+      "en": "Product introduction",
+      "descriptionZh": "先說清楚是什麼，再留下值得認識的理由。",
+      "descriptionEn": "Make the subject clear and give a reason to learn more.",
+      "family": "introduction",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "brand-story",
+      "zh": "品牌故事",
+      "en": "Brand story",
+      "descriptionZh": "以人的掛念連到品牌主張與下一步。",
+      "descriptionEn": "Connect a human tension to the brand idea and next step.",
+      "family": "story",
+      "requiredEvidence": []
+    },
+    {
+      "id": "product-benefit",
+      "zh": "用途與利益",
+      "en": "Usefulness & benefits",
+      "descriptionZh": "用已確認用途回答需求，不編造效果。",
+      "descriptionEn": "Answer a need using supported uses, without inventing results.",
+      "family": "benefit",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "how-to",
+      "zh": "操作教學",
+      "en": "How-to guide",
+      "descriptionZh": "用真實步驟與對應照片解釋做法。",
+      "descriptionEn": "Explain a real procedure with corresponding evidence and photos.",
+      "family": "process",
+      "requiredEvidence": [
+        "process"
+      ]
+    },
+    {
+      "id": "comparison",
+      "zh": "選擇與對照",
+      "en": "Comparison & choice",
+      "descriptionZh": "使用同一組已確認標準，沒有假造優勝者。",
+      "descriptionEn": "Compare with supported criteria without inventing a winner.",
+      "family": "comparison",
+      "requiredEvidence": [
+        "comparison"
+      ]
+    },
+    {
+      "id": "offer",
+      "zh": "價格與促銷",
+      "en": "Price & offer",
+      "descriptionZh": "先確認價格、條件及活動來源，再談行動。",
+      "descriptionEn": "Confirm price, conditions and offer sources before the call to action.",
+      "family": "offer",
+      "requiredEvidence": [
+        "price-or-offer"
+      ]
+    },
+    {
+      "id": "review",
+      "zh": "真實回饋",
+      "en": "Sourced review",
+      "descriptionZh": "只使用有來源、核准的回饋，不創作假證言。",
+      "descriptionEn": "Use approved sourced feedback, never invented testimonials.",
+      "family": "testimonial",
+      "requiredEvidence": [
+        "testimonial"
+      ]
+    },
+    {
+      "id": "gifting",
+      "zh": "送禮心意",
+      "en": "Gifting",
+      "descriptionZh": "先建立對收禮人的在意，再以細節承接。",
+      "descriptionEn": "Lead with the recipient and let details carry the thought.",
+      "family": "gift",
+      "requiredEvidence": []
+    },
+    {
+      "id": "seasonal",
+      "zh": "節日與季節",
+      "en": "Seasonal occasion",
+      "descriptionZh": "指定場合，再讓商品與那個片刻產生連結。",
+      "descriptionEn": "Name the occasion and connect the subject to that moment.",
+      "family": "occasion",
+      "requiredEvidence": []
+    },
+    {
+      "id": "new-arrival",
+      "zh": "新品上市",
+      "en": "New arrival",
+      "descriptionZh": "以已確認新品資料建立揭曉與認識路徑。",
+      "descriptionEn": "Reveal a new arrival using confirmed launch information.",
+      "family": "introduction",
+      "requiredEvidence": [
+        "launch"
+      ]
+    },
+    {
+      "id": "collection",
+      "zh": "系列與選集",
+      "en": "Collection",
+      "descriptionZh": "以共同主張整理多個款式，不把不同照片當成變化成果。",
+      "descriptionEn": "Organise a set around one idea; do not fake transformations between images.",
+      "family": "collection",
+      "requiredEvidence": []
+    },
+    {
+      "id": "craft",
+      "zh": "工藝與製程",
+      "en": "Craft & making",
+      "descriptionZh": "讓已提供製程成為選擇理由。",
+      "descriptionEn": "Make the supplied process part of the reason to choose.",
+      "family": "craft",
+      "requiredEvidence": [
+        "process"
+      ]
+    },
+    {
+      "id": "faq",
+      "zh": "常見問題",
+      "en": "Frequently asked questions",
+      "descriptionZh": "由一個問題到有來源的回答。",
+      "descriptionEn": "Move from a genuine question to a supported answer.",
+      "family": "faq",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "objection",
+      "zh": "選購疑慮",
+      "en": "Buying concerns",
+      "descriptionZh": "把猶豫拆成可查核的資訊需求。",
+      "descriptionEn": "Turn hesitation into facts the viewer can check.",
+      "family": "objection",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "social-engagement",
+      "zh": "社群互動",
+      "en": "Social engagement",
+      "descriptionZh": "讓觀眾有具體可回答的選擇或問題。",
+      "descriptionEn": "Give viewers a specific choice or question they can answer.",
+      "family": "social",
+      "requiredEvidence": []
+    },
+    {
+      "id": "reengagement",
+      "zh": "再次關注",
+      "en": "Re-engagement",
+      "descriptionZh": "用新的觀看理由，邀請觀眾重新認識。",
+      "descriptionEn": "Offer a fresh reason to look again.",
+      "family": "return",
+      "requiredEvidence": []
+    },
+    {
+      "id": "event",
+      "zh": "活動邀請",
+      "en": "Event invitation",
+      "descriptionZh": "以已確認活動資訊說明邀請與參與方式。",
+      "descriptionEn": "Invite participation using confirmed event information.",
+      "family": "event",
+      "requiredEvidence": [
+        "event"
+      ]
+    },
+    {
+      "id": "unboxing",
+      "zh": "開箱與內容物",
+      "en": "Unboxing & inclusions",
+      "descriptionZh": "依真實照片與核准內容物說明，沒有虛構拆箱動作。",
+      "descriptionEn": "Use real photos and confirmed inclusions without fabricated unboxing footage.",
+      "family": "unboxing",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "detail-study",
+      "zh": "設計細節",
+      "en": "Design detail",
+      "descriptionZh": "讓細節與主張接力，而不是列出畫面物件。",
+      "descriptionEn": "Let details support the idea instead of listing visible objects.",
+      "family": "detail",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "use-case",
+      "zh": "使用情境",
+      "en": "Use case",
+      "descriptionZh": "將已確認用途放進觀眾的情境。",
+      "descriptionEn": "Place a supported use in the viewer’s context.",
+      "family": "use-case",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "problem-solution",
+      "zh": "需求與解法",
+      "en": "Problem & solution",
+      "descriptionZh": "先建立問題，再用有依據的功能回應。",
+      "descriptionEn": "Establish a need and answer it with supported functions.",
+      "family": "problem-solution",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "education",
+      "zh": "選購知識",
+      "en": "Buyer education",
+      "descriptionZh": "解釋一項已確認資訊如何幫助判斷。",
+      "descriptionEn": "Explain how a confirmed fact helps a decision.",
+      "family": "education",
+      "requiredEvidence": [
+        "feature"
+      ]
+    },
+    {
+      "id": "sustainability",
+      "zh": "永續資訊",
+      "en": "Sustainability evidence",
+      "descriptionZh": "只談有來源的材料、流程或環境資料。",
+      "descriptionEn": "Use sourced material, process or environmental facts only.",
+      "family": "sustainability",
+      "requiredEvidence": [
+        "sustainability"
+      ]
+    },
+    {
+      "id": "brand-values",
+      "zh": "品牌理念",
+      "en": "Brand values",
+      "descriptionZh": "把理念連到已提供事實與一個可執行下一步。",
+      "descriptionEn": "Connect a value to supplied facts and an actionable next step.",
+      "family": "values",
+      "requiredEvidence": []
+    },
+    {
+      "id": "custom",
+      "zh": "自訂方向",
+      "en": "Custom direction",
+      "descriptionZh": "寫下獨特方向，以簡報建立可修改的敘事。",
+      "descriptionEn": "Describe your own direction and develop an editable narrative.",
+      "family": "custom",
+      "requiredEvidence": []
+    }
+  ]
+}

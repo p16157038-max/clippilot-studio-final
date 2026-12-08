@@ -1,0 +1,25 @@
+{
+  "revision": "v14",
+  "verifiedDate": "2026-12-08",
+  "timezone": "Asia/Taipei",
+  "frontend": {"suites": 28, "passed": 353, "failed": 0},
+  "native": {"passed": 248, "failed": 0, "skipped": 0},
+  "totalChecksPassed": 601,
+  "build": "TypeScript and Vite, GitHub Pages base /clippilot-studio-final/",
+  "catalog": {"categories": 24, "intents": 25, "proposalsPerIntent": 3, "distinctPrimaryBeatGrammarsMinimumChecked": 12},
+  "typography": {"profiles": 5, "completeFontFiles": 7, "licenseFiles": 6, "actualFileHashesAndGlyphRangesChecked": true},
+  "privateOutputReview": {
+    "films": 3,
+    "captionLanguages": ["en", "zh-TW", "vi"],
+    "secondsPerFilm": 18,
+    "fps": 24,
+    "fullyDecodedFramesPerFilm": 432,
+    "actualAacAudioVerified": true,
+    "srtAndProjectSnapshotVerified": true,
+    "sourceImageHashesVerified": true,
+    "decodedFramesVisuallyInspected": true
+  },
+  "scope": "JavaScript contracts, React server rendering, native rendering and actual file decoding. Private output review uses authored briefs with user-provided originals. No claim of a live browser export test, automatic arbitrary translation, new filmed footage or marketing performance.",
+  "liveBrowserExportVerified": false,
+  "privateUserPhotosPublished": false
+}

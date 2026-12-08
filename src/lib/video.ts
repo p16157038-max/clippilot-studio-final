@@ -4,12 +4,14 @@ import { localizeKnownMessage, type UiLocale } from './locale';
 import { characterFrameIndex, isSceneMotion, motionFrame, sceneFrameProgress } from './motion';
 import { HW12_CHARACTER, hw12CharacterFrameIndex } from './character';
 import { drawTreatment, isVideoTreatment } from './treatments';
-import {drawCreatorFrame,isSceneDesign} from './creatorFrames';
-import {isAssetRole,isCreatorSettings,isSoundtrack,isCampaignLook,isMarketingBrief} from './creator-contract';
+import {drawCreatorFrame,drawCreatorText,isSceneDesign} from './creatorFrames';
+import {isAssetRole,isCreatorSettings,isSoundtrack,isCampaignLook,isMarketingBrief,isTypography} from './creator-contract';
 import {AUDIO_RATE,synthesizeSoundtrack} from './soundtrack';
 import {isImportedAudio,importedAudioSamples,audioTrackBytes} from './importedAudio';
 import {publicAssetUrl} from './assetUrl';
 import {requireRenderService} from './renderService';
+import {captionLanguageCode,captionCharacterLimit,captionReadingRate,isCaptionLanguage,isCaptionMap,isCustomLanguage,sceneCaption,sceneSubtitleLines} from './captions';
+import {prepareVideoFonts,unsupportedVideoGlyphs} from './videoTypography';
 import animationMetadata from '../../public/assets/character/pip-animation-metadata.json';
 
 export const FPS = 24;
@@ -20,9 +22,13 @@ const idleRegistration = animationMetadata.sheets.find(sheet => sheet.file === '
 function validateProjectCore(project: Project): { errors: string[]; warnings: string[] } {
   const errors: string[] = [], warnings: string[] = [];
   if (!project || project.schemaVersion !== 2) return { errors: ['專案格式不支援，請匯入 ClipPilot v2 專案。'], warnings };
+  if(!isCaptionLanguage(project.brief?.language))errors.push('Video caption language is invalid.');
+  if(project.brief?.language==='custom'&&!isCustomLanguage(project.brief.customLanguage))errors.push('Set a valid language code for the authored caption track.');
+  if(project.brief&&'customLanguage'in project.brief&&!isCustomLanguage(project.brief.customLanguage))errors.push('Custom caption language code is invalid.');
   if (project.style && 'treatment' in project.style && !isVideoTreatment(project.style.treatment)) errors.push('影片構圖風格不支援。');
   if(project.style&&'soundtrack'in project.style&&!isSoundtrack(project.style.soundtrack))errors.push('配樂格式不正確。');
   if(project.style&&'campaignLook'in project.style&&!isCampaignLook(project.style.campaignLook))errors.push('Campaign visual direction is invalid.');
+  if(project.style&&'typography'in project.style&&!isTypography(project.style.typography))errors.push('Video typography profile is invalid.');
   if('audioTrack'in project&&!isImportedAudio(project.audioTrack))errors.push('Imported audio is invalid.');
   if('marketing'in project&&!isMarketingBrief(project.marketing))errors.push('Campaign creative brief is invalid.');
   if('creator'in project&&!isCreatorSettings(project.creator))errors.push('創作企劃格式不正確。');
@@ -48,13 +54,16 @@ function validateProjectCore(project: Project): { errors: string[]; warnings: st
     else total += Math.round(scene.duration * FPS) / FPS;
     if ('motion' in scene && !isSceneMotion(scene.motion)) errors.push(`${prefix} 的鏡頭運動格式不正確。`);
     if('design'in scene&&(!isSceneDesign(scene.design)||(scene.design?.secondaryAssetId&&!assetIds.has(scene.design.secondaryAssetId))))errors.push(`${prefix} 的創作編排或第二張圖片格式不正確。`);
-    if (!scene.lineZh?.trim() && project.brief.language !== 'vi') errors.push(`${prefix} 尚未填寫中文字幕。`);
-    if (!scene.lineVi?.trim() && project.brief.language !== 'zh') errors.push(`${prefix} 尚未填寫越南文字幕。`);
+    if('captions'in scene&&!isCaptionMap(scene.captions))errors.push(`${prefix}: caption language tracks are invalid.`);
+    if (!scene.lineZh?.trim() && (project.brief.language === 'zh'||project.brief.language === 'both')) errors.push(`${prefix} 尚未填寫中文字幕。`);
+    if (!scene.lineVi?.trim() && (project.brief.language === 'vi'||project.brief.language === 'both')) errors.push(`${prefix} 尚未填寫越南文字幕。`);
+    if(!['zh','vi','both'].includes(project.brief.language)&&!sceneCaption(project,scene).trim())errors.push(`${prefix}: write the selected ${captionLanguageCode(project)} caption before export.`);
     if ((scene.lineZh?.length || 0) > 100 || (scene.lineVi?.length || 0) > 180) errors.push(`${prefix} 字幕過長，請拆分鏡頭以維持可讀性。`);
+    if(sceneSubtitleLines(project,scene).some(text=>Array.from(text).length>captionCharacterLimit(text)))errors.push(`${prefix}: the selected caption is too long; split this scene.`);
     if (!scene.sourceIds?.length) errors.push(`${prefix} 尚未連結已確認來源。`);
     if (scene.sourceIds?.some(id => !allowed.has(id))) errors.push(`${prefix} 引用了未確認或不存在的來源。`);
     const citedText = [...(project.facts || []).filter(f => scene.sourceIds.includes(f.id) && f.approved).map(f => f.value), ...(project.wiki || []).filter(w => scene.sourceIds.includes(w.id) && w.approved).map(w => w.content)].join(' ');
-    const text = `${scene.lineZh || ''} ${scene.lineVi || ''}`;
+    const text = [scene.lineZh||'',scene.lineVi||'',...Object.values(isCaptionMap(scene.captions)?scene.captions:{})].join(' ');
     const amounts = [...text.matchAll(/(?:NT\$|NTD|TWD|新臺幣|新台幣)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:元|塊)/gi)];
     for (const amount of amounts) {
       const number = Number((amount[1] || amount[2]).replaceAll(',', ''));
@@ -64,15 +73,17 @@ function validateProjectCore(project: Project): { errors: string[]; warnings: st
     for (const term of ['買一送一', '限時優惠', '免費', '零糖', '無糖', '治療', '減肥', '排毒', '有機', '100%天然', '全台第一', '世界第一']) {
       if (text.includes(term) && !citedText.includes(term)) errors.push(`${prefix} 的「${term}」缺少引用來源，請修改或補充事實。`);
     }
-    if (/(?:buy\s*1\s*get\s*1|miễn phí|giảm cân|không đường)/i.test(text) && !/(?:buy\s*1\s*get\s*1|miễn phí|giảm cân|không đường)/i.test(citedText)) errors.push(`${prefix} 的外文優惠或功效敘述缺少來源。`);
+    for(const match of text.matchAll(/\bfree(?:\s+shipping)?\b|\bbuy\s*1\s*get\s*1\b|miễn phí|giảm cân|không đường/gi))if(!citedText.toLocaleLowerCase().includes(match[0].toLocaleLowerCase()))errors.push(`${prefix} 的外文優惠或功效敘述缺少來源。`);
     if (!scene.title?.trim()) warnings.push(`${prefix} 沒有標題。`);
     if ((scene.lineZh?.length || 0) / scene.duration > 8) warnings.push(`${prefix} 中文字幕偏快，建議延長秒數或精簡。`);
+    if(!['zh','vi','both'].includes(project.brief.language)&&Array.from(sceneCaption(project,scene)).length/scene.duration>captionReadingRate(captionLanguageCode(project)))warnings.push(`${prefix}: the selected caption is fast; allow more reading time.`);
   }
   if (total > 120) errors.push('影片總長度最多 120 秒。');
   if (total < 5) errors.push('影片總長度至少 5 秒。');
   if (!(project.brief.aspect in DIMENSIONS)) errors.push('影片比例不支援。');
   if (Math.abs(total - project.brief.duration) > .2) warnings.push(`目前分鏡總長 ${total.toFixed(1)} 秒，與企劃目標 ${project.brief.duration} 秒不同；輸出以實際分鏡為準。`);
   if (!factText.includes(String(project.price))) warnings.push('建議在已確認事實中明確登錄售價。');
+  if(!errors.length&&project.style.typography){const missing=unsupportedVideoGlyphs(project);if(missing.length)errors.push(`The selected video font does not support: ${missing.slice(0,12).join(' ')}. Choose supported copy or a suitable font.`);}
   warnings.push('規則檢查無法代替人工查核；輸出前仍須確認品牌、價格、圖片權利與文案。');
   return { errors: [...new Set(errors)], warnings: [...new Set(warnings)] };
 }
@@ -96,7 +107,7 @@ export function buildSrt(project: Project): string {
     const ms = Math.round(frame / FPS * 1000);
     return `${String(Math.floor(ms / 3600000)).padStart(2, '0')}:${String(Math.floor(ms / 60000) % 60).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`;
   };
-  return timeline(project).map(({ scene, startFrame, endFrame }, i) => `${i + 1}\n${time(startFrame)} --> ${time(endFrame)}\n${project.brief.language === 'vi' ? scene.lineVi : project.brief.language === 'zh' ? scene.lineZh : `${scene.lineZh}\n${scene.lineVi}`}\n`).join('\n');
+  return timeline(project).map(({ scene, startFrame, endFrame }, i) => `${i + 1}\n${time(startFrame)} --> ${time(endFrame)}\n${sceneSubtitleLines(project,scene).join('\n')}\n`).join('\n');
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {
@@ -137,20 +148,23 @@ function drawLegacyFrame(ctx: CanvasRenderingContext2D, project: Project, scene:
   ctx.textBaseline = 'top'; ctx.fillStyle = accent; ctx.font = `500 ${Math.round(16 * scaleText)}px Arial, sans-serif`;
   ctx.fillText('CLIPPILOT  /  PRODUCT FILM', pad, height * .046);
   ctx.fillStyle = '#fff8ed'; ctx.font = `500 ${Math.round(24 * scaleText)}px "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
-  ctx.fillText(project.brand, pad, height * .082);
-  const visibleText = project.brief.language === 'vi' ? scene.lineVi : scene.lineZh;
+  if(project.style.typography)drawCreatorText(ctx,project.brand,{x:pad,y:height*.082,width:width-2*pad,height:height*.075},Math.round(24*scaleText),'#fff8ed',500,1,1,project,'brand');
+  else ctx.fillText(project.brand, pad, height * .082);
+  const visibleText = sceneCaption(project,scene);
   let fontSize = Math.round((portrait ? 43 : 34) * scaleText), wrapped: string[];
   do { ctx.font = `600 ${fontSize}px "Noto Serif TC", "Microsoft JhengHei", serif`; wrapped = lines(ctx, visibleText, width - 2 * pad); if (wrapped.length > 3) fontSize -= 2; } while (wrapped.length > 3 && fontSize > 18);
   const lineHeight = fontSize * 1.42;
   let y = height * (portrait ? .70 : .64);
   if (wrapped.length > 2) y -= lineHeight * .5;
-  ctx.fillStyle = '#fffaf0'; wrapped.forEach((line, i) => ctx.fillText(line, pad, y + i * lineHeight));
-  y += wrapped.length * lineHeight + height * .018;
+  ctx.fillStyle = '#fffaf0';
+  if(project.style.typography){y=height*(portrait?.70:.64);drawCreatorText(ctx,visibleText,{x:pad,y,width:width-2*pad,height:height*(project.brief.language==='both'?.14:.22)},Math.round((portrait?43:34)*scaleText),'#fffaf0',600,1,1,project);y+=height*.16;}
+  else{wrapped.forEach((line, i) => ctx.fillText(line, pad, y + i * lineHeight));y += wrapped.length * lineHeight + height * .018;}
   if (project.brief.language === 'both') {
     const viSize = Math.round((portrait ? 22 : 20) * scaleText);
     ctx.font = `400 ${viSize}px Arial, sans-serif`; ctx.fillStyle = '#eee2d4';
     const viLines = lines(ctx, scene.lineVi, width - 2 * pad);
-    viLines.forEach((line, i) => ctx.fillText(line, pad, y + i * viSize * 1.35));
+    if(project.style.typography)drawCreatorText(ctx,scene.lineVi,{x:pad,y,width:width-2*pad,height:height*.09},viSize,'#eee2d4',400,1,1,project,'support');
+    else viLines.forEach((line, i) => ctx.fillText(line, pad, y + i * viSize * 1.35));
   }
   ctx.strokeStyle = 'rgba(224,199,156,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pad, height * .93); ctx.lineTo(width - pad, height * .93); ctx.stroke();
   ctx.font = `400 ${Math.round(15 * scaleText)}px Arial, sans-serif`; ctx.fillStyle = accent;
@@ -213,6 +227,7 @@ async function exportVideoCore(project: Project, onProgress?: (percent: number, 
   const images = new Map<string, HTMLImageElement>();
   for (const asset of snapshot.assets.filter(a => snapshot.scenes.some(s => s.assetId === a.id||s.design?.secondaryAssetId===a.id))) images.set(asset.id, await imageFrom(asset.src));
   const character = snapshot.style.characterInVideo ? await imageFrom(HW12_CHARACTER.atlas).catch(() => imageFrom(HW12_CHARACTER.fallback)) : undefined;
+  await prepareVideoFonts(snapshot);
   await document.fonts.ready;
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { alpha: false }); if (!ctx) throw new Error('無法建立影片畫布。');

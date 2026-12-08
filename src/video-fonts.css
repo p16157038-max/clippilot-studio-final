@@ -1,0 +1,8 @@
+/* Complete, locally hosted OFL font files; source hashes and licenses are in assets/fonts/video. */
+@font-face{font-family:'Clip Manrope';src:url('/assets/fonts/video/Manrope.ttf') format('truetype');font-style:normal;font-weight:200 800;font-display:block}
+@font-face{font-family:'Clip Cormorant';src:url('/assets/fonts/video/CormorantGaramond.ttf') format('truetype');font-style:normal;font-weight:300 700;font-display:block}
+@font-face{font-family:'Clip Barlow Condensed';src:url('/assets/fonts/video/BarlowCondensed-SemiBold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:block}
+@font-face{font-family:'Clip Be Vietnam Pro';src:url('/assets/fonts/video/BeVietnamPro-Medium.ttf') format('truetype');font-style:normal;font-weight:500;font-display:block}
+@font-face{font-family:'Clip Be Vietnam Pro';src:url('/assets/fonts/video/BeVietnamPro-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:block}
+@font-face{font-family:'Clip Noto Sans TC';src:url('/assets/fonts/video/NotoSansTC.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:block}
+@font-face{font-family:'Clip Noto Serif TC';src:url('/assets/fonts/video/NotoSerifTC.ttf') format('truetype');font-style:normal;font-weight:200 900;font-display:block}

@@ -6,6 +6,8 @@ import { DIMENSIONS, drawFrame } from '../lib/video';
 import { sceneProgressAtTime } from '../lib/motion';
 import { HW12_CHARACTER } from '../lib/character';
 import { useI18n } from '../lib/i18n';
+import {sceneCaption} from '../lib/captions';
+import {prepareVideoFonts} from '../lib/videoTypography';
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 function loadImage(src: string) {
@@ -39,6 +41,7 @@ export default function FilmCanvas({ project, scene, time }: { project: Project;
         const secondaryAsset=project.assets.find(row=>row.id===scene.design?.secondaryAssetId);
         const secondary=secondaryAsset?await loadImage(secondaryAsset.src):undefined;
         const character = project.style.characterInVideo ? await loadImage(HW12_CHARACTER.atlas).catch(() => loadImage(HW12_CHARACTER.fallback)) : undefined;
+        await prepareVideoFonts(project);
         await document.fonts.ready;
         if (stale || !canvas.current) return;
         const context = canvas.current.getContext('2d', { alpha: false });
@@ -52,5 +55,5 @@ export default function FilmCanvas({ project, scene, time }: { project: Project;
     return () => { stale = true; };
   }, [project, scene, time, asset, width, height, locale]);
 
-  return <div className="film-canvas-wrap"><canvas ref={canvas} width={width} height={height} role="img" aria-label={`${scene.title}: ${project.brief.language === 'vi' ? scene.lineVi : scene.lineZh}. ${t("預覽與瀏覽器影片輸出使用相同版面。", "Preview and browser video export use the same layout.")}`} />{loading && <span className="canvas-loading"><LoaderCircle className="spin" size={20} /><span>{t("正在準備畫面", "Preparing the frame")}</span></span>}{error && <span className="canvas-error">{error}</span>}</div>;
+  return <div className="film-canvas-wrap"><canvas ref={canvas} width={width} height={height} role="img" aria-label={`${scene.title}: ${sceneCaption(project,scene)}. ${t("預覽與瀏覽器影片輸出使用相同版面。", "Preview and browser video export use the same layout.")}`} />{loading && <span className="canvas-loading"><LoaderCircle className="spin" size={20} /><span>{t("正在準備畫面", "Preparing the frame")}</span></span>}{error && <span className="canvas-error">{error}</span>}</div>;
 }

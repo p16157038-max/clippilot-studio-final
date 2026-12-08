@@ -12,3 +12,6 @@ docs/evidence/creator-render-v12/**/manifest.json -text -diff
 docs/evidence/creator-campaign-v12/**/project.json -text -diff
 docs/evidence/creator-campaign-v12/**/subtitles.srt -text -diff
 docs/evidence/creator-campaign-v12/**/manifest.json -text -diff
+
+# Preserve upstream font license text, including original spacing.
+public/assets/fonts/video/OFL-*.txt -text -whitespace

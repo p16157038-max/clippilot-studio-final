@@ -1,0 +1,776 @@
+{
+  "selected": [
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "en",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "en",
+      "caption": "Keep what you love in every day.",
+      "lines": [
+        "Keep what you love in every day."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\nKeep what you love in every day.\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "zh",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "zh-TW",
+      "caption": "把喜歡，留在每天。",
+      "lines": [
+        "把喜歡，留在每天。"
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\n把喜歡，留在每天。\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "vi",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "vi",
+      "caption": "Giữ điều bạn thích trong mỗi ngày.",
+      "lines": [
+        "Giữ điều bạn thích trong mỗi ngày."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\nGiữ điều bạn thích trong mỗi ngày.\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "fr",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "fr",
+      "caption": "Gardez ce que vous aimez au quotidien.",
+      "lines": [
+        "Gardez ce que vous aimez au quotidien."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\nGardez ce que vous aimez au quotidien.\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "es",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "es",
+      "caption": "Guarda lo que amas en cada día.",
+      "lines": [
+        "Guarda lo que amas en cada día."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\nGuarda lo que amas en cada día.\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "de",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "de",
+      "caption": "Behalte, was du liebst, in deinem Alltag.",
+      "lines": [
+        "Behalte, was du liebst, in deinem Alltag."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\nBehalte, was du liebst, in deinem Alltag.\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "pt",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "pt",
+      "caption": "Guarde o que você ama em cada dia.",
+      "lines": [
+        "Guarde o que você ama em cada dia."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\nGuarde o que você ama em cada dia.\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "id",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "id",
+      "caption": "Simpan hal yang kamu sukai setiap hari.",
+      "lines": [
+        "Simpan hal yang kamu sukai setiap hari."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\nSimpan hal yang kamu sukai setiap hari.\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "custom",
+          "duration": 5,
+          "aspect": "9:16",
+          "customLanguage": "en-GB"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "en-GB",
+      "caption": "A little detail, every day.",
+      "lines": [
+        "A little detail, every day."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\nA little detail, every day.\n"
+    },
+    {
+      "project": {
+        "schemaVersion": 2,
+        "id": "language-contract",
+        "title": "Authored captions",
+        "brand": "Example",
+        "product": "Product",
+        "price": 0,
+        "brief": {
+          "audience": "People",
+          "goal": "A chosen language",
+          "tone": "Clear",
+          "language": "both",
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "facts": [
+          {
+            "id": "F1",
+            "label": "Source",
+            "value": "The supplied photo is the source.",
+            "source": "Authored test card",
+            "approved": true
+          }
+        ],
+        "wiki": [],
+        "assets": [
+          {
+            "id": "A1",
+            "name": "Fixture",
+            "src": "/assets/demo/01-product.png",
+            "origin": "Bundled test photo"
+          }
+        ],
+        "scenes": [
+          {
+            "id": "S1",
+            "assetId": "A1",
+            "title": "Authored shot",
+            "lineZh": "把喜歡，留在每天。",
+            "lineVi": "Giữ điều bạn thích trong mỗi ngày.",
+            "captions": {
+              "en": "Keep what you love in every day.",
+              "fr": "Gardez ce que vous aimez au quotidien.",
+              "es": "Guarda lo que amas en cada día.",
+              "de": "Behalte, was du liebst, in deinem Alltag.",
+              "pt": "Guarde o que você ama em cada dia.",
+              "id": "Simpan hal yang kamu sukai setiap hari.",
+              "en-GB": "A little detail, every day."
+            },
+            "duration": 5,
+            "sourceIds": [
+              "F1"
+            ],
+            "design": {
+              "layout": "poster",
+              "role": "hook",
+              "animation": "rise",
+              "transition": "cut",
+              "photoFit": "contain"
+            }
+          }
+        ],
+        "activeStrategyId": "test",
+        "style": {
+          "theme": "noir",
+          "characterInVideo": false,
+          "campaignLook": "midnight-cinema"
+        }
+      },
+      "code": "zh-TW",
+      "caption": "把喜歡，留在每天。",
+      "lines": [
+        "把喜歡，留在每天。",
+        "Giữ điều bạn thích trong mỗi ngày."
+      ],
+      "srt": "1\n00:00:00,000 --> 00:00:05,000\n把喜歡，留在每天。\nGiữ điều bạn thích trong mỗi ngày.\n"
+    }
+  ]
+}

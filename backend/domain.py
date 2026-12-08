@@ -7,6 +7,7 @@ import math
 import re
 from copy import deepcopy
 from typing import Any
+from .captions import caption_character_limit,caption_language_code,is_caption_language,is_caption_map,is_custom_language,scene_subtitle_lines
 
 
 class ProjectError(ValueError):
@@ -76,8 +77,10 @@ def validate_project(project: Any, *, render: bool = False) -> dict[str, Any]:
     if isinstance(price, bool) or not isinstance(price, (int, float)) or not math.isfinite(price) or not 0 <= price <= 1000000:
         raise ProjectError("price must be a finite nonnegative number")
     brief = frozen.get("brief")
-    if not isinstance(brief, dict) or brief.get("aspect") not in ("9:16", "1:1", "16:9") or brief.get("language") not in ("zh", "vi", "both"):
+    if not isinstance(brief, dict) or brief.get("aspect") not in ("9:16", "1:1", "16:9") or not is_caption_language(brief.get("language")):
         raise ProjectError("brief must declare aspect and subtitle language")
+    if ('customLanguage' in brief and not is_custom_language(brief['customLanguage'])) or (brief['language']=='custom' and not is_custom_language(brief.get('customLanguage'))):
+        raise ProjectError('brief.customLanguage must be a canonical language code')
     for name in ("audience", "goal", "tone"):
         _text(brief.get(name, ""), f"brief.{name}", 2000)
     duration = brief.get("duration")
@@ -130,6 +133,8 @@ def validate_project(project: Any, *, render: bool = False) -> dict[str, Any]:
             raise ProjectError(f"scene {sid} references an unknown asset")
         for key in ("title", "lineZh", "lineVi"):
             _text(scene.get(key, ""), f"scene.{key}", 500, required=render and key == "title")
+        if 'captions' in scene and not is_caption_map(scene['captions']):
+            raise ProjectError('scene.captions must contain valid authored language tracks')
         length = scene.get("duration")
         if isinstance(length, bool) or not isinstance(length, (int, float)) or not math.isfinite(length) or not 1 <= length <= 20:
             raise ProjectError("scene.duration must be between 1 and 20 seconds")
@@ -155,8 +160,8 @@ def validate_project(project: Any, *, render: bool = False) -> dict[str, Any]:
                 raise ProjectError(f"scene {sid}: subtitles are too long; split this scene")
             if not refs:
                 raise ProjectError(f"scene {sid} must cite at least one approved source")
-            for key in (["lineZh"] if brief["language"] == "zh" else ["lineVi"] if brief["language"] == "vi" else ["lineZh", "lineVi"]):
-                _text(scene.get(key), f"scene {sid} {key}", 500, True)
+            for caption in scene_subtitle_lines(frozen,scene):
+                _text(caption, f"scene {sid} selected {caption_language_code(frozen)} caption", caption_character_limit(caption), True)
     if sum(math.floor(float(scene["duration"]) * 24 + 0.5) / 24 for scene in scenes) > 120:
         raise ProjectError("total scene duration exceeds 120 seconds")
     style = frozen.get("style", {})
@@ -170,6 +175,10 @@ def validate_project(project: Any, *, render: bool = False) -> dict[str, Any]:
         issues = factual_issues(frozen, scenes)
         if issues:
             raise ProjectError("; ".join(issues))
+        if style.get('typography'):
+            from .video_typography import unsupported_video_glyphs
+            missing=unsupported_video_glyphs(frozen)
+            if missing:raise ProjectError('The selected video font does not support: '+' '.join(missing[:12]))
     return frozen
 
 
@@ -180,7 +189,7 @@ def factual_issues(project: dict[str, Any], scenes: list[dict[str, Any]]) -> lis
     promotion_patterns = (r"買一送一", r"免費", r"限量", r"限時", r"[1-9](?:\.[0-9])?折", r"free\b", r"buy\s*1\s*get\s*1", r"miễn phí")
     price_pattern = re.compile(r"(?:NT\s*\$|NTD|TWD|新[臺台]幣|售價|價格|只要|每杯)\s*([0-9][0-9,]*(?:\.[0-9]+)?)|([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:元|塊|Đài\s*tệ|đô\s*la\s*Đài\s*Loan)", re.I)
     for scene in scenes:
-        text = " ".join(str(scene.get(key, "")) for key in ("title", "lineZh", "lineVi"))
+        text = " ".join([*(str(scene.get(key, "")) for key in ("title", "lineZh", "lineVi")),*scene.get('captions',{}).values()])
         refs = scene.get("sourceIds", [])
         relevant = " ".join(source_map[ref]["content"] for ref in refs if ref in source_map)
         prices = [float((a or b).replace(",", "")) for a, b in price_pattern.findall(text)]
@@ -240,10 +249,9 @@ def srt_text(project: dict[str, Any], fps: int = 24) -> str:
         s, r = divmod(r, 1000)
         return f"{h:02}:{m:02}:{s:02},{r:03}"
     lines = []
-    language = project["brief"]["language"]
     for i, (scene, segment) in enumerate(zip(project["scenes"], quantized_timeline(project, fps)), 1):
         elapsed = math.floor(segment["startFrame"] / fps * 1000 + 0.5)
         end = math.floor(segment["endFrame"] / fps * 1000 + 0.5)
-        captions = [scene["lineZh"]] if language == "zh" else [scene["lineVi"]] if language == "vi" else [scene["lineZh"], scene["lineVi"]]
+        captions = scene_subtitle_lines(project,scene)
         lines.extend([str(i), f"{stamp(elapsed)} --> {stamp(end)}", *captions, ""])
     return "\n".join(lines) + "\n"

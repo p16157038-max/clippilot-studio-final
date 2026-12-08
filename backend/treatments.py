@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw
+from .captions import scene_caption
 
 SPEC = json.loads((Path(__file__).resolve().parents[1] / "src/lib/treatment-spec.json").read_text(encoding="utf-8"))
 
@@ -73,10 +74,14 @@ def _rectangle(canvas, xy, fill, *, outline=False, width=1):
     canvas.alpha_composite(overlay)
 
 
-def _text_in(canvas, text, box, size, color):
+def _text_in(canvas, text, box, size, color, project=None, role='headline'):
     # The browser uses its local CJK/Latin fonts. Native rendering uses installed
     # CJK + Vietnamese-capable Latin fonts, with the same bounded text boxes.
     from .rendering import _font, _draw_text, _measure
+    if project and project['style'].get('typography'):
+        from .video_typography import draw_typographic_text
+        draw_typographic_text(canvas,text,box,size,color,project,role)
+        return
 
     def wrap(font):
         result, line = [], ""
@@ -157,12 +162,12 @@ def draw_treatment(project, scene, original, size, progress):
         _rectangle(canvas, (plan["caption"]["x"], plan["caption"]["y"] - h * 0.028, plan["caption"]["x"] + min(w * 0.1, plan["caption"]["width"]), plan["caption"]["y"] - h * 0.028 + max(2, h * 0.002)), plan["foreground"])
     else:
         _rectangle(canvas, (w * 0.045, h * 0.967, w * (0.045 + 0.91 * plan["progress"]), h * 0.967 + max(2, h * 0.005)), plan["foreground"])
-    primary = scene["lineVi"] if project["brief"]["language"] == "vi" else scene["lineZh"]
-    _text_in(canvas, project["brand"], plan["brand"], plan["brandSize"], plan["foreground"])
+    primary = scene_caption(project,scene)
+    _text_in(canvas, project["brand"], plan["brand"], plan["brandSize"], plan["foreground"], project, 'brand')
     caption_color = plan["background"] if treatment == "kinetic" else plan["foreground"]
-    _text_in(canvas, primary, plan["caption"], plan["captionSize"], caption_color)
+    _text_in(canvas, primary, plan["caption"], plan["captionSize"], caption_color, project)
     if project["brief"]["language"] == "both":
-        _text_in(canvas, scene["lineVi"], plan["secondary"], plan["secondarySize"], caption_color)
+        _text_in(canvas, scene["lineVi"], plan["secondary"], plan["secondarySize"], caption_color, project, 'support')
     indicator = {"x": w * 0.86, "y": h * 0.035, "width": w * 0.09, "height": h * 0.028}
     _text_in(canvas, f"{plan['index'] + 1:02} / {len(project['scenes']):02}", indicator, min(w, h) * 0.016, plan["foreground"] if treatment == "editorial" else plan["accent"])
     return canvas, camera["opacity"]

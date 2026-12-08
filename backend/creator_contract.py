@@ -1,5 +1,10 @@
 """Strict optional creator metadata. Absence preserves all legacy projects."""
 from .domain import ProjectError
+import json
+from pathlib import Path
+_catalog=json.loads((Path(__file__).resolve().parents[1]/'src/lib/marketing-catalog.json').read_text('utf-8'))
+CATEGORY_IDS={row['id'] for row in _catalog['categories']}
+INTENT_IDS={row['id'] for row in _catalog['intents']}
 
 def validate_creator_fields(project, asset_ids):
     if 'audioTrack' in project:
@@ -10,9 +15,11 @@ def validate_creator_fields(project, asset_ids):
         raise ProjectError('style.soundtrack is unsupported')
     if 'campaignLook' in project['style'] and project['style']['campaignLook'] not in ('festive-pop','midnight-cinema','botanical-editorial','playful-stickers','graphic-punch','catalog-focus'):
         raise ProjectError('style.campaignLook is unsupported')
+    if 'typography' in project['style'] and project['style']['typography'] not in ('brand-serif','modern-grotesk','editorial-contrast','bold-condensed','soft-humanist'):
+        raise ProjectError('style.typography is unsupported')
     if 'marketing' in project:
         brief=project['marketing']
-        if not isinstance(brief,dict) or set(brief)!={'category','idea','message','audienceTension','action'} or brief['category'] not in ('food','botanical','general') or any(not isinstance(brief[k],str) or len(brief[k])>500 for k in ('idea','message','audienceTension','action')):
+        if not isinstance(brief,dict) or not {'category','idea','message','audienceTension','action'}<=set(brief) or set(brief)-{'category','idea','message','audienceTension','action','intent','occasion','customDirection'} or not isinstance(brief['category'],str) or brief['category'] not in CATEGORY_IDS or any(not isinstance(brief[k],str) or len(brief[k])>500 for k in ('idea','message','audienceTension','action')) or ('intent'in brief and (not isinstance(brief['intent'],str) or brief['intent'] not in INTENT_IDS)) or any(k in brief and (not isinstance(brief[k],str) or len(brief[k])>500) for k in ('occasion','customDirection')):
             raise ProjectError('marketing brief is invalid')
     if 'creator' in project:
         value=project['creator']

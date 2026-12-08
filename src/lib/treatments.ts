@@ -1,6 +1,8 @@
 import type { Project, Scene, VideoTreatment } from '../types';
 import specs from './treatment-spec.json';
 import { motionFrame } from './motion';
+import {sceneCaption} from './captions';
+import {drawCreatorText} from './creatorFrames';
 
 export const VIDEO_TREATMENTS = ['cinematic', 'editorial', 'kinetic'] as const;
 export const isVideoTreatment = (value: unknown): value is VideoTreatment => VIDEO_TREATMENTS.includes(value as VideoTreatment);
@@ -44,7 +46,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   for (const c of text) { if(c==='\n'){result.push(line);line='';continue;} if(line&&ctx.measureText(line+c).width>maxWidth){result.push(line);line=c;}else line+=c; }
   if(line)result.push(line); return result;
 }
-function textIn(ctx: CanvasRenderingContext2D, text: string, box: Rect, size: number, color: string, serif=false, weight=500): void {
+function textIn(ctx: CanvasRenderingContext2D, text: string, box: Rect, size: number, color: string, serif=false, weight=500,project?:Project,role:'headline'|'support'|'brand'='headline'): void {
+  if(project?.style.typography){drawCreatorText(ctx,text,box,size,color,weight,1,1,project,role);return;}
   let fontSize=Math.max(10,size), rows:string[]=[];
   const family=serif?'"Noto Serif TC", "Microsoft JhengHei", serif':'"Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif';
   do { ctx.font=`${weight} ${fontSize}px ${family}`; rows=wrap(ctx,text,box.width); if(rows.length*fontSize*1.23<=box.height)break; fontSize-=1; }while(fontSize>8);
@@ -77,10 +80,10 @@ export function drawTreatment(ctx: CanvasRenderingContext2D, project: Project, s
   }else{
     ctx.fillStyle=plan.foreground;ctx.fillRect(width*.045,height*.967,width*.91*plan.progress,Math.max(2,height*.005));
   }
-  const primary=project.brief.language==='vi'?scene.lineVi:scene.lineZh;
-  textIn(ctx,project.brand,plan.brand,plan.brandSize,plan.foreground,false,600);
-  textIn(ctx,primary,plan.caption,plan.captionSize,plan.treatment==='kinetic'?plan.background:plan.foreground,plan.treatment!=='kinetic',plan.treatment==='kinetic'?800:500);
-  if(project.brief.language==='both')textIn(ctx,scene.lineVi,plan.secondary,plan.secondarySize,plan.treatment==='kinetic'?plan.background:plan.foreground,false,400);
+  const primary=sceneCaption(project,scene);
+  textIn(ctx,project.brand,plan.brand,plan.brandSize,plan.foreground,false,600,project,'brand');
+  textIn(ctx,primary,plan.caption,plan.captionSize,plan.treatment==='kinetic'?plan.background:plan.foreground,plan.treatment!=='kinetic',plan.treatment==='kinetic'?800:500,project);
+  if(project.brief.language==='both')textIn(ctx,scene.lineVi,plan.secondary,plan.secondarySize,plan.treatment==='kinetic'?plan.background:plan.foreground,false,400,project,'support');
   const indicator={x:width*.86,y:height*.035,width:width*.09,height:height*.028};
   textIn(ctx,`${String(plan.index+1).padStart(2,'0')} / ${String(project.scenes.length).padStart(2,'0')}`,indicator,Math.min(width,height)*.016,plan.treatment==='editorial'?plan.foreground:plan.accent);
   return plan;

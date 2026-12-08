@@ -1,10 +1,11 @@
 import type {Project} from '../types';
+import {captionLanguageCode,captionReadingRate,sceneCaption} from './captions';
 
 export const CAMPAIGN_TIMING_FPS=24;
 const MIN_SCENE_FRAMES=24,MAX_SCENE_FRAMES=480;
 export interface CampaignReadingWarning {
  sceneId:string;
- language:'zh'|'vi';
+ language:string;
  characters:number;
  minimumSeconds:number;
  actualSeconds:number;
@@ -53,11 +54,11 @@ function beatGrid(total:number,bpm:number):number[]{
 
 const boundariesOf=(frames:number[])=>{let cursor=0;return [0,...frames.map(value=>cursor+=value)];};
 
-function readingRequirements(project:Project):{sceneId:string;language:'zh'|'vi';characters:number;minimumSeconds:number}[][]{
- const languages:('zh'|'vi')[]=project.brief.language==='both'?['zh','vi']:[project.brief.language==='vi'?'vi':'zh'];
+function readingRequirements(project:Project):{sceneId:string;language:string;characters:number;minimumSeconds:number}[][]{
+ const languages=project.brief.language==='both'?['zh','vi']:[project.brief.language==='zh'?'zh':captionLanguageCode(project)];
  return project.scenes.map(scene=>languages.map(language=>{
-  const characters=Array.from(language==='vi'?scene.lineVi:scene.lineZh).length;
-  return {sceneId:scene.id,language,characters,minimumSeconds:Math.max(1,characters/(language==='vi'?24:9)+.2)};
+  const characters=Array.from(language==='vi'?scene.lineVi:language==='zh'?scene.lineZh:sceneCaption(project,scene)).length;
+  return {sceneId:scene.id,language,characters,minimumSeconds:Math.max(1,characters/captionReadingRate(language)+.2)};
  }));
 }
 

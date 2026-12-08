@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from .domain import ProjectError, canonical_bytes, quantized_timeline, snapshot_hash, srt_text, validate_project
 from .treatments import draw_treatment, treatment_plan
 from .creator_frames import draw_creator_frame, creator_frame_plan
+from .captions import scene_caption,scene_subtitle_lines
 
 ROOT = Path(__file__).resolve().parents[1]
 Image.MAX_IMAGE_PIXELS = 30000000
@@ -203,17 +204,28 @@ def _overlay(project: dict[str, Any], scene: dict[str, Any], size: tuple[int, in
     draw = ImageDraw.Draw(out)
     gold = "#E3C792"
     white = "#FAF6EE"
+    if project['style'].get('typography'):
+        from .video_typography import draw_typographic_text
+        type_scale=min(w/720,h/950);pad=w*.075;portrait=h>w
+        _draw_text(draw,(pad,h*.046),'CLIPPILOT  /  PRODUCT FILM',font=_font(max(1,round(16*type_scale))),fill=gold)
+        draw_typographic_text(out,project['brand'],{'x':pad,'y':h*.082,'width':w-2*pad,'height':h*.075},round(24*type_scale),white,project,'brand')
+        caption_y=h*(.70 if portrait else .64)
+        draw_typographic_text(out,scene_caption(project,scene),{'x':pad,'y':caption_y,'width':w-2*pad,'height':h*(.14 if project['brief']['language']=='both' else .22)},round((43 if portrait else 34)*type_scale),white,project)
+        if project['brief']['language']=='both':draw_typographic_text(out,scene['lineVi'],{'x':pad,'y':caption_y+h*.16,'width':w-2*pad,'height':h*.09},round((22 if portrait else 20)*type_scale),'#eee2d4',project,'support')
+        draw.line((pad,h*.93,w-pad,h*.93),fill=(224,199,156,115),width=1)
+        _draw_text(draw,(pad,h*.951),'CLIPPILOT STUDIO',font=_font(max(1,round(15*type_scale))),fill=gold)
+        return out
     brand_font = _font(max(15, round(23 * scale)))
     _draw_text(draw, (margin, round(h * 0.045)), project["brand"], font=brand_font, fill=white)
     _draw_text(draw, (w - margin, round(h * 0.048)), "CLIPPILOT STUDIO", font=_font(max(10, round(12 * scale))), fill=gold, anchor="rt")
     draw.line((margin, round(h * 0.095), w - margin, round(h * 0.095)), fill=(227, 199, 146, 140), width=1)
-    title_font, title_lines, title_height = _text_layout([scene["title"]], w - 2 * margin, round(h * 0.25), max(23, round((44 if h > w else 38) * scale)))
+    title=scene['title'] if project['brief']['language'] in ('zh','vi','both') else scene_caption(project,scene)
+    title_font, title_lines, title_height = _text_layout([title], w - 2 * margin, round(h * 0.25), max(23, round((44 if h > w else 38) * scale)))
     title_y = round(h * 0.14)
     for line in title_lines:
         _draw_text(draw, (margin, title_y), line, font=title_font, fill=white)
         title_y += title_height
-    language = project["brief"]["language"]
-    texts = [scene["lineZh"]] if language == "zh" else [scene["lineVi"]] if language == "vi" else [scene["lineZh"], scene["lineVi"]]
+    texts = scene_subtitle_lines(project,scene)
     caption_font, caption_lines, line_height = _text_layout(texts, w - 2 * margin, round(h * 0.27), max(16, round(28 * scale)))
     caption_y = h - round(h * 0.13) - line_height * len(caption_lines)
     draw.line((margin, caption_y - round(22 * scale), margin + round(56 * scale), caption_y - round(22 * scale)), fill=gold, width=max(1, round(2 * scale)))
