@@ -44,3 +44,15 @@ export function sceneSubtitleLines(project:Project,scene:Scene):string[]{
 }
 export function captionCharacterLimit(text:string):number{return /[\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff]/u.test(text)?100:180;}
 export function captionReadingRate(code:string):number{return /^(zh|ja|ko)(-|$)/i.test(code)?9:24;}
+
+/** Reading guides for only the tracks shown in the current film. */
+export function sceneCaptionLoads(project:Project,scene:Scene){
+ const languages=project.brief.language==='both'?['zh-TW','vi']:[captionLanguageCode(project)];
+ return sceneSubtitleLines(project,scene).map((line,index)=>{
+  const language=languages[index];
+  const words=/^vi(?:-|$)/i.test(language);
+  const count=words?line.trim().split(/\s+/u).filter(Boolean).length:Array.from(line.replace(/\s/gu,'')).length;
+  const limit=words?3:/^zh(?:-|$)/i.test(language)?8:captionReadingRate(language);
+  return {language,words,count,limit,seconds:count/limit,perSecond:count/scene.duration};
+ });
+}

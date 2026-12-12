@@ -87,6 +87,19 @@ check('Vietnamese-only density ignores inactive Chinese and both-language uses t
   dense.brief.language = 'both';
   assert.equal(analyzeProject(dense, 'en').findings.find(item => item.id === 'reading:S1').proposal.changes.scenes[0].duration, 12);
 });
+check('authored tracks drive density and reveal checks without reading inactive Chinese or Vietnamese', () => {
+  const project = clone();
+  project.brief.language = 'en';
+  project.scenes[0].lineZh = '字'.repeat(200);
+  project.scenes[0].captions = { en: 'A quiet start' };
+  assert.equal(analyzeProject(project, 'en').findings.some(item => item.id === 'reading:S1'), false);
+  assert.equal(analyzeProject(project, 'en').metrics.priceRevealAt, null);
+  project.scenes[0].captions.en = 'a'.repeat(120);
+  project.scenes[2].captions = { en: '手作陶杯 · NT$200' };
+  const review = analyzeProject(project, 'en');
+  assert.equal(review.metrics.priceRevealAt, 8);
+  assert.equal(review.findings.find(item => item.id === 'reading:S1').proposal.changes.scenes[0].duration, 5);
+});
 check('oversized captions and full film budget require manual editing rather than an invalid auto-fix', () => {
   const dense = clone(); dense.scenes[0].lineZh = '字'.repeat(161);
   assert.equal(analyzeProject(dense, 'en').findings.find(item => item.id === 'reading:S1').proposal, undefined);

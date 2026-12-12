@@ -87,7 +87,25 @@ export default function CampaignWorkshop(props:Props){
   }catch(e){setNotice(e instanceof Error?e.message:t('音樂尚未加入。','Music has not been added.'))}
  }
  async function apply(){if(!draft||!directionReady||validation.errors.length)return;setBusy(true);setNotice('');try{stopAudio();setPlaying(false);await onApply(draft,project)}catch(e){setNotice(e instanceof Error?e.message:t('尚未套用。','The film has not been applied.'))}finally{setBusy(false)}}
- async function render(){if(!draft||!directionReady||validation.errors.length)return;setBusy(true);setProgress(0);setNotice('');setPlaying(false);stopAudio();abort.current=new AbortController();try{const bundle=await exportVideo(draft,p=>setProgress(p),abort.current.signal,locale);downloadBlob(bundle.mp4,bundle.filename);downloadBlob(bundle.json,direction.id+'-project.json');downloadBlob(bundle.srt,direction.id+'-subtitles.srt');downloadBlob(bundle.manifest,direction.id+'-manifest.json');setNotice(t('已輸出影片與同版專案、字幕、檢查檔。','Film, project, subtitles and manifest exported from the same snapshot.'))}catch(e){setNotice(e instanceof Error?e.message:t('輸出未完成。','Export was not completed.'))}finally{setBusy(false);abort.current=null}}
+ async function render(){
+  if(!draft||!directionReady||validation.errors.length)return;
+  setBusy(true);setProgress(0);setNotice('');setPlaying(false);stopAudio();
+  const controller=new AbortController();
+  abort.current=controller;
+  try{
+   const bundle=await exportVideo(draft,setProgress,controller.signal,locale);
+   downloadBlob(bundle.mp4,`${bundle.filename}.mp4`);
+   downloadBlob(bundle.json,direction.id+'-project.json');
+   downloadBlob(bundle.srt,direction.id+'-subtitles.srt');
+   downloadBlob(bundle.manifest,direction.id+'-manifest.json');
+   setNotice(t('已輸出影片與同版專案、字幕、檢查檔。','Film, project, subtitles and manifest exported from the same snapshot.'));
+  }catch(error){
+   setNotice(error instanceof Error?error.message:t('輸出未完成。','Export was not completed.'));
+  }finally{
+   setBusy(false);
+   abort.current=null;
+  }
+ }
  if(library)return <><div className="cw-mode"><button onClick={()=>setLibrary(false)}>{t('回到傳播企劃','Campaign workshop')}</button><span>{t('分鏡格式庫','Shot format library')}</span></div><CreatorStudio {...props}/></>;
  return <div className="cw-workshop">
   <header className="cw-heading"><div><p className="cw-eyebrow">CLIPPILOT / CAMPAIGN WORKSHOP</p><h1>{t('先有一個想法，','Start with an idea.')}<em>{t('再讓每一拍有意義。','Make every beat count.')}</em></h1><p>{t('從觀眾的心情、想留下的訊息與下一步，規劃三種內容方向。每一種有自己的敘事、畫面與配樂。','Build three directions from an audience tension, a message and a next step. Each pairs a narrative with its own visual and musical direction.')}</p></div><button className="cw-secondary" onClick={()=>setLibrary(true)}><Settings2 size={16}/>{t('開啟分鏡格式庫','Shot format library')}</button></header>

@@ -1,7 +1,7 @@
 {
   "suite": "Contextual editorial findings, story lenses and safe proposal application",
-  "passed": 19,
-  "total": 19,
+  "passed": 20,
+  "total": 20,
   "method": "Pure project-data tests; no provider call, image recognition or external user study",
   "cases": [
     {
@@ -26,6 +26,10 @@
     },
     {
       "name": "Vietnamese-only density ignores inactive Chinese and both-language uses the stricter floor",
+      "passed": true
+    },
+    {
+      "name": "authored tracks drive density and reveal checks without reading inactive Chinese or Vietnamese",
       "passed": true
     },
     {

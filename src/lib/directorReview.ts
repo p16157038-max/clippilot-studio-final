@@ -1,4 +1,5 @@
 import type { Project, Scene, SceneMotion } from '../types';
+import { sceneCaptionLoads, sceneSubtitleLines } from './captions';
 import { isSceneMotion } from './motion';
 import { tText, type UiLocale } from './locale';
 
@@ -34,7 +35,6 @@ export interface DirectorReview {
 const FPS = 24;
 const frames = (scene: Scene) => Math.round(scene.duration * FPS);
 const totalFrames = (project: Project) => project.scenes.reduce((sum, scene) => sum + frames(scene), 0);
-const textOf = (scene: Scene) => `${scene.lineZh} ${scene.lineVi}`;
 const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase().trim();
 const includesLiteral = (text: string, value: string) => !!value.trim() && normalize(text).includes(normalize(value));
 const compact = (number: number) => Number(number.toFixed(2)).toString();
@@ -43,15 +43,15 @@ const compact = (number: number) => Number(number.toFixed(2)).toString();
 export const directorSourceSignature = (project: Project): string => JSON.stringify(project);
 
 function reading(scene: Scene, project: Project) {
-  const characters = scene.lineZh.replace(/\s/g, '').length;
-  const words = scene.lineVi.trim().split(/\s+/).filter(Boolean).length;
-  const zh = project.brief.language !== 'vi' ? characters / 8 : 0;
-  const vi = project.brief.language !== 'zh' ? words / 3 : 0;
-  return { characters, words, minimumFrames: Math.max(FPS, Math.ceil(Math.max(zh, vi) * FPS)), zhRate: characters / scene.duration, viRate: words / scene.duration };
+  const tracks = sceneCaptionLoads(project, scene);
+  return {
+    dense: tracks.filter(track => track.perSecond > track.limit),
+    minimumFrames: Math.max(FPS, Math.ceil(Math.max(...tracks.map(track => track.seconds)) * FPS)),
+  };
 }
 
-function priceIn(scene: Scene, price: number) {
-  const amounts = [...textOf(scene).matchAll(/(?:NT\$|NTD|TWD|新臺幣|新台幣)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:元|塊)/gi)];
+function priceIn(text: string, price: number) {
+  const amounts = [...text.matchAll(/(?:NT\$|NTD|TWD|新臺幣|新台幣)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:元|塊)/gi)];
   return amounts.some(amount => Number((amount[1] || amount[2]).replaceAll(',', '')) === price);
 }
 
@@ -59,10 +59,11 @@ function sceneRoles(scene: Scene, project: Project) {
   const asset = project.assets.find(item => item.id === scene.assetId);
   // These are textual labels, not recognition of the pixels in a photograph.
   const labels = `${scene.title} ${asset?.name || ''}`;
+  const text = sceneSubtitleLines(project, scene).join(' ');
   return {
-    product: includesLiteral(textOf(scene), project.product),
-    price: priceIn(scene, project.price),
-    brand: includesLiteral(textOf(scene), project.brand),
+    product: includesLiteral(text, project.product),
+    price: priceIn(text, project.price),
+    brand: includesLiteral(text, project.brand),
     detail: /細節|特寫|風味|特色|材質|質地|感官|detail|close.?up|texture|feature|sensory|chi tiết|cận cảnh/i.test(labels),
     context: /生活|日常|情境|片刻|lifestyle|context|moment|daily|đời thường/i.test(labels),
   };
@@ -143,13 +144,18 @@ export function analyzeProject(project: Project, locale: UiLocale = 'zh-TW'): Di
 
   for (const scene of project.scenes) {
     const info = reading(scene, project);
-    const denseZh = project.brief.language !== 'vi' && info.zhRate > 8;
-    const denseVi = project.brief.language !== 'zh' && info.viRate > 3;
-    if (denseZh || denseVi) {
+    if (info.dense.length) {
       const extra = (info.minimumFrames - frames(scene)) / FPS;
       const canExtend = info.minimumFrames <= 480 && total + extra <= 120;
+      const details = info.dense.map(track => {
+        const label = t(track.language === 'zh-TW' ? '繁中' : track.language === 'vi' ? '越文' : track.language, track.language);
+        const unit = track.words ? t('詞', 'words') : t('字', 'characters');
+        return t(`${label}字幕 ${track.count} ${unit}（${compact(track.perSecond)} ${unit}／秒，參考值 ${track.limit}）`,
+          `${label} caption: ${track.count} ${unit} (${compact(track.perSecond)}/sec; guide ${track.limit}/sec)`);
+      });
       findings.push({ id: `reading:${scene.id}`, sceneId: scene.id, severity: 'attention', title: t('這一幕需要更多閱讀時間', 'Give this caption more breathing room'),
-        reason: t(`${label(scene.id)} 只有 ${compact(scene.duration)} 秒；${denseZh ? `中文字幕 ${info.characters} 字（${compact(info.zhRate)} 字／秒）` : ''}${denseZh && denseVi ? '，' : ''}${denseVi ? `越文 ${info.words} 詞（${compact(info.viRate)} 詞／秒）` : ''}，超過目前 8 字／秒或 3 詞／秒的參考值。`, `${label(scene.id)} lasts ${compact(scene.duration)} seconds; ${denseZh ? `${info.characters} Chinese characters (${compact(info.zhRate)}/sec)` : ''}${denseZh && denseVi ? ', ' : ''}${denseVi ? `${info.words} Vietnamese words (${compact(info.viRate)}/sec)` : ''} exceed the current guide of 8 characters/sec or 3 words/sec.`),
+        reason: t(`${label(scene.id)} 只有 ${compact(scene.duration)} 秒；${details.join('、')}，超過參考值。`,
+          `${label(scene.id)} lasts ${compact(scene.duration)} seconds; ${details.join(', ')} exceeds the guide.`),
         evidence: [t(`參考所需 ${compact(info.minimumFrames / FPS)} 秒；這是閱讀密度提示，非可讀性保證。`, `The guide suggests ${compact(info.minimumFrames / FPS)} seconds; this is a density cue, not a readability guarantee.`), ...(canExtend ? [] : [t('延長會超過單幕 20 秒或整片 120 秒，請人工精簡或拆幕。', 'Extending would exceed a 20-second scene or 120-second film; shorten or split the caption manually.')])],
         proposal: canExtend ? proposal(`reading:${scene.id}`, 'pacing', t('試用較充裕的秒數', 'Try a longer hold'), t('只延長本幕，保留字幕、來源與照片；整片會相應變長。', 'Extend this scene only, keeping its caption, sources and photograph. The film becomes correspondingly longer.'), { scenes: [{ sceneId: scene.id, duration: info.minimumFrames / FPS }] }) : undefined });
     }
